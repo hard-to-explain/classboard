@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 내 구글 계정만 읽고 쓸 수 있게. 아래 이메일을 내 구글 이메일로 바꿔서 붙여 넣기
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == "내구글이메일@gmail.com";
+    }
+  }
+}

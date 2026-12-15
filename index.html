@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script src="fb-config.js"></script><script src="sync.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리 반 보드</title>
@@ -4041,7 +4041,9 @@ function pickAcc(t){
   t.c.slice(0,5).forEach(p=>{const[r,g,b]=rgb(p[0]),mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,sc=sat*(1-Math.abs(lum(p[0])-.3));if(sc>bs){bs=sc;best=p}});
   return best;
 }
-const blobUrl=id=>'/_blob/'+encodeURIComponent(id);
+const WEB=!!window.__SYNC;   /* 깃허브 웹앱으로 열렸을 때 */
+const blobUrl=id=>(/^w:/.test(id)&&window.__wasset)?window.__wasset(id):'/_blob/'+encodeURIComponent(id);
+window.__assetReady=()=>{try{applyLook();renderStickers();renderHome();renderPanes(true)}catch(e){}};
 function wallCss(){
   const w=S.wall||{};
   if(w.t==='img'&&w.id)return{css:`url("${blobUrl(w.id)}") center/cover no-repeat`,dark:!!w.dark};
@@ -4392,20 +4394,41 @@ function wxIcon(c){c=+c||0;
 let wxTry=0,wxTm=0;
 function wxStore(){try{if(S.wloc&&WX.cur)localStorage.setItem('kb-wx',JSON.stringify({key:String(S.wloc.key),cur:WX.cur,day:WX.day,at:WX.at||Date.now()}))}catch(e){}}
 function wxCache(){try{const c=JSON.parse(localStorage.getItem('kb-wx')||'null');if(c&&S.wloc&&c.key===String(S.wloc.key)&&Date.now()-c.at<12*36e5){WX.cur=WX.cur||c.cur;WX.day=WX.day||c.day;WX.at=WX.at||c.at;if(WX.cur)WX.st='ok'}}catch(e){}}
-async function wxAuto(){clearTimeout(wxTm);if(!CAL.mcp||!S.wloc)return;const fresh=WX.cur&&Date.now()-WX.at<25*6e4;if(fresh)return;
+/* ---------- 웹앱: 무료 날씨(Open-Meteo, 키 없음) ---------- */
+const WMO_KO={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',56:'어는 비',57:'어는 비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈 소나기',86:'눈 소나기',95:'뇌우',96:'우박',99:'우박'};
+const wmoIcon=(w,day)=>{w=+w;if(w===0)return day?1:33;if(w===1)return day?2:34;if(w===2)return day?3:35;if(w===3)return 7;if(w===45||w===48)return 11;if(w>=51&&w<=57||w>=80&&w<=82)return 12;if(w>=61&&w<=67)return 18;if(w>=71&&w<=77||w===85||w===86)return 22;if(w>=95)return 15;return 7};
+const pmKo=(a,b)=>{const g=(v,t)=>v==null?0:v<=t[0]?1:v<=t[1]?2:v<=t[2]?3:4;const n=Math.max(g(a,[30,80,150]),g(b,[15,35,75]));return['','좋음','보통','나쁨','매우 나쁨'][n]||''};
+const uvKo=v=>v==null?'':v<3?'낮음':v<6?'보통':v<8?'높음':v<11?'매우 높음':'위험';
+async function wxWeb(force){const L=S.wloc;if(!L||L.lat==null){WX.st='noloc';renderWx();return}
+  if(!force&&WX.cur&&Date.now()-WX.at<25*6e4){renderWx();return}
+  try{const ll=`latitude=${(+L.lat).toFixed(3)}&longitude=${(+L.lon).toFixed(3)}`;
+    const [r,a]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?${ll}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,uv_index_max&timezone=Asia%2FSeoul&wind_speed_unit=ms&forecast_days=7`).then(x=>{if(!x.ok)throw 0;return x.json()}),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${ll}&current=pm10,pm2_5&timezone=Asia%2FSeoul`).then(x=>x.ok?x.json():null).catch(()=>null)]);
+    const c=r.current,d=r.daily;
+    WX.cur={currentConditions:{temperatureValue:c.temperature_2m,phrase:WMO_KO[c.weather_code]||'',iconCode:wmoIcon(c.weather_code,c.is_day),realFeelValue:c.apparent_temperature,realFeel:Math.round(c.apparent_temperature)+'°',extended:{humidity:Math.round(c.relative_humidity_2m)+'%',wind:(+c.wind_speed_10m).toFixed(1)+'m/s',uv:d.uv_index_max&&d.uv_index_max[0]!=null?{category:uvKo(d.uv_index_max[0])}:null}},
+      currentAirQuality:a&&a.current&&(a.current.pm10!=null||a.current.pm2_5!=null)?{category:pmKo(a.current.pm10,a.current.pm2_5)}:null};
+    WX.day={dailyForecast:d.time.map((t,i)=>{const dt=new Date(t+'T00:00'),rp=d.precipitation_probability_max[i]??0;return{shortDayOfWeek:WD[dt.getDay()],shortDisplayDate:(dt.getMonth()+1)+'/'+dt.getDate(),
+      day:{icon:wmoIcon(d.weather_code[i],1),displayTemperature:Math.round(d.temperature_2m_max[i])+'°',rainProbabilityValue:rp,snowProbabilityValue:(d.snowfall_sum[i]||0)>0?Math.max(rp,50):0},
+      night:{displayTemperature:Math.round(d.temperature_2m_min[i])+'°',rainProbabilityValue:0}}})};
+    WX.st='ok';WX.at=Date.now();wxStore()}
+  catch(e){if(!WX.cur)WX.st='err'}
+  renderWx();if(panes.includes('weather'))renderPane('weather')}
+if(WEB)setInterval(()=>{if(S.wloc)wxWeb()},30*6e4);
+async function wxAuto(){clearTimeout(wxTm);if(WEB){wxWeb();return}if(!CAL.mcp||!S.wloc)return;const fresh=WX.cur&&Date.now()-WX.at<25*6e4;if(fresh)return;
   try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxTry=0;wxStore()}
   catch(e){const c=e&&e.code;if(!WX.cur)WX.st=c||'err';if(!['needs_reauth','server_not_connected','not_in_manifest','capability_disabled','blocked_by_policy'].includes(c)){wxTm=setTimeout(wxAuto,[6e4,3e5,9e5][Math.min(wxTry++,2)])}}
   renderWx();if(panes.includes('weather'))renderPane('weather')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.wloc&&(!WX.at||Date.now()-WX.at>30*6e4))wxAuto()});
 addEventListener('online',()=>{if(S.wloc)wxAuto()});
 function wxWant(){
+  if(WEB){WX.unw=[];wxCache();wxWeb();return}
   WX.unw.forEach(f=>{try{f()}catch(e){}});WX.unw=[];wxCache();clearTimeout(wxTm);wxTry=0;if(CAL.mcp&&S.wloc)wxTm=setTimeout(wxAuto,6000);
   const L=S.wloc;if(!CAL.mcp||!L||!L.key){WX.st=L&&L.key?'wait':'noloc';renderWx();return}
   const q2={locationKey:String(L.key),unit:'metric',lang:'ko'},opt={refetchInterval:30*60*1000,cache:{staleTime:20*60*1000,gcTime:2*864e5}};
   const on=k=>ev=>{if(ev.type==='data'){WX[k]=ev.result.payload;WX.st='ok';WX.at=Date.now();wxStore()}else{const c=ev.error&&ev.error.code;if(DENY.includes(c))WX.st=c;else if(!WX[k])WX.st='err'}renderWx();if(panes.includes('weather'))renderPane('weather')};
   try{WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-current-claude',{queryParams:q2},on('cur'),opt));WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-daily-claude',{queryParams:q2},on('day'),opt))}catch(e){WX.st='err'}
 }
-async function wxLoadOnce(){if(!CAL.mcp){toast('claude.ai에서 열었을 때만 날씨를 불러올 수 있어요');return}if(!S.wloc)return;WX.st='wait';renderWx();try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxStore();wxWant()}catch(e){WX.st=(e&&e.code)||'err';toast('날씨: '+((e&&(e.code||e.message))||'오류'))}renderWx()}
+async function wxLoadOnce(){if(WEB){wxWeb(true);return}if(!CAL.mcp){toast('claude.ai에서 열었을 때만 날씨를 불러올 수 있어요');return}if(!S.wloc)return;WX.st='wait';renderWx();try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxStore();wxWant()}catch(e){WX.st=(e&&e.code)||'err';toast('날씨: '+((e&&(e.code||e.message))||'오류'))}renderWx()}
 const wxTip=()=>{const c=WX.cur&&WX.cur.currentConditions,d=WX.day&&WX.day.dailyForecast&&WX.day.dailyForecast[0],aq=WX.cur&&WX.cur.currentAirQuality,out=[];
   const rp=d?Math.max(d.day.rainProbabilityValue||0,d.night&&new Date().getHours()>=15?d.night.rainProbabilityValue||0:0):0,sp=d?(d.day.snowProbabilityValue||0):0;
   if(sp>=50)out.push('눈 소식');else if(rp>=50)out.push('우산 챙기기');
@@ -4428,7 +4451,7 @@ function mealMon(){const d=new Date();d.setHours(0,0,0,0);const w=d.getDay();d.s
 function mealPick(){const M=S.meal||{},now=new Date(),t=new Date(now);t.setHours(0,0,0,0);const late=now.getHours()*60+now.getMinutes()>=13*60+30;
   for(let i=late?1:0;i<15;i++){const d=new Date(t);d.setDate(d.getDate()+i);const k=ymd(d);if(M[k]&&M[k].length)return{d,k,i}}return null}
 function renderMeal(){const el=q('#k-hMeal');if(!el)return;const M=S.meal||{},has=Object.keys(M).length;let h;
-  if(!has)h=`<div class="k-h"><span class="k-ha">급식</span></div><div class="k-mid"><button class="k-go" data-k="mealphoto">메뉴표 넣기</button></div>`;
+  if(!has)h=`<div class="k-h"><span class="k-ha">급식</span></div><div class="k-mid"><button class="k-go" data-k="${WEB?'mealschool':'mealphoto'}">${WEB?'학교 정하기':'메뉴표 넣기'}</button></div>`;
   else{const p=mealPick();if(!p)h=`<div class="k-h"><span class="k-ha">급식</span></div>`;
     else{const lab=p.i===0?'오늘 급식':p.i===1?'내일 급식':`${p.d.getMonth()+1}/${p.d.getDate()} (${WD[p.d.getDay()]}) 급식`;
       h=`<div class="k-h"><span class="k-ha">${lab}</span>${p.i<=1?`<span class="k-hm">${p.d.getMonth()+1}/${p.d.getDate()} ${WD[p.d.getDay()]}</span>`:''}</div><ul class="k-mealul">${M[p.k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}}
@@ -4455,6 +4478,71 @@ async function mealFromPhotos(files){
   }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Claude 사용을 허락해야 읽을 수 있어요':c==='rate_limited'?'잠시 뒤에 다시 해 줘':'메뉴표를 읽지 못했어요')}
   finally{MEALBUSY=false;renderPanes()}
 }
+/* ---------- 웹앱: 나이스 급식 자동 ---------- */
+const NEIS='https://open.neis.go.kr/hub/';
+async function neis(path,params){const qs=Object.entries(Object.assign({Type:'json',pIndex:1,pSize:5},params)).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const j=await fetch(NEIS+path+'?'+qs).then(x=>x.json());const blk=j[path];
+  if(!blk){const c=j.RESULT&&j.RESULT.CODE;if(c==='INFO-200')return[];throw new Error(c||'neis')}return(blk[1]&&blk[1].row)||[]}
+function openMealSchool(){
+  q('#k-dBody').innerHTML=`<label>학교 이름<div class="k-row"><input class="k-in" id="k-mschQ" style="flex:1 1 200px;width:auto" placeholder="OO초등학교" value="${esc(S.msch?S.msch.n:'')}"><button class="k-b" data-k="mschfind">찾기</button></div></label><div class="k-rlist" id="k-mschR"></div><p class="k-err" id="k-mschE"></p>`;
+  dlg('급식 학교','닫기','dno',false);setTimeout(()=>{const i=q('#k-mschQ');if(i){i.focus();i.select()}},30)}
+async function mealSchFind(){const v=q('#k-mschQ').value.trim();if(!v)return;set('#k-mschE','찾는 중…');
+  try{const L=await neis('schoolInfo',{SCHUL_NM:v});set('#k-mschE',L.length?'':'찾지 못했어요. 학교 이름을 정확히 적어 줘');
+    q('#k-mschR').innerHTML=L.map(x=>`<button class="k-b" data-k="mschpick" data-a="${esc(x.ATPT_OFCDC_SC_CODE)}" data-s="${esc(x.SD_SCHUL_CODE)}" data-n="${esc(x.SCHUL_NM)}">${esc(x.SCHUL_NM)} <small>${esc((x.ORG_RDNMA||'').split(' ').slice(0,2).join(' '))}</small></button>`).join('')}
+  catch(e){set('#k-mschE','나이스에 연결하지 못했어요')}}
+let mealBusyW=false;
+async function mealSync(force){if(!WEB||!S.msch||mealBusyW)return;
+  let last=0;try{last=+localStorage.getItem('kb-mealsync')||0}catch(e){}
+  if(!force&&Date.now()-last<6*36e5)return;mealBusyW=true;
+  try{const m=new Date();m.setHours(0,0,0,0);const w=m.getDay();m.setDate(m.getDate()-(w===0?6:w-1));
+    const f=d=>ymd(d).replace(/-/g,'');let n=0;S.meal=S.meal||{};
+    for(const wk of [0,1]){const a=new Date(m);a.setDate(a.getDate()+wk*7);const b=new Date(a);b.setDate(b.getDate()+4);
+      const L=await neis('mealServiceDietInfo',{ATPT_OFCDC_SC_CODE:S.msch.a,SD_SCHUL_CODE:S.msch.s,MMEAL_SC_CODE:2,MLSV_FROM_YMD:f(a),MLSV_TO_YMD:f(b)});
+      L.forEach(r=>{const k=r.MLSV_YMD.slice(0,4)+'-'+r.MLSV_YMD.slice(4,6)+'-'+r.MLSV_YMD.slice(6,8);
+        const items=String(r.DDISH_NM||'').split(/<br\s*\/?>/i).map(x=>x.replace(/\([\d.\s]*\)/g,'').replace(/[\d.]+$/,'').replace(/\*/g,'').trim()).filter(Boolean);
+        if(items.length){S.meal[k]=items;n++}})}
+    try{localStorage.setItem('kb-mealsync',String(Date.now()))}catch(e){}
+    const keep=new Date();keep.setMonth(keep.getMonth()-2);const lim=ymd(keep);Object.keys(S.meal).forEach(k=>{if(k<lim)delete S.meal[k]});
+    if(n)save();renderMeal();fitAll();if(panes.includes('meal'))renderPane('meal');if(force)toast(n?n+'일 치 급식을 불러왔어요':'이번 주와 다음 주 급식 정보가 아직 없어요')}
+  catch(e){if(force)toast('급식을 불러오지 못했어요')}
+  finally{mealBusyW=false}}
+if(WEB){setTimeout(()=>mealSync(),4000);setInterval(()=>mealSync(),36e5)}
+/* ---------- 웹앱: 기기 동기화(파이어베이스) ---------- */
+function syncLabel(){const Y=window.__SYNC;if(!Y)return'';return Y.st==='on'?'켜짐':Y.st==='signin'?'로그인 필요':Y.st==='err'?'오류':Y.st==='wait'?'연결 중':'꺼짐'}
+function openSync(){const Y=window.__SYNC;let h='';
+  if(Y.st==='on')h=`<p class="k-ph">켜져 있어요. ${esc(Y.email)} 계정으로 폰·패드·컴이 같은 보드를 써요.</p><div class="k-row"><button class="k-b" data-k="syncoff">이 기기에서 동기화 끄기</button></div>`;
+  else if(!Y.hasCfg)h=`<label>파이어베이스 웹앱 설정 붙여 넣기<textarea class="k-in" id="k-syCfg" rows="8" spellcheck="false" placeholder="const firebaseConfig = { apiKey: ... }"></textarea></label><div class="k-row"><button class="k-b k-pri" data-k="synccfg">저장</button></div>`;
+  else h=`${Y.st==='err'?`<p class="k-err">연결하지 못했어요: ${esc(Y.err)}</p>`:''}<div class="k-row"><button class="k-b k-pri" data-k="syncon">구글로 로그인하고 켜기</button><button class="k-b" data-k="syncreset">설정 지우기</button></div>`;
+  q('#k-dBody').innerHTML=h+'<p class="k-err" id="k-syE"></p>';dlg('기기 동기화','닫기','dno',false)}
+function syncSaveCfg(){const t=(q('#k-syCfg')||{}).value||'';const o={};t.replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v});
+  if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 들어 있는 설정을 붙여 넣어 줘');return}
+  window.__SYNC.setCfg(o);toast('저장했어요');setTimeout(()=>location.reload(),500)}
+/* ---------- 백업 파일 (명단·디데이·시간표·체크리스트·자리·역할 전부) ---------- */
+const BK_L={ck:'class-checklist-v1',seat:'seat-draw-slide-v1',role:'fairy-race-v1'};
+async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now(),board:JSON.parse(JSON.stringify(S)),checklist:null,seat:{},role:{}};
+  const sufs=['',...(S.rosters||[]).filter(r=>r.id!=='main').map(r=>'-'+r.id)];
+  const [d,u]=await Promise.all([use('db'),use('user')]);const uid=d&&u?await u.id().catch(()=>null):null;
+  if(uid){const R='data/users/'+uid+'/app';const ro=await d.doc(R+'/config/roster').get(),ls=await d.collection(R+'/lists').get();
+    out.checklist=Object.assign({},ro.exists?ro.data():{},{lists:ls.docs.map(x=>Object.assign({id:x.id},x.data()))});
+    for(const sf of sufs){const a=await d.doc(R+'/apps/seat'+sf).get();if(a.exists&&a.data().state)out.seat[sf]=a.data().state;
+      const b=await d.doc(R+'/apps/role'+sf).get();if(b.exists){const v=b.data();out.role[sf]=Object.assign({},v,{fixed:Object.fromEntries((Array.isArray(v.fixed)?v.fixed:[]).map(x=>[x.n,x.r]))})}}}
+  else{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};out.checklist=g(BK_L.ck);
+    for(const sf of sufs){const a=g(BK_L.seat+sf);if(a)out.seat[sf]=a;const b=g(BK_L.role+sf);if(b)out.role[sf]=b}}
+  return out}
+async function bkExport(){try{const o=await bkCollect();const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일을 저장했어요')}catch(e){toast('백업을 만들지 못했어요')}}
+async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했어요');return}
+  if(!o||o.kind!=='classboard-backup'||!o.board){toast('우리 반 보드 백업 파일이 아니에요');return}
+  if(!confirm('지금 보드 내용을 이 백업으로 바꿀까요?'))return;toast('불러오는 중');
+  try{const [d,u]=await Promise.all([use('db'),use('user')]);const uid=d&&u?await u.id().catch(()=>null):null;const ck=o.checklist;
+    if(uid){const R='data/users/'+uid+'/app';
+      if(ck){const r=Object.assign({},ck);delete r.lists;await d.doc(R+'/config/roster').set(r);for(const l of ck.lists||[]){const b=Object.assign({},l);delete b.id;await d.collection(R+'/lists').doc(l.id).set(b)}await d.doc(R).set({moved:true,at:Date.now()})}
+      for(const sf in o.seat||{}){const st=o.seat[sf];await d.doc(R+'/apps/seat'+sf).set({state:st,savedAt:st.savedAt||Date.now()})}
+      for(const sf in o.role||{}){const v=o.role[sf];await d.doc(R+'/apps/role'+sf).set({month:v.month,cls:v.cls,names:v.names,roles:v.roles,fixed:Object.entries(v.fixed||{}).map(([n,r])=>({n,r})),result:v.result})}}
+    else{const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};if(ck)put(BK_L.ck,ck);for(const sf in o.seat||{})put(BK_L.seat+sf,o.seat[sf]);for(const sf in o.role||{})put(BK_L.role+sf,o.role[sf])}
+    const b=o.board;if(S.setup!==undefined)b.setup=true;adoptData(b);lastEdit=0;save();
+    if(mode==='local')try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    toast('불러왔어요. 다시 여는 중');setTimeout(()=>location.reload(),1800)}
+  catch(e){toast('불러오지 못했어요')}}
 function renderWx(){
   const el=q('#k-hWx');if(!el)return;const c=WX.cur&&WX.cur.currentConditions,d=WX.day&&WX.day.dailyForecast&&WX.day.dailyForecast[0];
   let h;
@@ -4469,10 +4557,16 @@ function renderWx(){
 }
 function openWxLoc(){
   q('#k-dBody').innerHTML=`<label>지역<div class="k-row"><input class="k-in" id="k-wxQ" style="flex:1 1 200px;width:auto" placeholder="제주시, 서울 강남구" value="${esc(S.wloc?S.wloc.name:'')}"><button class="k-b" data-k="wxfind">찾기</button></div></label><div class="k-rlist" id="k-wxR"></div><p class="k-err" id="k-wxE"></p>`;
+  if(WEB)q('#k-wxR').insertAdjacentHTML('beforebegin','<div class="k-row"><button class="k-b" data-k="wxhere">지금 있는 곳</button></div>');
   dlg('날씨 지역','닫기','dno',false);setTimeout(()=>{const i=q('#k-wxQ');if(i){i.focus();i.select()}},30);
 }
 async function wxFind(){
-  const v=q('#k-wxQ').value.trim();if(!v)return;if(!CAL.mcp){set('#k-wxE','claude.ai에서 열었을 때만 쓸 수 있어요');return}
+  const v=q('#k-wxQ').value.trim();if(!v)return;
+  if(WEB){set('#k-wxE','찾는 중…');
+    try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ko&countryCode=KR&name='+encodeURIComponent(v)).then(x=>x.json());const L=r.results||[];
+      set('#k-wxE',L.length?'':'찾지 못했어요. 시·군·구 이름으로 찾아 줘');
+      q('#k-wxR').innerHTML=L.map(x=>{const n=[x.admin1,x.admin2,x.name].filter((y,i,a)=>y&&a.indexOf(y)===i).join(' ');return`<button class="k-b" data-k="wxpickw" data-lat="${x.latitude}" data-lon="${x.longitude}" data-n="${esc(x.name)}">${esc(n)}</button>`}).join('');
+    }catch(e){set('#k-wxE','찾지 못했어요')}return}if(!CAL.mcp){set('#k-wxE','claude.ai에서 열었을 때만 쓸 수 있어요');return}
   set('#k-wxE','찾는 중…');
   try{const r=await CAL.mcp.callTool(WXS,'widgets-search-claude',{queryParams:{query:v}});const L=(r.payload&&r.payload.results)||[];
     set('#k-wxE',L.length?'':'찾지 못했어요. 다른 이름으로 찾아 줘');
@@ -4481,6 +4575,7 @@ async function wxFind(){
 }
 
 function calStatusText(){
+  if(WEB)return'';
   return{wait:'',none:'',needs_reauth:'Notion 연결이 끊겼어요 · claude.ai 설정 → 커넥터에서 다시 연결',server_not_connected:'Notion이 연결돼 있지 않아요 · claude.ai 설정 → 커넥터',approval_required:'Notion 캘린더를 쓰려면 허락이 필요해요',not_in_manifest:'이 화면에서 Notion 사용이 꺼져 있어요',selection_required:'연결된 Notion이 여러 개예요 · 하나를 골라 주세요',blocked_by_policy:'Notion 캘린더를 쓸 수 없어요',err:'Notion 캘린더를 불러오지 못했어요'}[CAL.st]||(CAL.st==='ok'?'':'Notion 캘린더를 쓸 수 없어요');
 }
 function dayEvents(d){
@@ -4588,7 +4683,7 @@ function renderPane(p){
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='meal'){
-    tools=`<button class="k-b" data-k="mealw" data-d="-1" aria-label="이전 주">◀</button><button class="k-b" data-k="mealw" data-d="0">이번 주</button><button class="k-b" data-k="mealw" data-d="1" aria-label="다음 주">▶</button><button class="k-b k-pri" data-k="mealphoto">${MEALBUSY?'읽는 중':'메뉴표 사진 넣기'}</button>`;
+    tools=`<button class="k-b" data-k="mealw" data-d="-1" aria-label="이전 주">◀</button><button class="k-b" data-k="mealw" data-d="0">이번 주</button><button class="k-b" data-k="mealw" data-d="1" aria-label="다음 주">▶</button>${WEB?`<button class="k-b" data-k="mealschool">${S.msch?esc(S.msch.n):'학교 정하기'}</button>${S.msch?'<button class="k-b k-pri" data-k="mealsync">새로 불러오기</button>':''}`:`<button class="k-b k-pri" data-k="mealphoto">${MEALBUSY?'읽는 중':'메뉴표 사진 넣기'}</button>`}`;
     const mon=mealMon(),td=ymd(now),M=S.meal||{};
     body=`<div class="k-vmeal">${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);return`<label class="${k===td?'k-on':''}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><textarea class="k-in" data-meal="${k}" spellcheck="false">${esc((M[k]||[]).join('\n'))}</textarea></label>`}).join('')}</div>`;
     pt.innerHTML=tools;pb.innerHTML=body;return;
@@ -4734,6 +4829,7 @@ async function uploadFiles(files){
     catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'글꼴 파일을 올리지 못했어요')}
     return}
   if(upFor&&upFor.kind==='meal'){await mealFromPhotos(files);return}
+  if(upFor&&upFor.kind==='backup'){await bkImport(files[0]);return}
   if(upFor&&upFor.kind==='memoimg'){await memoAddImages(files);return}
   if(upFor&&upFor.kind==='stk'){await addImageStickers(files);return}
   if(upFor&&upFor.kind==='appicon'){const A=await use('assets');if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}try{const{blob}=await shrink(files[0],256,true);const x=await A.upload(blob);appDraft.icon.img=x.id;appDraft.icon.kind='img';drawAppEdit()}catch(e){toast('이 사진은 올리지 못했어요')}return}
@@ -4750,7 +4846,7 @@ async function uploadFiles(files){
   renderInsts();if(upFor.kind==='photo')renderPane(upFor.id);
 }
 q('#k-file').addEventListener('change',e=>{const f=e.target.files;if(f&&f.length&&upFor)uploadFiles(f).finally(()=>{e.target.value=''})});
-function pickFiles(kind,id,multi){upFor={kind,id};const i=q('#k-file');i.multiple=!!multi;i.accept=kind==='font'?'.ttf,.otf,.woff,.woff2':'image/*';i.click()}
+function pickFiles(kind,id,multi){upFor={kind,id};const i=q('#k-file');i.multiple=!!multi;i.accept=kind==='font'?'.ttf,.otf,.woff,.woff2':kind==='backup'?'.json,application/json':'image/*';i.click()}
 
 /* ---------- 동작 ---------- */
 function changed(){save();renderPanes();renderHome()}
@@ -4789,6 +4885,19 @@ function act(k,el){
     case 'shapply':applyShare();break;
     case 'wxloc':openWxLoc();break;
     case 'wxfind':wxFind();break;
+    case 'wxpickw':S.wloc={key:el.dataset.lat+','+el.dataset.lon,lat:+el.dataset.lat,lon:+el.dataset.lon,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWeb(true);break;
+    case 'wxhere':if(!navigator.geolocation){toast('이 기기는 위치를 알 수 없어요');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치를 허락해야 쓸 수 있어요'),{maximumAge:36e5,timeout:10000});break;
+    case 'mealschool':openMealSchool();break;
+    case 'mschfind':mealSchFind();break;
+    case 'mschpick':S.msch={a:el.dataset.a,s:el.dataset.s,n:el.dataset.n};save();q('#k-dlg').hidden=true;mealSync(true);break;
+    case 'mealsync':mealSync(true);break;
+    case 'syncbox':openSync();break;
+    case 'synccfg':syncSaveCfg();break;
+    case 'syncon':window.__SYNC.on().catch(e=>set('#k-syE','로그인하지 못했어요: '+((e&&(e.code||e.message))||'')));break;
+    case 'syncoff':window.__SYNC.off();break;
+    case 'syncreset':window.__SYNC.setCfg(null);toast('동기화 설정을 지웠어요');setTimeout(()=>location.reload(),600);break;
+    case 'bkout':bkExport();break;
+    case 'bkin':pickFiles('backup');break;
     case 'wxload':wxLoadOnce();break;
     case 'wxpick':S.wloc={key:el.dataset.key,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWant();renderWx();break;
     case 'appclose':closeLocalApp();break;
@@ -4941,6 +5050,7 @@ function openLook(tab){
   <div class="k-row"><input class="k-in" id="k-fIn" style="flex:1 1 260px;width:auto" placeholder="구글 폰트 이름·링크, @font-face 코드"><button class="k-b" data-k="fadd">넣기</button><button class="k-b" data-k="ffile">파일로 넣기</button></div>`;
   }else{
     body=`<label>반 이름<input class="k-in" id="k-sTitle" value="${esc(S.title)}" maxlength="30"></label>
+    ${WEB?`<div class="k-plist"><button data-k="syncbox">기기 동기화 <small>${esc(syncLabel())}</small></button><button data-k="bkout">백업 파일 저장</button><button data-k="bkin">백업 파일 불러오기</button></div>`:''}
     <div class="k-plist"><button data-k="roster">학생 명단</button><button data-k="msg">시계 아래 문구</button><button data-k="share">보드 모양 공유</button><button data-k="setup">처음 설정 다시 하기</button></div>
     <div class="k-row"><button class="k-b k-warn" data-k="reset" data-again="한 번 더 누르면 디데이·시간표·메모·문구를 처음으로">게시판 처음 상태로</button></div>`;
   }
@@ -5496,7 +5606,7 @@ window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();cu
 
 /* ---------- 시작 ---------- */
 fixLayout();loadLocal();layLoad();fixLayout();hBase();setTimeout(()=>{const C=CL();if(C&&S.tmr){tmrSeen=S.tmr.at||0;try{C.tApply(S.tmr)}catch(e){}}},0);applyLook();layoutHome();renderStickers();renderDock();route();tick();setInterval(tick,250);setInterval(()=>ckTile(false),700);
-use('mcp').then(m=>{CAL.mcp=m;if(!m){CAL.st='none';WX.st=S.wloc?'none':'noloc';renderCalTile();renderWx();return}calWant();wxWant()});
+use('mcp').then(m=>{CAL.mcp=m;if(!m){CAL.st='none';WX.st=S.wloc?'none':'noloc';renderCalTile();renderWx();if(WEB)wxWant();return}calWant();wxWant()});
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id().catch(()=>null):null;
   if(!uid){mode='local';saveLocal();return}
