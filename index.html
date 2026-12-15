@@ -4530,9 +4530,17 @@ async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now()
     for(const sf of sufs){const a=g(BK_L.seat+sf);if(a)out.seat[sf]=a;const b=g(BK_L.role+sf);if(b)out.role[sf]=b}}
   return out}
 async function bkExport(){try{const o=await bkCollect();const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일을 저장했어요')}catch(e){toast('백업을 만들지 못했어요')}}
-async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했어요');return}
+async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했어요');return}await bkApplyObj(o)}
+/* 링크로 옮기기: 주소 뒤 #import=... (gzip+base64url). 주소의 # 뒤는 서버로 안 감 */
+async function bkFromHash(){const m=location.hash.match(/^#import=([\w-]+)/);if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{const b64=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();await bkApplyObj(JSON.parse(txt))}
+  catch(e){toast('링크의 데이터를 읽지 못했어요')}}
+if(WEB)setTimeout(bkFromHash,1500);
+async function bkApplyObj(o){
   if(!o||o.kind!=='classboard-backup'||!o.board){toast('우리 반 보드 백업 파일이 아니에요');return}
-  if(!confirm('지금 보드 내용을 이 백업으로 바꿀까요?'))return;toast('불러오는 중');
+  if(!confirm('지금 보드 내용을 옮겨 온 데이터로 바꿀까요?'))return;toast('불러오는 중');
   try{const [d,u]=await Promise.all([use('db'),use('user')]);const uid=d&&u?await u.id().catch(()=>null):null;const ck=o.checklist;
     if(uid){const R='data/users/'+uid+'/app';
       if(ck){const r=Object.assign({},ck);delete r.lists;await d.doc(R+'/config/roster').set(r);for(const l of ck.lists||[]){const b=Object.assign({},l);delete b.id;await d.collection(R+'/lists').doc(l.id).set(b)}await d.doc(R).set({moved:true,at:Date.now()})}
