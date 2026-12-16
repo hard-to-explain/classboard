@@ -4002,7 +4002,7 @@ function save(){
   clearTimeout(saveT);
   saveT=setTimeout(()=>{saveT=0;bdoc.set({json:JSON.stringify(S),at:Date.now()}).catch(e=>toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'게시판을 저장하지 못했어요. 잠시 후 다시 해 주세요'))},350);
 }
-function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,m.length>30?4500:2600)}
 const use=k=>(window.claude&&window.claude.use)?window.claude.use(k).catch(()=>null):Promise.resolve(null);
 
 /* ---------- helpers ---------- */
@@ -4863,7 +4863,7 @@ function act(k,el){
   const id=el&&el.dataset.id,m2=el&&el.dataset.m2,C=CL();
   switch(k){
     case 'back':location.hash='';break;
-    case 'fs':{const d=document,E=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없어요'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('여기서는 전체 화면을 쓸 수 없어요')}catch(e){}break}
+    case 'fs':{const d=document,E=d.documentElement;try{if(fsKiosk()){toast('키오스크 모드라 버튼으로는 못 꺼. 창을 닫으려면 Alt+F4');break}if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없어요'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('여기서는 전체 화면을 쓸 수 없어요')}catch(e){}break}
     case 'menu':menuShow(q('#k-menu').hidden,el);break;
     case 'set':openLook('lay');break;
     case 'ptab':openLook(el.dataset.v);break;
@@ -5382,7 +5382,9 @@ function iconHtml(id,label,inDock){
 }
 function dockDots(){return'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>'}
 function dockPen(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'}
-function dockFs(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);return on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}
+function fsKiosk(){const d=document;return !(d.fullscreenElement||d.webkitFullscreenElement)&&innerWidth>=screen.width-2&&innerHeight>=screen.height-2}
+function fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement)||fsKiosk()}
+function dockFs(){const on=fsOn();return on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}
 function renderDock(){
   S.dock=S.dock.filter(id=>allAppIds().includes(id));
   const g=q('#k-hApps');if(g)g.innerHTML=S.apps.length?S.apps.map(a=>iconHtml(a.id,true)).join(''):'<span class="k-sub">전체 앱에서 추가</span>';
@@ -5607,8 +5609,8 @@ document.addEventListener('keydown',e=>{
 },true);
 const FS_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const FS_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-function fsSync(){const b=q('#k-fsBtn'),on=!!(document.fullscreenElement||document.webkitFullscreenElement);b.innerHTML=on?FS_OFF:FS_ON;b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면');const d=q('#k-dfs');if(d){d.querySelector('.k-ic').innerHTML=dockFs();d.querySelector('.k-tip').textContent=on?'전체 화면 끄기':'전체 화면'}}
-document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+function fsSync(){const b=q('#k-fsBtn'),on=fsOn();if(!b)return;b.innerHTML=on?FS_OFF:FS_ON;b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면');const d=q('#k-dfs');if(d){d.querySelector('.k-ic').innerHTML=dockFs();d.querySelector('.k-tip').textContent=on?'전체 화면 끄기':'전체 화면'}}
+document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();curOri=o;layLoad();fixLayout();packLayout();applyLook();layoutHome();renderBar()}fitTop();respan();fitCk()});
 
