@@ -3998,6 +3998,7 @@ function layLoad(){
 function save(){
   if(!H.mute)hRecord();
   layStash();
+  if(mode==='wait')return;   /* 계정 저장소 연결 전에는 아무것도 덮어쓰지 않음 */
   lastEdit=Date.now();
   if(mode!=='db'){saveLocal();return}
   clearTimeout(saveT);
@@ -5631,7 +5632,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   bdoc.onSnapshot(s=>{gotSnap=true;
     const v=s.exists&&s.data();
     if(v&&v.json){
-      if(Date.now()-lastEdit<2500||saveT)return;   /* 방금 고친 내용이 덮이지 않게 */
+      if(!first&&(Date.now()-lastEdit<2500||saveT))return;   /* 방금 고친 내용이 덮이지 않게 */
       let o;try{o=JSON.parse(v.json)}catch(e){return}
       const before=JSON.stringify(S);adoptData(o);syncIn();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
       applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome();

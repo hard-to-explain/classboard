@@ -59,6 +59,15 @@
   const PIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   let readyT=0;
   const announce=()=>{clearTimeout(readyT);readyT=setTimeout(()=>{try{window.__assetReady&&window.__assetReady()}catch(e){}},60)};
+  /* 큰 사진은 줄여서 계정 저장소에 올림 (다른 기기에서도 배경·스티커가 보이게) */
+  async function shrink(b){if(b.size<700000)return b;if(!/^image\/(png|jpe?g|webp|bmp)/.test(b.type||''))return null;
+    try{const im=await createImageBitmap(b);for(const [mx,qq] of [[2560,.85],[1920,.8],[1600,.72],[1280,.65],[960,.6]]){const k=Math.min(1,mx/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      const o=await new Promise(ok=>cv.toBlob(ok,b.type==='image/png'?'image/webp':'image/jpeg',qq));if(o&&o.size<700000)return o}}catch(e){}return null}
+  async function cloudPut(c,id,blob){if(!/^image\//.test(blob.type||''))return;try{const s=await shrink(blob);if(!s)return;await c.fs.doc('data/users/'+c.user.uid+'/assets/'+id.replace(/[^\w-]/g,'_')).set({b64:await toB64(s),type:s.type,at:Date.now()})}catch(e){}}
+  /* 이 기기에만 있고 계정에는 없는 사진을 한 번 올려 둠 */
+  async function backfill(){const c=await ready;if(!c)return;try{const d=await idb();const keys=await new Promise(ok=>{const r=d.transaction('a').objectStore('a').getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+    for(const id of keys){if(!String(id).startsWith('w:'))continue;const ref=c.fs.doc('data/users/'+c.user.uid+'/assets/'+String(id).replace(/[^\w-]/g,'_'));const s=await ref.get().catch(()=>null);if(s&&s.exists)continue;const b=await idbGet(id).catch(()=>null);if(b)await cloudPut(c,id,b)}}catch(e){}}
+  setTimeout(backfill,8000);
   async function fetchAsset(id){
     let b=await idbGet(id).catch(()=>null);
     if(!b){const c=await ready;if(c){try{const s=await c.fs.doc('data/users/'+c.user.uid+'/assets/'+id.replace(/[^\w-]/g,'_')).get();if(s.exists&&s.data().b64){b=await fromB64(s.data().b64);idbPut(id,b)}}catch(e){}}}
@@ -69,7 +78,7 @@
     const id='w:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     await idbPut(id,blob);URLS.set(id,URL.createObjectURL(blob));
     const c=await ready;
-    if(c&&blob.size<720000&&/^image\//.test(blob.type||'')){try{await c.fs.doc('data/users/'+c.user.uid+'/assets/'+id.replace(/[^\w-]/g,'_')).set({b64:await toB64(blob),type:blob.type,at:Date.now()})}catch(e){}}
+    if(c)cloudPut(c,id,blob);
     return{id,url:URLS.get(id)};
   }};
 
