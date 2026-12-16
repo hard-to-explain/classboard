@@ -397,7 +397,7 @@ body:not(.k-in-checklist) #fab{display:none}
 .k-mi svg{width:20px;height:20px;flex:none}
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
-#k-cfs{position:fixed;top:14px;right:14px;z-index:60;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:rgba(30,30,32,.78);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .2s,transform .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}#k-cfs.k-vis{opacity:1;pointer-events:auto;transform:none}#k-cfs svg{width:20px;height:20px}
+#k-cfs{position:fixed;top:calc(6px + (var(--hh) - 12px)/2);right:var(--gap);translate:0 -50%;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
 .k-touch.k-dauto:not(.k-edit) #k-dhandle{display:block}
@@ -5610,10 +5610,10 @@ document.addEventListener('keydown',e=>{
 },true);
 const FS_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const FS_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-function fsSync(){const b=q('#k-cfs');if(!b)return;const on=fsOn();b.innerHTML=(on?FS_OFF:FS_ON)+'<span>'+(on?'전체 화면 끄기':'전체 화면')+'</span>';b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면');b.classList.toggle('k-on',on)}
+function fsSync(){const b=q('#k-cfs');if(!b)return;const on=fsOn();b.innerHTML=on?FS_OFF:FS_ON;b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면');b.classList.toggle('k-on',on)}
 /* 오른쪽 위 모서리 전체화면 버튼: 마우스를 모서리로 가져가면 나타남 · 패드는 독이 올라올 때 같이 */
 let cfsT=0;function cfsShow(on,ms){const b=q('#k-cfs');if(!b)return;clearTimeout(cfsT);b.classList.toggle('k-vis',on);if(on&&ms)cfsT=setTimeout(()=>b.classList.remove('k-vis'),ms)}
-(function(){const b=document.createElement('button');b.id='k-cfs';b.dataset.k='fs';document.body.appendChild(b);if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='none';fsSync();
+(function(){const b=document.createElement('button');b.id='k-cfs';b.className='k-ib';b.dataset.k='fs';document.body.appendChild(b);if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='none';fsSync();
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const near=e.clientY<90&&e.clientX>innerWidth-260;if(near)cfsShow(true);else if(b.classList.contains('k-vis'))cfsShow(true,700)},{passive:true});
 new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.documentElement.classList.contains('k-touch'))cfsShow(true,4000)}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
