@@ -4863,7 +4863,7 @@ function act(k,el){
   const id=el&&el.dataset.id,m2=el&&el.dataset.m2,C=CL();
   switch(k){
     case 'back':location.hash='';break;
-    case 'fs':{const d=document,E=d.documentElement;try{if(fsKiosk()){toast('키오스크 모드라 버튼으로는 못 꺼. 창을 닫으려면 Alt+F4');break}if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없어요'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('여기서는 전체 화면을 쓸 수 없어요')}catch(e){}break}
+    case 'fs':{const d=document,E=d.documentElement;try{if(fsKiosk()){toast('F11 키를 누르면 전체 화면이 꺼져요 (안 되면 Alt+F4로 닫기)');break}if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없어요'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('여기서는 전체 화면을 쓸 수 없어요')}catch(e){}break}
     case 'menu':menuShow(q('#k-menu').hidden,el);break;
     case 'set':openLook('lay');break;
     case 'ptab':openLook(el.dataset.v);break;
