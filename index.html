@@ -1084,13 +1084,13 @@ body.k-inapp{overflow:hidden}
 .k-opt small.k-by{opacity:.55;font-size:.8em}
 /* 타이머 다이얼: 멈춰 있을 땐 큰 숫자 자리에 다이얼이 뜸 (아이폰 시계 앱처럼) */
 #timer .tdwrap{position:relative;display:flex;justify-content:center}
-#timer .twheel{--ih:min(14vh,8.4vw);--pad:calc(var(--ih)*1.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;justify-content:center;gap:clamp(8px,3vw,48px);height:calc(var(--ih)*3.4);width:min(1100px,94vw);
+#timer .twheel{--ih:min(21vh,15vw);--pad:calc(var(--ih)*1.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;justify-content:center;gap:clamp(8px,3vw,48px);height:calc(var(--ih)*3.4);width:min(1100px,94vw);
   -webkit-mask:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
 #timer.tw-on .twheel{display:flex}
 #timer.tw-on .tdisp{visibility:hidden}
 #timer.tw-on .tbar{visibility:hidden}
 #timer .tw-band{position:absolute;left:0;right:0;top:var(--pad);height:var(--ih);border-radius:calc(var(--ih)*.28);background:color-mix(in srgb,var(--sky-ink) 11%,transparent);pointer-events:none}
-#timer .tw-col{position:relative;flex:1;max-width:360px}
+#timer .tw-col{position:relative;flex:1;max-width:560px}
 #timer .tw-sc{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:var(--pad) 0;box-sizing:border-box;perspective:600px;outline:none;cursor:grab;touch-action:pan-y;overscroll-behavior:contain}
 #timer .tw-sc::-webkit-scrollbar{display:none}
 #timer .tw-sc.tw-drag{scroll-snap-type:none;cursor:grabbing}
@@ -3770,7 +3770,7 @@ $('tDisp').addEventListener('click',()=>{ if(UP||T.endAt||T.ended) return; wEdit
 $('tMore').addEventListener('click',()=>{ const on=$('timer').classList.toggle('tmore'); $('tMore').setAttribute('aria-expanded',String(on)); });
 
 /* 다이얼: 위아래로 굴리면 바로 맞춰짐 */
-const TWH=[['h',3,'시간'],['m',60,'분'],['s',60,'초']], TWC={};
+const TWH=[['m',60,'분'],['s',60,'초']], TWC={};
 (function buildWheel(){
   const w=$('tWheel'); w.innerHTML='<div class="tw-band" aria-hidden="true"></div>';
   TWH.forEach(([k,n,lab])=>{
@@ -3793,13 +3793,13 @@ function ih(sc){ const it=sc.querySelector('.tw-i'); return it?it.offsetHeight:4
 function wheelLook(sc){ const h=ih(sc), c=sc.scrollTop/h; sc.querySelectorAll('.tw-i').forEach(it=>{ const d=+it.dataset.i-c, a=Math.abs(d); if(a>3.2){ it.style.cssText='opacity:0'; return; } it.style.cssText=`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }); }
 let wSync=false, wUser=0;
 function wheelTo(k,i,user){ const W=TWC[k]; W.sc.scrollTo({top:i*ih(W.sc),behavior:user?'smooth':'auto'}); if(user){ wUser=Date.now(); } else { W.v=i; wheelLook(W.sc); } }
-function wheelVal(){ return ((TWC.h.v*60+TWC.m.v)*60+TWC.s.v)*1000; }
+function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
 function wheelDone(k){ const W=TWC[k], i=Math.max(0,Math.min(W.n-1,Math.round(W.sc.scrollTop/ih(W.sc)))); W.sc.setAttribute('aria-valuenow',i);
   if(wSync){ W.v=i; return; } if(i===W.v) return; W.v=i; wUser=Date.now(); tone(520,.03,'triangle',.03);
   const ms=wheelVal(); if(ms>0) tSet(ms); else _tZero(); }
 let wShown=-1;
-function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(2*3600+59*60+59)*1000)) return; wShown=ms;
-  const s=ms/1000; wSync=true; wheelTo('h',Math.min(2,Math.floor(s/3600))); wheelTo('m',Math.floor(s/60)%60); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
+function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(59*60+59)*1000)) return; wShown=ms;
+  const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
 window.__CL={tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
