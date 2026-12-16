@@ -4867,7 +4867,6 @@ function act(k,el){
     case 'menu':menuShow(q('#k-menu').hidden,el);break;
     case 'set':openLook('lay');break;
     case 'ptab':openLook(el.dataset.v);break;
-    case 'fsauto':S.fsAuto=el.dataset.v==='1';save();openLook();break;
     case 'bdroster':{const R=rosterOf('checklist');openRoster(R&&R.id);break}
     case 'mealw':MEALW=+el.dataset.d===0?0:MEALW+(+el.dataset.d);renderPanes();break;
     case 'mealphoto':if(!MEALBUSY)pickFiles('meal',null,true);break;
@@ -5043,7 +5042,7 @@ function openLook(tab){
   if(pTab==='lay'){
     body=row('가로 칸',seg([[4,'4'],[5,'5'],[6,'6']],S.cols,'wcols','n'))+row('세로 줄',seg([[2,'2'],[3,'3'],[4,'4']],S.rows,'wrows','n'))
       +row('위젯 모양',seg(LOOKS,S.wlook,'wlook'))+row('위젯 이름',seg([[1,'보임'],[0,'숨김']],S.caps?1:0,'capsv'))
-      +row('켤 때 전체화면',seg([[1,'켜기'],[0,'끄기']],S.fsAuto===false?0:1,'fsauto'))+row('글자 크기',seg([[1,'보통'],[1.2,'크게'],[1.4,'아주 크게']],S.ui,'uisz'))+row('독',seg([['show','항상 보임'],['auto','자동 숨김'],['off','숨김']],S.dockMode,'dockm'));
+      +row('글자 크기',seg([[1,'보통'],[1.2,'크게'],[1.4,'아주 크게']],S.ui,'uisz'))+row('독',seg([['show','항상 보임'],['auto','자동 숨김'],['off','숨김']],S.dockMode,'dockm'));
   }else if(pTab==='bg'){
     body=`<div class="k-walls">${WALLS.map((p,i)=>`<div><button class="${w.t!=='img'&&w.t!=='c'&&w.i===i?'k-on':''}" data-k="wall" data-i="${i}" style="--wb:${p.css}" aria-label="${p.n}"></button>${p.n}</div>`).join('')}${w.t==='img'?`<div><button class="k-on" style="--wb:url('${blobUrl(w.id)}') center/cover" data-k="wallup" aria-label="내 사진"></button>내 사진</div>`:''}${(()=>{const t=T[S.theme]||T[0],L=[...new Set([...t.c.slice(0,5).map(x=>mix(x[0],'#ffffff',.82)),...t.c.slice(0,5).map(x=>x[0]),t.card,t.bg].map(x=>x.toLowerCase()))].slice(0,10);
     return L.map(c=>`<div><button class="${w.t==='c'&&w.v===c?'k-on':''}" data-k="wallc" data-c="${c}" style="--wb:${c}" aria-label="배경 색 ${c}"></button>&nbsp;</div>`).join('')})()}
@@ -5440,11 +5439,6 @@ function menuShow(on,from){const m=q('#k-menu');if(!m)return;if(m.parentNode!==d
   document.querySelectorAll('[data-k=menu]').forEach(x=>x.setAttribute('aria-expanded',!!on))}
 document.addEventListener('click',e=>{const m=q('#k-menu');if(!m||m.hidden)return;if(e.target.closest('#k-menu .k-mi')){setTimeout(()=>{menuShow(false);if(S.dockMode==='auto')dockPeek(false)})}else if(!e.target.closest('#k-menu,[data-k=menu]')){menuShow(false)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuShow(false)});
-/* 켤 때 전체화면: 브라우저는 사용자가 한 번 눌러야 전체화면을 허락해서, 켠 뒤 처음 누를 때 바로 전체화면으로 */
-{let fsDone=false;const fsFirst=e=>{if(fsDone)return;fsDone=true;removeEventListener('pointerdown',fsFirst,true);
-  if(S.fsAuto===false||e.target.closest('[data-k=fs]'))return;const d=document,E=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;
-  try{if(E.requestFullscreen)E.requestFullscreen().catch(()=>{});else if(E.webkitRequestFullscreen)E.webkitRequestFullscreen()}catch(err){}};
- addEventListener('pointerdown',fsFirst,true)}
 let dockT=0,swp=null;
 function dockPeek(on,ms){const w=q('#k-dockwrap');if(!w||S.dockMode!=='auto')return;clearTimeout(dockT);w.classList.toggle('k-peek',on);if(on&&ms)dockT=setTimeout(()=>w.classList.remove('k-peek'),ms)}
 /* 마우스 판정은 애니메이션 중 위치가 아니라 독이 다 올라왔을 때의 자리(레이아웃 값)로 계산 · 커진 아이콘/이름표 높이까지 포함 */
