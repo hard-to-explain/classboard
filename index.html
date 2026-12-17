@@ -1921,11 +1921,11 @@ function openDuo(){
   const l=lists.find(x=>x.id===curId); if(!l){ toast('체크리스트 선택'); return; }
   if(!$('tName').value) $('tName').value=l.title;
   $('timer').hidden=true; $('timer').classList.remove('flash');
-  const du=$('duo'); du.classList.remove('flash'); du.hidden=false; carry(du); goFull(du);
+  const du=$('duo'); du.classList.remove('flash'); du.hidden=false; carry(du); du._fs=!document.fullscreenElement; goFull(du);
   renderDuo(); tRender(); requestAnimationFrame(fitDuo); setTimeout(fitDuo,350);
   $('uGo').focus();
 }
-function closeDuo(){ const du=$('duo'); du.hidden=true; du.classList.remove('flash'); carry(document.body); exitFull(); if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
+function closeDuo(){ const du=$('duo'); du.hidden=true; du.classList.remove('flash'); carry(document.body); if(du._fs!==false) exitFull(); if(window.__duoClosed) window.__duoClosed(); if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
 function fitDuo(){
   const du=$('duo'); if(du.hidden) return;
   du.classList.toggle('tall', innerHeight>innerWidth*0.9);
@@ -3948,14 +3948,18 @@ const TWH=[['m',60,'분'],['s',60,'초']], TWC={};
     sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelTo(k,+it.dataset.i,true); });
     sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelTo(k,Math.max(0,Math.min(n-1,TWC[k].v+d)),true); });
     /* 마우스로 끌어서 돌리기 */
-    let sy=0,st=0,act=false;
-    sc.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; act=true; sc._dragged=false; sy=e.clientY; st=sc.scrollTop; sc.setPointerCapture(e.pointerId); sc.classList.add('tw-drag'); });
-    sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-sy; if(Math.abs(dy)>3) sc._dragged=true; sc.scrollTop=st-dy; });
-    const end=()=>{ if(!act) return; act=false; sc.classList.remove('tw-drag'); wheelTo(k,Math.round(sc.scrollTop/ih(sc)),true); setTimeout(()=>{ sc._dragged=false; },0); };
+    let sy=0,st=0,act=false,smp=[];
+    sc.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; act=true; sc._dragged=false; sy=e.clientY; st=sc.scrollTop; smp=[[performance.now(),e.clientY]]; sc.setPointerCapture(e.pointerId); sc.classList.add('tw-drag'); });
+    sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-sy; if(Math.abs(dy)>3) sc._dragged=true; sc.scrollTop=st-dy; const t=performance.now(); smp.push([t,e.clientY]); while(smp.length>2&&t-smp[0][0]>100) smp.shift(); });
+    /* 놓을 때 빠르게 튕기면 그만큼 더 굴러감 (휠·터치처럼) */
+    const end=()=>{ if(!act) return; act=false; sc.classList.remove('tw-drag');
+      const t=performance.now(), a=smp[0], b=smp[smp.length-1]; let v=0; if(a&&b&&b[0]>a[0]&&t-b[0]<80) v=(b[1]-a[1])/(b[0]-a[0]);
+      const h=ih(sc), to=sc.scrollTop-(Math.abs(v)>.3?v*420:0);
+      wheelTo(k,Math.max(0,Math.min(n-1,Math.round(to/h))),true); setTimeout(()=>{ sc._dragged=false; },0); };
     sc.addEventListener('pointerup',end); sc.addEventListener('pointercancel',end);
   });
 })();
-function ih(sc){ const it=sc.querySelector('.tw-i'); return it?it.offsetHeight:40; }
+function ih(sc){ const it=sc.querySelector('.tw-i'); return it?(it.getBoundingClientRect().height||it.offsetHeight):40; }
 function wheelLook(sc){ const h=ih(sc), c=sc.scrollTop/h; sc.querySelectorAll('.tw-i').forEach(it=>{ const d=+it.dataset.i-c, a=Math.abs(d); if(a>3.2){ it.style.cssText='opacity:0'; return; } it.style.cssText=`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }); }
 let wSync=false, wUser=0;
 function wheelTo(k,i,user){ const W=TWC[k]; W.sc.scrollTo({top:i*ih(W.sc),behavior:user?'smooth':'auto'}); if(user){ wUser=Date.now(); } else { W.v=i; wheelLook(W.sc); } }
@@ -3968,7 +3972,7 @@ function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) r
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
-window.__CL={tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
+window.__CL={openDuo:()=>openDuo(),get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
 })();
 </script>
 
@@ -4865,6 +4869,8 @@ function route(){
   const parts=location.hash.slice(1).split('-').filter(validId);
   const uniq=[...new Set(parts)].slice(0,2);
   if(uniq.length===1&&uniq[0]==='timer'){panes=[];showPanes();openTimer();history.replaceState(null,'',location.pathname+location.search);return}
+  /* 체크리스트 + 타이머 나란히: 체크리스트 앱의 '같이 보기' 화면(왼쪽 타이머 · 오른쪽 명단) */
+  if(uniq.length===2&&uniq.includes('checklist')&&uniq.includes('timer')){const C=CL();if(C&&C.openDuo&&C.lists.length){panes=[];showPanes();C.openDuo();history.replaceState(null,'',location.pathname+location.search);return}}
   panes=uniq;ttEdit=false;
   if(panes.includes('calendar')&&!CAL.view){const n=new Date();CAL.view={y:n.getFullYear(),m:n.getMonth()}}
   showPanes();calWant();
