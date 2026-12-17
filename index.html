@@ -3944,7 +3944,7 @@ const TWH=[['m',60,'분'],['s',60,'초']], TWC={};
     c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<div class="tw-i" data-i="${i}">${i}</div>`).join('')}</div><span class="tw-lab">${lab}</span>`;
     w.appendChild(c); const sc=c.firstChild; TWC[k]={sc,n,v:0};
     let tmr=0;
-    sc.addEventListener('scroll',()=>{ wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
+    sc.addEventListener('scroll',()=>{ if(!wSync) wScrollAt=Date.now(); wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
     sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelTo(k,+it.dataset.i,true); });
     sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelTo(k,Math.max(0,Math.min(n-1,TWC[k].v+d)),true); });
     /* 마우스로 끌어서 돌리기 */
@@ -3961,14 +3961,14 @@ const TWH=[['m',60,'분'],['s',60,'초']], TWC={};
 })();
 function ih(sc){ const it=sc.querySelector('.tw-i'); return it?(it.getBoundingClientRect().height||it.offsetHeight):40; }
 function wheelLook(sc){ const h=ih(sc), c=sc.scrollTop/h; sc.querySelectorAll('.tw-i').forEach(it=>{ const d=+it.dataset.i-c, a=Math.abs(d); if(a>3.2){ it.style.cssText='opacity:0'; return; } it.style.cssText=`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }); }
-let wSync=false, wUser=0;
+let wSync=false, wUser=0, wScrollAt=0;
 function wheelTo(k,i,user){ const W=TWC[k]; W.sc.scrollTo({top:i*ih(W.sc),behavior:user?'smooth':'auto'}); if(user){ wUser=Date.now(); } else { W.v=i; wheelLook(W.sc); } }
 function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
 function wheelDone(k){ const W=TWC[k], i=Math.max(0,Math.min(W.n-1,Math.round(W.sc.scrollTop/ih(W.sc)))); W.sc.setAttribute('aria-valuenow',i);
   if(wSync){ W.v=i; return; } if(i===W.v) return; W.v=i; wUser=Date.now(); tone(520,.03,'triangle',.03);
   const ms=wheelVal(); if(ms>0) tSet(ms); else _tZero(); }
 let wShown=-1;
-function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(59*60+59)*1000)) return; wShown=ms;
+function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600||Date.now()-wScrollAt<400||document.querySelector('#tWheel .tw-drag')) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(59*60+59)*1000)) return; wShown=ms;
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
