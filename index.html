@@ -4725,7 +4725,7 @@ function renderPane(p){
       i=>`<div class="k-dw ${i===0?'k-sun':''}">${WD[i]}</div>`);
     const st=calStatusText();
     body=`<div class="k-mcal"><div class="k-mcalh"><b>${v.m+1}월</b><span>${v.y}</span></div><div class="k-mcalg">${g}</div>
-      <div class="k-calst">${CAL.st==='ok'?`<span>Notion 캘린더 · ${esc(hm(new Date(CAL.at)))} 기준</span>`:`<span>${esc(st)}</span>`}${CAL.st==='approval_required'||CAL.st==='not_in_manifest'||CAL.st==='err'?'<button class="k-b" data-k="calload">Notion 캘린더 불러오기</button>':''}<span>점선은 디데이</span></div></div>`;
+      <div class="k-calst">${CAL.st==='ok'?`<span>Notion 캘린더 · ${esc(hm(new Date(CAL.at)))} 기준</span>`:`<span>${esc(st)}</span>`}${CAL.st==='approval_required'||CAL.st==='not_in_manifest'||CAL.st==='err'?'<button class="k-b" data-k="calload">Notion 캘린더 불러오기</button>':''}</div></div>`;
   }
   if(ty==='dday'){
     const sorted=[...S.dday].sort((a,b)=>a.date.localeCompare(b.date));
