@@ -510,7 +510,7 @@ body:not(.k-in-checklist) #fab{display:none}
 .k-mi svg{width:20px;height:20px;flex:none}
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
-#k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
+#k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
 .k-boot body>*{visibility:hidden}
 
 /* 캘린더 꾸미기 */
@@ -5823,10 +5823,21 @@ const FS_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const FS_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 function fsSync(){const b=q('#k-cfs');if(!b)return;const on=!!(document.fullscreenElement||document.webkitFullscreenElement);b.innerHTML=on?FS_OFF:FS_ON;b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면');b.classList.toggle('k-on',on)}
 /* 오른쪽 위 모서리 전체화면 버튼: 마우스를 모서리로 가져가면 나타남 · 패드는 독이 올라올 때 같이 */
+/* 위 줄(제목 줄) 안에 들어가게 크기·자리 맞춤 → 위젯과 안 겹침 */
+function cfsPlace(){const b=q('#k-cfs');if(!b)return;const t=q('.k-top'),T=t&&t.offsetParent!==null?t.getBoundingClientRect():null;
+  let right=12;const tiles=[...document.querySelectorAll('#k-home .k-t')].map(x=>x.getBoundingClientRect()).filter(r=>r.width);if(tiles.length)right=Math.max(8,innerWidth-Math.max(...tiles.map(r=>r.right)));
+  if(T&&T.height>=30){const sz=Math.round(Math.max(28,Math.min(48,T.height-10)));b.style.width=b.style.height=sz+'px';b.style.top=Math.round(T.top+(T.height-sz)/2)+'px'}
+  else{b.style.width=b.style.height='';b.style.top='8px'}
+  b.style.right=right+'px'}
 let cfsT=0;function cfsShow(on,ms){const b=q('#k-cfs');if(!b)return;clearTimeout(cfsT);b.classList.toggle('k-vis',on);if(on&&ms)cfsT=setTimeout(()=>b.classList.remove('k-vis'),ms)}
 (function(){const b=document.createElement('button');b.id='k-cfs';b.className='k-ib';b.dataset.k='fs';document.body.appendChild(b);if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='none';fsSync();
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const near=e.clientY<140&&e.clientX>innerWidth-260;if(near)cfsShow(true);else if(b.classList.contains('k-vis'))cfsShow(true,700)},{passive:true});
-new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.documentElement.classList.contains('k-touch'))cfsShow(true,4000)}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const R=b.getBoundingClientRect(),on=b.classList.contains('k-vis');
+  /* 독처럼: 위 끝 오른쪽에 닿으면 나오고, 버튼에서 벗어나면 바로 들어감 */
+  const edge=e.clientY<=10&&e.clientX>innerWidth-220,over=e.clientX>=R.left-14&&e.clientX<=R.right+14&&e.clientY<=R.bottom+14;
+  if(edge||(on&&over)){if(!on){cfsPlace();cfsShow(true)}else clearTimeout(cfsT)}else if(on)cfsShow(true,120)},{passive:true});
+document.documentElement.addEventListener('mouseleave',e=>{if(e.clientY<=10&&e.clientX>innerWidth-220){cfsPlace();cfsShow(true)}});
+addEventListener('resize',()=>{if(b.classList.contains('k-vis'))cfsPlace()});
+new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.body.classList.contains('k-touch')){cfsPlace();cfsShow(true,4000)}}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();curOri=o;layLoad();fixLayout();packLayout();applyLook();layoutHome();renderBar()}fitTop();respan();fitCk()});
