@@ -14,7 +14,15 @@
 html,body{word-break:keep-all;overflow-wrap:anywhere;margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.4 var(--fb);-webkit-tap-highlight-color:transparent;overflow:hidden;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .num{font-family:var(--hd);font-variant-numeric:tabular-nums}
-.app{height:100%;display:grid;grid-template-rows:auto 1fr;gap:18px;padding:22px 26px}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:22px 26px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:18px;overflow:hidden;font-size:16px}
+.legend .lr{display:grid;grid-template-columns:72px repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.legend .lr:nth-child(-n+2){border-top:0}
+.legend .lr:nth-child(even){border-left:1.5px solid var(--line)}
+.legend b{display:grid;place-items:center;background:var(--soft);font:800 16px var(--hd)}
+.legend span{display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 4px;color:var(--sub);font-weight:600;white-space:nowrap}
+.legend span .sy{color:var(--ink);font-size:18px}
+@media(max-width:900px){.legend{grid-template-columns:1fr}.legend .lr:nth-child(even){border-left:0}.legend .lr:nth-child(2){border-top:1px solid var(--line)}}
 .k-emb .app{padding-bottom:80px}
 
 /* 위 줄 */
@@ -61,7 +69,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .kc.late,.kc.early,.kc.part{box-shadow:0 0 0 2.5px var(--ink) inset}
 .kc .st{font-size:21px;display:flex;align-items:center;gap:8px}
 .sy{font-family:var(--fb);font-weight:700;font-style:normal;display:inline-grid;place-items:center;min-width:1.25em}
-.kc .st .sy{font-size:26px;line-height:1}
+.kc .st .sy{font-size:38px;line-height:1;font-weight:600}
+.kc .st .ko{font-size:21px}
 .mini .dc .sy{font-size:13px;line-height:1;height:13px}
 .mini .dc{gap:2px}
 .kc.abs .mk i{background:color-mix(in srgb,var(--card) 14%,var(--ink));color:var(--card)}
@@ -180,6 +189,7 @@ td.last b{font-weight:750;margin-right:6px}
     <section class="tbl" id="ktbl"></section>
     <section class="kdet" id="kdet"></section>
   </main>
+  <footer class="legend" id="legend"></footer>
 </div>
 <div class="pop" id="pop" hidden><div class="pbox">
   <div class="ph"><button class="arw" id="pPrev" type="button" aria-label="앞 번호"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pw"><h3 id="pName"></h3><p id="pDate"></p></div><button class="arw" id="pNext" type="button" aria-label="뒤 번호"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -200,6 +210,8 @@ const SYM={abs:{질병:'♡',미인정:'♥',기타:'▲',인정:'△'},late:{�
 const WL={질병:'질병',미인정:'미인정',기타:'기타',인정:'출석인정'};
 const sym=v=>v&&v.w&&SYM[v.k]?SYM[v.k][v.w]||'':'';
 const full=v=>(v.w?WL[v.w]||v.w:'')+KN[v.k];
+const mark=v=>sym(v)||KN[v.k];
+const legend=()=>K.map(([k,n])=>`<div class="lr"><b>${n}</b>${WHY.map(w=>`<span>${WL[w]}<i class="sy">${SYM[k][w]}</i></span>`).join('')}</div>`).join('');
 
 const MARK=['·','○','△','✕'];
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -251,7 +263,7 @@ function drawDay(A,L){const R=roster(),D=A[sel]||{},ls=L.filter(l=>l.date===sel)
   if(!R.length){$('kids').innerHTML='<div class="empty">명단 없음</div>';return;}
   $('kids').innerHTML=R.map(r=>{const v=D[r.name];
     const mk=ls.some(l=>l.marks[r.name])?`<div class="mk">${ls.map(l=>{const m=l.marks[r.name]||0;return`<i class="m${m}">${MARK[m]}</i>`}).join('')}</div>`:'';
-    return`<div class="kc${v?' '+v.k:''}" data-n="${esc(r.name)}" role="button" tabindex="0"><div class="nr"><span class="no">${r.num||''}</span><span class="nm">${esc(r.name)}</span></div>${v?`<div class="st">${sym(v)?`<span class="sy">${sym(v)}</span>`:''}${full(v)}</div>${why(v)?`<div class="why">${esc(why(v))}</div>`:''}`:''}${mk}</div>`;}).join('');}
+    return`<div class="kc${v?' '+v.k:''}" data-n="${esc(r.name)}" role="button" tabindex="0"><div class="nr"><span class="no">${r.num||''}</span><span class="nm">${esc(r.name)}</span></div>${v?`<div class="st">${sym(v)?`<span class="sy">${sym(v)}</span>`:`<span class="ko">${KN[v.k]}</span>`}</div>${why(v)?`<div class="why">${esc(why(v))}</div>`:''}`:''}${mk}</div>`;}).join('');}
 $('kids').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openPop(b.dataset.n,sel);});
 
 function drawMonthSum(A){const pre=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`,c={};
@@ -264,13 +276,13 @@ function drawKids(A,L){const R=roster();if(!R.length){$('ktbl').innerHTML='<div 
   const [y0,y1,yy]=schoolYear(ymd(cur));
   const recsOf=n=>Object.entries(A).filter(([d,D])=>d>=y0&&d<=y1&&D[n]).map(([d,D])=>({d,...D[n]})).sort((a,b)=>b.d.localeCompare(a.d));
   $('ktbl').innerHTML=`<table><thead><tr><th class="l" style="padding-left:20px">번호</th><th class="l">이름</th>${K.map(([,n])=>`<th>${n}</th>`).join('')}<th class="l last">최근 · ${yy}학년도</th></tr></thead><tbody>${R.map(r=>{const rs=recsOf(r.name),c={};rs.forEach(x=>c[x.k]=(c[x.k]||0)+1);const l=rs[0];
-    return`<tr class="${r.name===kidSel?'on':''}" data-n="${esc(r.name)}"><td class="no">${r.num||''}</td><td class="l nm">${esc(r.name)}</td>${K.map(([k])=>c[k]?`<td class="c-${k}">${c[k]}</td>`:'<td class="z">–</td>').join('')}<td class="last">${l?`<b>${sym(l)?`<span class="sy">${sym(l)}</span> `:''}${full(l)}</b>${dShort(l.d)}${why(l)?' · '+esc(why(l)):''}`:''}</td></tr>`}).join('')}</tbody></table>`;
+    return`<tr class="${r.name===kidSel?'on':''}" data-n="${esc(r.name)}"><td class="no">${r.num||''}</td><td class="l nm">${esc(r.name)}</td>${K.map(([k])=>c[k]?`<td class="c-${k}">${c[k]}</td>`:'<td class="z">–</td>').join('')}<td class="last">${l?`<b class="sy" style="font-size:20px;margin-right:10px">${mark(l)}</b>${dShort(l.d)}${why(l)?' · '+esc(why(l)):''}`:''}</td></tr>`}).join('')}</tbody></table>`;
   const r=R.find(x=>x.name===kidSel),recs=recsOf(kidSel),wy={};
   recs.forEach(x=>{wy[x.k]=wy[x.k]||{n:0,w:{}};wy[x.k].n++;if(x.w)wy[x.k].w[x.w]=(wy[x.k].w[x.w]||0)+1;});
   $('kdet').innerHTML=`<div class="kh"><small>${r.num?r.num+'번':''}</small><h2>${esc(r.name)}</h2></div>
-    ${recs.length?`<div class="why2">${K.filter(([k])=>wy[k]).map(([k,n])=>`<p><b>${n} ${wy[k].n}</b><span>${Object.entries(wy[k].w).map(([w,v])=>`<span class="sy">${SYM[k][w]||''}</span>${WL[w]||w} ${v}`).join(' · ')}</span></p>`).join('')}</div>`:''}
+    ${recs.length?`<div class="why2">${K.filter(([k])=>wy[k]).map(([k,n])=>`<p><b>${n} ${wy[k].n}</b><span>${Object.entries(wy[k].w).map(([w,v])=>`<span class="sy" style="color:var(--ink)">${SYM[k][w]||''}</span>${v}`).join('  ')}</span></p>`).join('')}</div>`:''}
     <div class="mini"><div class="mh"><b>${cur.getMonth()+1}월</b><button class="arw" data-m="-1" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arw" data-m="1" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="days" id="kcal"></div></div>
-    <div class="rec">${recs.length?recs.map(x=>`<button class="rr" data-d="${x.d}" type="button"><span class="d">${dShort(x.d)}</span><span class="k" style="width:auto;min-width:120px"><span class="sy">${sym(x)}</span>${full(x)}</span><span class="w">${esc(why(x))}</span></button>`).join(''):`<div class="empty">${yy}학년도 기록 없음</div>`}</div>`;
+    <div class="rec">${recs.length?recs.map(x=>`<button class="rr" data-d="${x.d}" type="button"><span class="d">${dShort(x.d)}</span><span class="k sy" style="font-size:22px">${mark(x)}</span><span class="w">${esc(why(x))}</span></button>`).join(''):`<div class="empty">${yy}학년도 기록 없음</div>`}</div>`;
   drawCal($('kcal'),A,L,kidSel);}
 $('ktbl').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;kidSel=b.dataset.n;render();});
 $('kdet').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openPop(kidSel,b.dataset.d);});
@@ -302,6 +314,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;view=b.dataset.t;render();});
 $('dPrev').onclick=()=>stepDay(-1);$('dNext').onclick=()=>stepDay(1);
 $('todayB').onclick=()=>{sel=today;cur=new Date();cur.setDate(1);render();};
+$('legend').innerHTML=legend();
 window.syncRoster=()=>{try{window.pullTheme&&pullTheme()}catch(e){}render();if(!$('pop').hidden)drawPop();};
 render();
 }
