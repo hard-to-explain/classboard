@@ -5124,7 +5124,8 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
 function openSetup(){
   const C=CL(),T=allThemes();
-  q('#k-dBody').innerHTML=`<label>반 이름<input class="k-in" id="k-uT" maxlength="20" value="${esc(S.setup?S.title:'')}" placeholder="5학년 1반"></label>
+  const syncRow=WEB&&window.__SYNC&&window.__SYNC.st!=='on'?`<div class="k-plist" style="margin-bottom:14px"><button class="k-b k-pri" data-k="syncon" style="width:100%">다른 기기에서 쓰던 보드 불러오기 (구글 로그인)</button><div id="k-syE" class="k-sub"></div></div>`:'';
+  q('#k-dBody').innerHTML=syncRow+`<label>반 이름<input class="k-in" id="k-uT" maxlength="20" value="${esc(S.setup?S.title:'')}" placeholder="5학년 1반"></label>
   <label for="k-uR">학생 명단 <small>번호 이름 성별</small></label><textarea class="k-in" id="k-uR" rows="6" spellcheck="false" placeholder="1 김하늘 남&#10;2 이서연 여">${C&&S.setup?esc(C.rosterText()):''}</textarea>
   <label for="k-uS">시간표 <small>한 줄에 하루씩, 월요일부터</small></label><textarea class="k-in" id="k-uS" rows="5" spellcheck="false" placeholder="국어 수학 사회 체육 음악 창체&#10;수학 국어 과학 과학 미술 미술">${S.setup?esc(S.tt.d.map(a=>a.filter(Boolean).join(' ')).join('\n')):''}</textarea>
   <label>색 조합</label><div class="k-rlist">${T.slice(0,THEMES.length).map((t,i)=>`<button class="k-b ${S.theme==i?'k-on':''}" data-k="utheme" data-i="${i}">${esc(t.n)}</button>`).join('')}</div>
@@ -5140,7 +5141,7 @@ function saveSetup(){
   if(rs){const C=CL();if(C){C.setRoster(rs,t||C.cls||'우리 반');if(ensureRosters()){const R=rosterOf('checklist');R.rows=rosterRows(rs);if(t)R.n=t;save()}}}
 }
 let gotSnap=false;
-setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}if(q('#k-dlg').hidden)openSetup()}},2500);
+setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}let seen=null;try{seen=localStorage.getItem('kb-setupseen')}catch(e){}if(seen)return;try{localStorage.setItem('kb-setupseen','1')}catch(e){}if(q('#k-dlg').hidden)openSetup()}},2500);
 /* ---------- 보드 모양 공유 코드 (명단·메모·사진은 빼고) ---------- */
 const SHARE_KEYS=['layout','lay','cols','rows','theme','custom','font','ufonts','wall','wlook','caps','ui','dockOn','dockMode','msg','tt'];
 function shareCode(){const o={};SHARE_KEYS.forEach(k=>{if(S[k]!==undefined)o[k]=JSON.parse(JSON.stringify(S[k]))});
