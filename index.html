@@ -399,6 +399,32 @@ body:not(.k-in-checklist) #fab{display:none}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
 #k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
 .k-boot body>*{visibility:hidden}
+
+/* 캘린더 꾸미기 */
+.k-mcal.k-ck{--ck-today:var(--hl);--ck-ev:var(--hl);--ck-sun:#e5484d;--ck-sat:#3b82f6;--ck-sz:1;font-family:var(--ck-font,inherit)}
+.k-ck .k-mcalh,.k-ck .k-mcalg .k-d{font-family:var(--ck-font,var(--fb))}
+.k-ck .k-mcalg .k-d{font-size:calc(max(14px,min(1.8cqw,2.6cqh))*var(--ck-sz))}
+.k-ck .k-mcalg em{font-size:calc(max(12px,min(1.4cqw,2.2cqh))*var(--ck-sz));background:color-mix(in srgb,var(--ck-ev) 20%,transparent)}
+.k-ck .k-mcalg .k-now .k-d{background:var(--ck-today)}
+.k-ck .k-mcalg .k-sun{color:var(--ck-sun);opacity:1}.k-ck .k-mcalg .k-sat{color:var(--ck-sat);opacity:1}
+.k-ck .k-mcalh b{color:var(--ck-today)}
+.k-crad-s .k-mcalg>div:not(.k-dw){border-radius:5px}.k-crad-n .k-mcalg>div:not(.k-dw){border-radius:0}.k-crad-n .k-mcalg{gap:0}
+.k-cbd .k-mcalg>div:not(.k-dw):not(.k-blank){box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+.k-mcalg>div{position:relative}
+.k-cem{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:calc(max(18px,min(2.6cqw,4cqh))*var(--ck-sz,1));line-height:1;pointer-events:none}
+.k-cban{height:22%;min-height:70px;flex:none;border-radius:14px;background:center/cover no-repeat}
+.k-cph-bg{position:relative;isolation:isolate}
+.k-cph-bg::before{content:'';position:absolute;inset:-6px;z-index:-1;border-radius:16px;background:var(--cbg) center/cover no-repeat;opacity:.9}
+.k-cph-bg .k-mcalg>div:not(.k-dw):not(.k-blank){background:color-mix(in srgb,var(--surface,#fff) 78%,transparent);backdrop-filter:blur(2px)}
+.k-cph-bg .k-mcalh,.k-cph-bg .k-dw{text-shadow:0 1px 6px color-mix(in srgb,var(--surface,#fff) 90%,transparent)}
+.k-cemo .k-mcalg>div:not(.k-dw):not(.k-blank){cursor:pointer;outline:2px dashed color-mix(in srgb,var(--ck-today) 45%,transparent);outline-offset:-3px}
+.k-cemh{font-size:15px;opacity:.7;margin-left:auto}
+.k-ckc{width:40px;height:40px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 15%,transparent);position:relative;overflow:hidden;cursor:pointer;display:inline-block}
+.k-ckc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.k-ckph{width:84px;height:52px;object-fit:cover;border-radius:8px}
+.k-ckemo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.k-ckemo button{font-size:26px;aspect-ratio:1;border:0;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);cursor:pointer}
+.k-ckemo button.k-on{box-shadow:inset 0 0 0 2px var(--hl)}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
 .k-touch.k-dauto:not(.k-edit) #k-dhandle{display:block}
@@ -4719,12 +4745,14 @@ function renderPane(p){
   }
   if(ty==='calendar'){
     const v=CAL.view||{y:now.getFullYear(),m:now.getMonth()},today=ymd(now);
-    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>`;
+    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>${CAL.emo?'<button class="k-b k-pri" data-k="ckemodone">이모지 다 붙였어</button>':'<button class="k-b" data-k="calk">꾸미기</button>'}`;
     const g=monthGrid(v.y,v.m,d=>{if(!d)return'<div class="k-blank"></div>';const ev=dayEvents(d);
-      return`<div class="${ymd(d)===today?'k-now':''}"><span class="k-d ${d.getDay()===0?'k-sun':''}">${d.getDate()}</span>${ev.slice(0,3).map(e=>`<em class="${e.dd?'k-ddv':''}" title="${esc(e.title)}">${e.all?'':esc(hm(e.s).replace('오전 ','').replace('오후 ',''))+' '}${esc(e.title)}</em>`).join('')}${ev.length>3?`<em>+${ev.length-3}</em>`:''}</div>`},
-      i=>`<div class="k-dw ${i===0?'k-sun':''}">${WD[i]}</div>`);
+      const K=ck(),em=(K.em||{})[ymd(d)];
+      return`<div class="${ymd(d)===today?'k-now':''}" data-cd="${ymd(d)}"><span class="k-d ${d.getDay()===0?'k-sun':d.getDay()===6?'k-sat':''}">${d.getDate()}</span>${em?`<i class="k-cem">${esc(em)}</i>`:''}${ev.slice(0,3).map(e=>`<em class="${e.dd?'k-ddv':''}" title="${esc(e.title)}">${e.all?'':esc(hm(e.s).replace('오전 ','').replace('오후 ',''))+' '}${esc(e.title)}</em>`).join('')}${ev.length>3?`<em>+${ev.length-3}</em>`:''}</div>`},
+      i=>`<div class="k-dw ${i===0?'k-sun':i===6?'k-sat':''}">${WD[i]}</div>`);
     const st=calStatusText();
-    body=`<div class="k-mcal"><div class="k-mcalh"><b>${v.m+1}월</b><span>${v.y}</span></div><div class="k-mcalg">${g}</div>
+    const K=ck(),ym=v.y+'-'+String(v.m+1).padStart(2,'0'),ph=(K.ph||{})[ym],pm=K.pm||'top';
+    body=`<div class="k-mcal ${ck2cls(K)} ${ph?'k-cph-'+pm:''} ${CAL.emo?'k-cemo':''}" style="${ck2css(K)}${ph&&pm==='bg'?`--cbg:url('${blobUrl(ph)}');`:''}">${ph&&pm==='top'?`<div class="k-cban" style="background-image:url('${blobUrl(ph)}')"></div>`:''}<div class="k-mcalh"><b>${v.m+1}월</b><span>${v.y}</span>${CAL.emo?'<small class="k-cemh">이모지를 붙일 날짜를 눌러</small>':''}</div><div class="k-mcalg">${g}</div>
       <div class="k-calst">${CAL.st==='ok'?`<span>Notion 캘린더 · ${esc(hm(new Date(CAL.at)))} 기준</span>`:`<span>${esc(st)}</span>`}${CAL.st==='approval_required'||CAL.st==='not_in_manifest'||CAL.st==='err'?'<button class="k-b" data-k="calload">Notion 캘린더 불러오기</button>':''}</div></div>`;
   }
   if(ty==='dday'){
@@ -4849,6 +4877,7 @@ async function uploadFiles(files){
   if(upFor&&upFor.kind==='backup'){await bkImport(files[0]);return}
   if(upFor&&upFor.kind==='memoimg'){await memoAddImages(files);return}
   if(upFor&&upFor.kind==='stk'){await addImageStickers(files);return}
+  if(upFor&&upFor.kind==='calph'){const A2=await use('assets');if(!A2){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}toast('사진 올리는 중');try{const{blob}=await shrink(files[0],1800);const x=await A2.upload(blob);const K=ckW(),v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()};K.ph=K.ph||{};K.ph[v.y+'-'+String(v.m+1).padStart(2,'0')]=x.id;save();ckRefresh();if(!q('#k-dlg').hidden)openCalk()}catch(e){toast('이 사진은 올리지 못했어요 (HEIC면 JPG·PNG로 바꿔 주세요)')}return}
   if(upFor&&upFor.kind==='appicon'){const A=await use('assets');if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}try{const{blob}=await shrink(files[0],256,true);const x=await A.upload(blob);appDraft.icon.img=x.id;appDraft.icon.kind='img';drawAppEdit()}catch(e){toast('이 사진은 올리지 못했어요')}return}
   if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}
   const list=[...files].slice(0,upFor.kind==='wall'?1:20);let n=0;
@@ -4983,6 +5012,20 @@ function act(k,el){
     case 'tbig':openTimer();break;
     /* 캘린더 */
     case 'calm':{const n=new Date(),d=+el.dataset.d;CAL.view=d===0?{y:n.getFullYear(),m:n.getMonth()}:(()=>{const x=new Date(CAL.view.y,CAL.view.m+d,1);return{y:x.getFullYear(),m:x.getMonth()}})();calWant();renderPane('calendar');break}
+    case 'calk':openCalk();break;
+    case 'ckok':q('#k-dlg').hidden=true;dlgSnap=null;break;
+    case 'ckcolx':{const K=ckW();K.c=K.c||{};delete K.c[el.dataset.v];save();ckRefresh();openCalk();break}
+    case 'cksz':ckW().sz=+el.dataset.v||0;save();ckRefresh();openCalk();break;
+    case 'ckrad':ckW().rad=el.dataset.v==='0'?0:el.dataset.v;save();ckRefresh();openCalk();break;
+    case 'ckbd':ckW().bd=el.dataset.v==='1';save();ckRefresh();openCalk();break;
+    case 'ckfont':ckW().f=+el.dataset.v;save();ckRefresh();openCalk();break;
+    case 'ckpm':ckW().pm=el.dataset.v;save();ckRefresh();openCalk();break;
+    case 'ckph':pickFiles('calph');break;
+    case 'ckphx':{const K=ckW(),v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()};K.ph=K.ph||{};delete K.ph[v.y+'-'+String(v.m+1).padStart(2,'0')];save();ckRefresh();openCalk();break}
+    case 'ckemo':q('#k-dlg').hidden=true;dlgSnap=null;CAL.emo=true;ckRefresh();break;
+    case 'ckemodone':CAL.emo=false;ckRefresh();break;
+    case 'ckemoset':case 'ckemoin':{const v=el.dataset.k==='ckemoin'?(q('#k-ckE').value||'').trim():el.dataset.v;const K=ckW();K.em=K.em||{};if(v)K.em[el.dataset.d]=v;else delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
+    case 'ckemox':{const K=ckW();K.em=K.em||{};delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
     case 'calref':if(CAL.mcp){CAL.mcp.invalidate('Notion','notion-calendar-list-events').catch(()=>{});toast('Notion 캘린더를 다시 불러와요')}else toast(calStatusText());break;
     case 'calload':calLoadOnce();break;
     /* 사진 · 글 */
@@ -5128,6 +5171,39 @@ function rDraft(){const R=S.rosters.find(x=>x.id===rEd);if(!R||!q('#k-rTx'))retu
 function saveRoster(){const ch=rDraft();q('#k-dlg').hidden=true;save();if(ch)rosterApplied();}
 function rosterApplied(){applyChecklistRoster();window.__rosterChanged();ckTile();renderHome()}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-rapp]');if(!s)return;rDraft();S.ract=S.ract||{};S.ract[s.dataset.rapp]=s.value;save();if(s.dataset.rapp==='checklist')applyChecklistRoster();else{const f=q('#k-appf iframe');if(f&&f.dataset.app===s.dataset.rapp)f.src=f.src}});
+
+/* ---------- 캘린더 꾸미기: 색 · 글씨 · 칸 모양 · 달마다 사진 · 날짜 이모지 ---------- */
+const ck=()=>S.calk||{};
+const ckW=()=>S.calk=S.calk||{};
+const CK_COL=[['today','오늘'],['ev','일정'],['sun','일요일'],['sat','토요일']];
+function ck2css(K){let o='';const c=K.c||{};if(c.today)o+=`--ck-today:${c.today};`;if(c.ev)o+=`--ck-ev:${c.ev};`;if(c.sun)o+=`--ck-sun:${c.sun};`;if(c.sat)o+=`--ck-sat:${c.sat};`;
+  if(K.f!=null&&K.f>=0){const f=allFonts()[K.f];if(f)o+=`--ck-font:${famOf(f).replace(/"/g,"'")};`}if(K.sz)o+=`--ck-sz:${K.sz};`;return o}
+function ck2cls(K){return['k-ck',K.rad?'k-crad-'+K.rad:'',K.bd?'k-cbd':''].join(' ')}
+function ckRefresh(){if(panes.includes('calendar'))renderPane('calendar')}
+function openCalk(){
+  const K=ck(),c=K.c||{},v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()},ym=v.y+'-'+String(v.m+1).padStart(2,'0'),ph=(K.ph||{})[ym];
+  const row=(lab,html)=>`<div class="k-prow"><span class="k-plab">${lab}</span>${html}</div>`;
+  const seg=(items,cur,k)=>`<span class="k-seg">${items.map(([val,n])=>`<button class="${cur==val?'k-on':''}" data-k="${k}" data-v="${val}">${n}</button>`).join('')}</span>`;
+  const hx=x=>{const m=String(x).match(/\d+(\.\d+)?/g);return m&&m.length>=3?'#'+m.slice(0,3).map(n=>Math.round(+n).toString(16).padStart(2,'0')).join(''):'#d9663f'};
+  const hlEl=document.querySelector('.k-mcalh b'),hl=hx(hlEl?getComputedStyle(hlEl).color:'');
+  const defs={today:hl,ev:hl,sun:'#e5484d',sat:'#3b82f6'};
+  const sw=(k)=>`<label class="k-ckc" style="--sw:${c[k]||defs[k]}"><input type="color" data-ckc="${k}" value="${c[k]||defs[k]}"></label>`;
+  q('#k-dBody').innerHTML=
+    `<label>색</label>`+CK_COL.map(([k,n])=>row(n,`<span class="k-row" style="gap:8px">${sw(k)}${c[k]?`<button class="k-b" data-k="ckcolx" data-v="${k}">기본</button>`:''}</span>`)).join('')+
+    `<label>칸</label>`+row('글자 크기',seg([[0,'보통'],[1.2,'크게'],[1.45,'아주 크게']],K.sz||0,'cksz'))+row('모서리',seg([[0,'둥글게'],['s','조금'],['n','네모']],K.rad||0,'ckrad'))+row('테두리',seg([[0,'없음'],[1,'있음']],K.bd?1:0,'ckbd'))+
+    `<label>글씨체</label><div class="k-rlist"><button class="k-b ${K.f==null||K.f<0?'k-on':''}" data-k="ckfont" data-v="-1">보드와 같게</button>${allFonts().map((f,i)=>`<button class="k-b ${K.f===i?'k-on':''}" data-k="ckfont" data-v="${i}" style="font-family:${famOf(f).replace(/"/g,'&quot;')}">${esc(f[0]||f.n||'')}</button>`).join('')}</div>`+
+    `<label>${v.m+1}월 사진</label>`+row(ph?'<img class="k-ckph" src="'+blobUrl(ph)+'" alt="">':'아직 없음',`<span class="k-row" style="gap:8px"><button class="k-b" data-k="ckph">${ph?'바꾸기':'사진 넣기'}</button>${ph?'<button class="k-b" data-k="ckphx">빼기</button>':''}</span>`)+
+    row('사진 자리',seg([['top','달력 위'],['bg','달력 뒤']],K.pm||'top','ckpm'))+
+    `<label>날짜 이모지</label>`+row('날짜 칸에 이모지 붙이기','<button class="k-b" data-k="ckemo">붙이러 가기</button>');
+  dlg('캘린더 꾸미기','다 했어','ckok',false);
+}
+const CK_EMO=['🎂','🎉','🎄','🎃','🌸','☀️','🍂','❄️','⭐','❤️','📚','✏️','🏃','⚽','🎨','🎵','🚌','🏫','📝','🧪','🍱','🎁','🏖️','✅'];
+function openEmoPick(d){
+  const cur=(ck().em||{})[d];
+  q('#k-dBody').innerHTML=`<div class="k-ckemo">${CK_EMO.map(e=>`<button data-k="ckemoset" data-v="${e}" data-d="${d}" class="${cur===e?'k-on':''}">${e}</button>`).join('')}</div>
+    <div class="k-row" style="margin-top:12px;gap:8px"><input class="k-in" id="k-ckE" maxlength="4" style="flex:1;width:auto" value="${cur?esc(cur):''}"><button class="k-b" data-k="ckemoin" data-d="${d}">붙이기</button>${cur?`<button class="k-b" data-k="ckemox" data-d="${d}">떼기</button>`:''}</div>`;
+  const [y,m,dd]=d.split('-');dlg(`${+m}월 ${+dd}일`,'닫기','ckok',false);
+}
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
 function openSetup(){
   const C=CL(),T=allThemes();
@@ -5577,6 +5653,7 @@ new ResizeObserver(fitAll).observe(home);
 /* ---------- 이벤트 ---------- */
 let armed='',armT;
 document.addEventListener('click',e=>{
+  if(CAL.emo){const c=e.target.closest('.k-cemo [data-cd]');if(c){openEmoPick(c.dataset.cd);return}}
   const a=e.target.closest('[data-k]');
   if(a){
     if(a.dataset.again){const k=a.dataset.k+(a.dataset.id||'')+(a.dataset.m2||'');
@@ -5605,7 +5682,7 @@ document.addEventListener('input',e=>{
 });
 const oldOpen=()=>['timer','duo','tmodal','smodal','big','modal','mini'].some(id=>{const x=document.getElementById(id);return x&&!x.hidden});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='k-wcol'){S.wall={t:'c',v:e.target.value.toLowerCase()};save();applyLook();openLook()}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='k-wcol'){S.wall={t:'c',v:e.target.value.toLowerCase()};applyLook()}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ckc){const K=ckW();K.c=K.c||{};K.c[t.dataset.ckc]=t.value;t.parentElement.style.setProperty('--sw',t.value);clearTimeout(t._sv);t._sv=setTimeout(()=>{save();ckRefresh()},120);return}if(e.target&&e.target.id==='k-wcol'){S.wall={t:'c',v:e.target.value.toLowerCase()};applyLook()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='k-wxQ'){e.preventDefault();wxFind();return}});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zy]$/i.test(e.key)){const a=document.activeElement,tag=a&&a.tagName;
