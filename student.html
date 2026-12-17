@@ -99,7 +99,7 @@ const SYM={abs:{질병:'♡',미인정:'♥',기타:'▲',인정:'△'},late:{�
 const WL={질병:'질병',미인정:'미인정',기타:'기타',인정:'출석인정'};
 const sym=v=>v&&v.w&&SYM[v.k]?SYM[v.k][v.w]||'':'';
 const full=v=>(v.w?WL[v.w]||v.w:'')+KN[v.k];
-const mark=v=>sym(v)||KN[v.k];
+const mark=v=>sym(v)||'?';
 
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const md=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)}`:'';

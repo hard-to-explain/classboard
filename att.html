@@ -210,7 +210,7 @@ const SYM={abs:{질병:'♡',미인정:'♥',기타:'▲',인정:'△'},late:{�
 const WL={질병:'질병',미인정:'미인정',기타:'기타',인정:'출석인정'};
 const sym=v=>v&&v.w&&SYM[v.k]?SYM[v.k][v.w]||'':'';
 const full=v=>(v.w?WL[v.w]||v.w:'')+KN[v.k];
-const mark=v=>sym(v)||KN[v.k];
+const mark=v=>sym(v)||'?';
 const legend=()=>K.map(([k,n])=>`<div class="lr"><b>${n}</b>${WHY.map(w=>`<span>${WL[w]}<i class="sy">${SYM[k][w]}</i></span>`).join('')}</div>`).join('');
 
 const MARK=['·','○','△','✕'];
@@ -246,7 +246,7 @@ function monthCells(){const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(
 function drawCal(box,A,L,kid){
   box.innerHTML=monthCells().map(d=>{const s=ymd(d),out=d.getMonth()!==cur.getMonth(),we=d.getDay()===0||d.getDay()===6,D=A[s]||{};
     const cls=`dc${out?' out':''}${we?' we':''}${s===today?' today':''}`;
-    if(kid){const r=D[kid];return`<button class="${cls}${r?(r.k==='abs'?' k':' k2'):''}" data-d="${s}" type="button" title="${r?full(r):''}">${d.getDate()}${r&&sym(r)?`<span class="sy">${sym(r)}</span>`:''}</button>`;}
+    if(kid){const r=D[kid];return`<button class="${cls}${r?(r.k==='abs'?' k':' k2'):''}" data-d="${s}" type="button" title="${r?full(r):''}">${d.getDate()}${r?`<span class="sy">${mark(r)}</span>`:''}</button>`;}
     const ks=new Set(Object.values(D).map(v=>v.k));
     const dots=Object.keys(D).length?'<i></i>':'';
     return`<button class="${cls}${s===sel?' sel':''}" data-d="${s}" type="button">${d.getDate()}<span class="dt">${dots}</span></button>`;}).join('');}
@@ -257,13 +257,13 @@ function stepDay(n){const d=dObj(sel);do{d.setDate(d.getDate()+n)}while(d.getDay
 function drawDay(A,L){const R=roster(),D=A[sel]||{},ls=L.filter(l=>l.date===sel).reverse();
   const inN=R.filter(r=>!D[r.name]||D[r.name].k!=='abs').length;
   const by={};R.forEach(r=>{const v=D[r.name];if(v)(by[v.k]=by[v.k]||[]).push(r.name)});
-  const who=K.filter(([k])=>by[k]).map(([k,n])=>`<p><b>${n} ${by[k].length}</b>${by[k].map(x=>esc(x)+(sym(D[x])?`<span class="sy">${sym(D[x])}</span>`:'')).join(', ')}</p>`).join('');
+  const who=K.filter(([k])=>by[k]).map(([k,n])=>`<p><b>${n} ${by[k].length}</b>${by[k].map(x=>esc(x)+`<span class="sy">${mark(D[x])}</span>`).join('<i style="display:inline-block;width:12px"></i>')}</p>`).join('');
   $('dSum').innerHTML=R.length?`<div><div class="big num">${inN}<small>/ ${R.length}</small></div><label>출석</label></div><div class="who">${who||'<p class="none">모두 출석</p>'}</div>`:'';
   $('hwL').innerHTML=ls.map((l,i)=>`<span><b>${i+1}</b>${esc(l.title)}</span>`).join('');
   if(!R.length){$('kids').innerHTML='<div class="empty">명단 없음</div>';return;}
   $('kids').innerHTML=R.map(r=>{const v=D[r.name];
     const mk=ls.some(l=>l.marks[r.name])?`<div class="mk">${ls.map(l=>{const m=l.marks[r.name]||0;return`<i class="m${m}">${MARK[m]}</i>`}).join('')}</div>`:'';
-    return`<div class="kc${v?' '+v.k:''}" data-n="${esc(r.name)}" role="button" tabindex="0"><div class="nr"><span class="no">${r.num||''}</span><span class="nm">${esc(r.name)}</span></div>${v?`<div class="st">${sym(v)?`<span class="sy">${sym(v)}</span>`:`<span class="ko">${KN[v.k]}</span>`}</div>${why(v)?`<div class="why">${esc(why(v))}</div>`:''}`:''}${mk}</div>`;}).join('');}
+    return`<div class="kc${v?' '+v.k:''}" data-n="${esc(r.name)}" role="button" tabindex="0"><div class="nr"><span class="no">${r.num||''}</span><span class="nm">${esc(r.name)}</span></div>${v?`<div class="st">${sym(v)?`<span class="sy">${sym(v)}</span>`:`<span class="sy">?</span>`}</div>${why(v)?`<div class="why">${esc(why(v))}</div>`:''}`:''}${mk}</div>`;}).join('');}
 $('kids').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openPop(b.dataset.n,sel);});
 
 function drawMonthSum(A){const pre=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`,c={};
@@ -297,7 +297,7 @@ function drawPop(){const R=roster(),r=R.find(x=>x.name===pN)||{num:0},v=(att()[p
   $('pWhy').innerHTML=WHY.map(w=>`<button class="${v&&v.w===w?'on':''}" data-w="${w}" type="button"${v?'':' disabled'}>${v?`<span class="sy">${SYM[v.k][w]}</span> `:''}${WL[w]}</button>`).join('');
   $('pMemo').value=v&&v.m||'';$('pMemo').disabled=!v;}
 function setV(f){const B=BD();if(!B)return;const v=Object.assign({},(att()[pD]||{})[pN]||{});const nv=f(v);B.setAtt(pD,pN,nv&&nv.k?nv:null);drawPop();render();}
-const setKind=k=>setV(v=>k?Object.assign(v,{k}):null);
+const setKind=k=>setV(v=>k?Object.assign(v,{k},v.w?{}:{w:'질병'}):null);
 $('pKind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k);});
 $('pWhy').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;setV(v=>{if(!v.k)return null;if(v.w===w)delete v.w;else v.w=w;return v;});});
 $('pMemo').addEventListener('change',()=>{const m=$('pMemo').value.trim();setV(v=>{if(!v.k)return null;if(m)v.m=m;else delete v.m;return v;});});
