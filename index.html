@@ -398,6 +398,7 @@ body:not(.k-in-checklist) #fab{display:none}
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
 #k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
+.k-boot body>*{visibility:hidden}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
 .k-touch.k-dauto:not(.k-edit) #k-dhandle{display:block}
@@ -4001,7 +4002,7 @@ function save(){
   if(mode==='wait')return;   /* 계정 저장소 연결 전에는 아무것도 덮어쓰지 않음 */
   lastEdit=Date.now();
   if(mode!=='db'){saveLocal();return}
-  clearTimeout(saveT);
+  cacheW();clearTimeout(saveT);
   saveT=setTimeout(()=>{saveT=0;bdoc.set({json:JSON.stringify(S),at:Date.now()}).catch(e=>toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'게시판을 저장하지 못했어요. 잠시 후 다시 해 주세요'))},350);
 }
 function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,m.length>30?4500:2600)}
@@ -5629,19 +5630,23 @@ window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();curOri=o;layLoad();fixLayout();packLayout();applyLook();layoutHome();renderBar()}fitTop();respan();fitCk()});
 
 /* ---------- 시작 ---------- */
-fixLayout();loadLocal();layLoad();fixLayout();hBase();setTimeout(()=>{const C=CL();if(C&&S.tmr){tmrSeen=S.tmr.at||0;try{C.tApply(S.tmr)}catch(e){}}},0);applyLook();layoutHome();renderStickers();renderDock();route();tick();setInterval(tick,250);setInterval(()=>ckTile(false),700);
+var CLOUD=!WEB||(function(){try{return localStorage.getItem('kb-sync')==='on'}catch(e){return false}})();
+function cacheW(){if(typeof CLOUD==="undefined"||!CLOUD)return;try{localStorage.setItem('kb-board-cache',JSON.stringify(S))}catch(e){}}
+let cacheHit=false;if(CLOUD){try{const v=JSON.parse(localStorage.getItem('kb-board-cache')||'null');if(v){adoptData(v);cacheHit=true}}catch(e){}}else loadLocal();
+if(CLOUD&&!cacheHit){document.documentElement.classList.add('k-boot');setTimeout(()=>document.documentElement.classList.remove('k-boot'),6000)}
+fixLayout();layLoad();fixLayout();hBase();setTimeout(()=>{const C=CL();if(C&&S.tmr){tmrSeen=S.tmr.at||0;try{C.tApply(S.tmr)}catch(e){}}},0);applyLook();layoutHome();renderStickers();renderDock();route();tick();setInterval(tick,250);setInterval(()=>ckTile(false),700);
 use('mcp').then(m=>{CAL.mcp=m;if(!m){CAL.st='none';WX.st=S.wloc?'none':'noloc';renderCalTile();renderWx();if(WEB)wxWant();return}calWant();wxWant()});
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id().catch(()=>null):null;
-  if(!uid){mode='local';saveLocal();return}
+  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';saveLocal();return}
   bdoc=d.doc('data/users/'+uid+'/app/config/board');mode='db';
   let first=true;
-  bdoc.onSnapshot(s=>{gotSnap=true;
+  bdoc.onSnapshot(s=>{gotSnap=true;document.documentElement.classList.remove('k-boot');
     const v=s.exists&&s.data();
     if(v&&v.json){
       if(!first&&(Date.now()-lastEdit<2500||saveT))return;   /* 방금 고친 내용이 덮이지 않게 */
       let o;try{o=JSON.parse(v.json)}catch(e){return}
-      const before=JSON.stringify(S);adoptData(o);syncIn();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
+      const before=JSON.stringify(S);adoptData(o);syncIn();cacheW();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
       applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome();
       if(first&&JSON.stringify(o)!==JSON.stringify(S))save();   /* 예전 데이터를 새 형식으로 한 번 고쳐 저장 */
     }else if(first){save()}
