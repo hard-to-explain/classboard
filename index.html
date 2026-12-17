@@ -5368,7 +5368,7 @@ function openCalk(){
     `<label>색</label>`+CK_COL.map(([k,n])=>row(n,`<span class="k-row" style="gap:8px">${sw(k)}${c[k]?`<button class="k-b" data-k="ckcolx" data-v="${k}">기본</button>`:''}</span>`)).join('')+
     `<label>칸</label>`+row('글자 크기',seg([[0,'보통'],[1.2,'크게'],[1.45,'아주 크게']],K.sz||0,'cksz'))+row('모서리',seg([[0,'둥글게'],['s','조금'],['n','네모']],K.rad||0,'ckrad'))+row('테두리',seg([[0,'없음'],[1,'있음']],K.bd?1:0,'ckbd'))+
     `<label>글씨체</label><div class="k-rlist"><button class="k-b ${K.f==null||K.f<0?'k-on':''}" data-k="ckfont" data-v="-1">기본</button>${allFonts().map((f,i)=>`<button class="k-b ${K.f===i?'k-on':''}" data-k="ckfont" data-v="${i}" style="font-family:${famOf(f).replace(/"/g,'&quot;')}">${esc(f[0]||f.n||'')}</button>`).join('')}</div>`+
-    `<label>${v.m+1}월 사진</label>`+row(ph?'<img class="k-ckph" src="'+blobUrl(ph)+'" alt="">':'없음',`<span class="k-row" style="gap:8px"><button class="k-b" data-k="ckph">${ph?'바꾸기':'추가'}</button>${ph?'<button class="k-b" data-k="ckphx">빼기</button>':''}</span>`)+
+    `<label>${v.m+1}월 사진</label>`+row(ph?'<img class="k-ckph" src="'+blobUrl(ph)+'" alt="">':'없음',`<span class="k-row" style="gap:8px"><button class="k-b" data-k="ckph">추가</button>${ph?'<button class="k-b" data-k="ckphx">삭제</button>':''}</span>`)+
     row('위치',seg([['top','위'],['bg','배경']],K.pm||'top','ckpm'))+
     `<label>이모지</label>`+row('날짜별 이모지','<button class="k-b" data-k="ckemo">편집</button>');
   dlg('캘린더 꾸미기','닫기','ckok',false);
