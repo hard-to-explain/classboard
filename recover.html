@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보드 디자인 되살리기</title>
+<style>
+body{font-family:system-ui,'Malgun Gothic',sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#222;background:#f6f5f2}
+h1{font-size:24px}p{line-height:1.6}
+.c{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.c b{font-size:17px}.m{color:#666;font-size:14px;margin:6px 0 10px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:#7a4a3a;color:#fff;cursor:pointer}
+#st{color:#666}
+</style></head><body>
+<h1>보드 디자인 되살리기</h1>
+<p>이 브라우저 안에 남아 있는 예전 보드 사본을 찾아. 찾은 것마다 저장된 시각이랑 내용이 나오니까, 원하는 걸 골라 <b>백업 파일로 저장</b>을 누른 다음 보드의 <b>설정 → 학급 → 백업 파일 불러오기</b>로 넣으면 돼.</p>
+<p id="st">찾는 중…</p>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out'),st=document.getElementById('st');
+const found=[];
+function add(src,json,at){
+  let b;try{b=JSON.parse(json)}catch(e){return}
+  if(!b||typeof b!=='object'||!Array.isArray(b.layout))return;
+  const key=json.length+':'+json.slice(0,200);if(found.some(f=>f.key===key))return;
+  found.push({key,src,b,at:+at||0});
+}
+function walk(v,src,depth){
+  if(!v||typeof v!=='object'||depth>8)return;
+  if(v.json&&typeof v.json==='object'&&typeof v.json.stringValue==='string'){
+    const at=v.at&&(v.at.integerValue||v.at.doubleValue);add(src,v.json.stringValue,at);return}
+  for(const k in v){try{walk(v[k],src,depth+1)}catch(e){}}
+}
+async function scanDB(name){
+  return new Promise(ok=>{const r=indexedDB.open(name);r.onerror=()=>ok();r.onsuccess=()=>{const d=r.result;const stores=[...d.objectStoreNames];if(!stores.length){d.close();ok();return}
+    let left=stores.length;const done=()=>{if(--left===0){d.close();ok()}};
+    for(const s of stores){try{const c=d.transaction(s).objectStore(s).openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur){done();return}try{const v=cur.value;if(JSON.stringify(v).includes('config/board')||(v&&JSON.stringify(v).includes('"layout"')))walk(v,'저장소 사본 ('+s+')',0)}catch(e){}cur.continue()};c.onerror=done}catch(e){done()}}}});
+}
+function show(){
+  found.sort((a,b)=>b.at-a.at);
+  out.innerHTML='';
+  if(!found.length){st.textContent='이 브라우저에는 남아 있는 사본이 없어. 다른 브라우저(엣지, 크롬, 패드 등)에서도 이 주소를 열어 봐.';return}
+  st.textContent=found.length+'개를 찾았어. 위에 있을수록 최근 거야.';
+  found.forEach((f,i)=>{const b=f.b;const d=document.createElement('div');d.className='c';
+    const when=f.at?new Date(f.at).toLocaleString('ko-KR'):'시각 모름';
+    d.innerHTML=`<b>${when}</b><div class="m">${f.src} · 반 이름 ${b.title||'-'} · 위젯 ${b.layout.length}개 · 스티커 ${(b.stk||[]).length}개 · 처음 설정 ${b.setup?'끝남':'안 함'}</div><button>백업 파일로 저장</button>`;
+    d.querySelector('button').onclick=()=>{const o={kind:'classboard-backup',v:1,at:Date.now(),board:b};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='보드-되살리기-'+(i+1)+'.json';a.click()};
+    out.appendChild(d)});
+}
+(async()=>{
+  try{const l=localStorage.getItem('class-board-v1');if(l)add('이 브라우저 저장(동기화 전)',l,0)}catch(e){}
+  try{const dbs=indexedDB.databases?await indexedDB.databases():[];for(const x of dbs){if(x.name&&x.name.startsWith('firestore'))await scanDB(x.name)}}catch(e){}
+  show();
+})();
+</script>
+</body></html>
