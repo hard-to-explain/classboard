@@ -5962,10 +5962,13 @@ function cfsPlace(){const b=q('#k-cfs');if(!b)return;const t=q('.k-top'),T=t&&t.
   b.style.right=right+'px'}
 let cfsT=0;function cfsShow(on,ms){const b=q('#k-cfs');if(!b)return;clearTimeout(cfsT);b.classList.toggle('k-vis',on);if(on&&ms)cfsT=setTimeout(()=>b.classList.remove('k-vis'),ms)}
 (function(){const b=document.createElement('button');b.id='k-cfs';b.className='k-ib';b.dataset.k='fs';document.body.appendChild(b);if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='none';fsSync();
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const R=b.getBoundingClientRect(),on=b.classList.contains('k-vis');
-  /* 독처럼: 위 끝 오른쪽에 닿으면 나오고, 버튼에서 벗어나면 바로 들어감 */
-  const edge=e.clientY<=10&&e.clientX>innerWidth-220,over=e.clientX>=R.left-14&&e.clientX<=R.right+14&&e.clientY<=R.bottom+14;
-  if(edge||(on&&over)){if(!on){cfsPlace();cfsShow(true)}else clearTimeout(cfsT)}else if(on)cfsShow(false)},{passive:true});
+let cfsAt=0;
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const on=b.classList.contains('k-vis');
+  if(!on&&performance.now()-cfsAt>400){cfsAt=performance.now();cfsPlace()}   /* 숨어 있을 때도 자리는 늘 최신으로 */
+  const R=b.getBoundingClientRect(),x=e.clientX,y=e.clientY;
+  /* 버튼 자리(조금 넉넉하게)나 그 위 화면 끝에 마우스가 오면 나오고, 벗어나면 바로 들어감 */
+  const near=x>=R.left-18&&x<=R.right+18&&y<=R.bottom+18,edge=y<=6&&x>=R.left-40;
+  if(near||edge){if(!on)cfsShow(true);else clearTimeout(cfsT)}else if(on)cfsShow(false)},{passive:true});
 document.documentElement.addEventListener('mouseleave',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
 addEventListener('blur',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
 addEventListener('resize',()=>{if(b.classList.contains('k-vis'))cfsPlace()});
