@@ -3935,36 +3935,43 @@ function modeSync(){ $('tMode').querySelectorAll('button').forEach(b=>b.setAttri
 $('tDisp').addEventListener('click',()=>{ if(UP||T.endAt||T.ended) return; wEdit=true; tRender(); });
 $('tMore').addEventListener('click',()=>{ const on=$('timer').classList.toggle('tmore'); $('tMore').setAttribute('aria-expanded',String(on)); });
 
-/* 다이얼: 위아래로 굴리면 바로 맞춰짐 */
-const TWH=[['m',60,'분'],['s',60,'초']], TWC={};
+/* 다이얼: 위아래로 굴리면 바로 맞춰짐 · 한 바퀴 돌아감(59 다음 0) */
+const TWH=[['m',60,'분'],['s',60,'초']], TWC={}, TWR=9, TWM=4;   /* 0~59를 9번 이어 붙이고 가운데(5번째) 묶음에 머물게 함 */
 (function buildWheel(){
   const w=$('tWheel'); w.innerHTML='<div class="tw-band" aria-hidden="true"></div>';
   TWH.forEach(([k,n,lab])=>{
     const c=document.createElement('div'); c.className='tw-col';
-    c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<div class="tw-i" data-i="${i}">${i}</div>`).join('')}</div><span class="tw-lab">${lab}</span>`;
-    w.appendChild(c); const sc=c.firstChild; TWC[k]={sc,n,v:0};
+    c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n*TWR},(_,g)=>`<div class="tw-i" data-i="${g%n}" data-g="${g}">${g%n}</div>`).join('')}</div><span class="tw-lab">${lab}</span>`;
+    w.appendChild(c); const sc=c.firstChild; TWC[k]={sc,n,v:0,its:[...sc.children],vis:[]};
     let tmr=0;
     sc.addEventListener('scroll',()=>{ if(!wSync) wScrollAt=Date.now(); wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
-    sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelTo(k,+it.dataset.i,true); });
-    sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelTo(k,Math.max(0,Math.min(n-1,TWC[k].v+d)),true); });
+    sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelToG(k,+it.dataset.g); });
+    sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelToG(k,Math.round(sc.scrollTop/ih(sc))+d); });
     /* 마우스로 끌어서 돌리기 */
     let sy=0,st=0,act=false,smp=[];
-    sc.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; act=true; sc._dragged=false; sy=e.clientY; st=sc.scrollTop; smp=[[performance.now(),e.clientY]]; sc.setPointerCapture(e.pointerId); sc.classList.add('tw-drag'); });
+    sc.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; act=true; sc._dragged=false; sy=e.clientY; st=sc.scrollTop; smp=[[performance.now(),e.clientY]]; try{ sc.setPointerCapture(e.pointerId); }catch(_){} sc.classList.add('tw-drag'); });
     sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-sy; if(Math.abs(dy)>3) sc._dragged=true; sc.scrollTop=st-dy; const t=performance.now(); smp.push([t,e.clientY]); while(smp.length>2&&t-smp[0][0]>100) smp.shift(); });
     /* 놓을 때 빠르게 튕기면 그만큼 더 굴러감 (휠·터치처럼) */
     const end=()=>{ if(!act) return; act=false; sc.classList.remove('tw-drag');
       const t=performance.now(), a=smp[0], b=smp[smp.length-1]; let v=0; if(a&&b&&b[0]>a[0]&&t-b[0]<80) v=(b[1]-a[1])/(b[0]-a[0]);
       const h=ih(sc), to=sc.scrollTop-(Math.abs(v)>.3?v*420:0);
-      wheelTo(k,Math.max(0,Math.min(n-1,Math.round(to/h))),true); setTimeout(()=>{ sc._dragged=false; },0); };
+      wheelToG(k,Math.round(to/h)); setTimeout(()=>{ sc._dragged=false; },0); };
     sc.addEventListener('pointerup',end); sc.addEventListener('pointercancel',end);
   });
 })();
 function ih(sc){ const it=sc.querySelector('.tw-i'); return it?(it.getBoundingClientRect().height||it.offsetHeight):40; }
-function wheelLook(sc){ const h=ih(sc), c=sc.scrollTop/h; sc.querySelectorAll('.tw-i').forEach(it=>{ const d=+it.dataset.i-c, a=Math.abs(d); if(a>3.2){ it.style.cssText='opacity:0'; return; } it.style.cssText=`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }); }
+function wheelLook(sc){ const W=Object.values(TWC).find(x=>x.sc===sc); if(!W) return; const h=ih(sc), c=sc.scrollTop/h, lo=Math.max(0,Math.floor(c-4)), hi=Math.min(W.its.length-1,Math.ceil(c+4)), now=[];
+  for(let g=lo;g<=hi;g++){ const it=W.its[g], d=g-c, a=Math.abs(d); now.push(g); it.style.cssText=a>3.2?'opacity:0':`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }
+  W.vis.forEach(g=>{ if(g<lo||g>hi) W.its[g].style.cssText='opacity:0'; }); W.vis=now; }
 let wSync=false, wUser=0, wScrollAt=0;
-function wheelTo(k,i,user){ const W=TWC[k]; W.sc.scrollTo({top:i*ih(W.sc),behavior:user?'smooth':'auto'}); if(user){ wUser=Date.now(); } else { W.v=i; wheelLook(W.sc); } }
+function wheelToG(k,g){ const W=TWC[k]; g=Math.max(0,Math.min(W.n*TWR-1,g)); W.sc.scrollTo({top:g*ih(W.sc),behavior:'smooth'}); wUser=Date.now(); }
+function wheelTo(k,i,user){ const W=TWC[k];
+  if(user){ const c=Math.round(W.sc.scrollTop/ih(W.sc)), base=c-((c%W.n)+W.n)%W.n; let g=base+i; if(g-c>W.n/2) g-=W.n; else if(c-g>W.n/2) g+=W.n; wheelToG(k,g); return; }
+  W.sc.scrollTo({top:(TWM*W.n+i)*ih(W.sc),behavior:'auto'}); W.v=i; wheelLook(W.sc); }
 function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
-function wheelDone(k){ const W=TWC[k], i=Math.max(0,Math.min(W.n-1,Math.round(W.sc.scrollTop/ih(W.sc)))); W.sc.setAttribute('aria-valuenow',i);
+function wheelDone(k){ const W=TWC[k], h=ih(W.sc), g=Math.round(W.sc.scrollTop/h), i=((g%W.n)+W.n)%W.n; W.sc.setAttribute('aria-valuenow',i);
+  /* 가운데 묶음에서 멀어지면 같은 숫자 자리로 몰래 되돌려 놓음 → 계속 돌릴 수 있음 */
+  if(Math.floor(g/W.n)!==TWM&&!W.sc.classList.contains('tw-drag')){ const pw=wSync; wSync=true; W.sc.scrollTo({top:(TWM*W.n+i)*h,behavior:'auto'}); wheelLook(W.sc); setTimeout(()=>{ wSync=pw; },50); }
   if(wSync){ W.v=i; return; } if(i===W.v) return; W.v=i; wUser=Date.now(); tone(520,.03,'triangle',.03);
   const ms=wheelVal(); if(ms>0) tSet(ms); else _tZero(); }
 let wShown=-1;
