@@ -183,8 +183,9 @@ function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout
 
 /* ---------- 저장 ---------- */
 const KEY='order-race-v1'+BRSUF(),CKEY='order-race-cfg';
-const DEFS={purp:['발표','급식','청소','줄 서기'],cur:0,n:0,off:[],names:[],hist:[]};
+const DEFS={purp:[],cur:0,n:0,off:[],names:[],hist:[]};
 let S;try{S=Object.assign({},DEFS,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEFS)}
+if(JSON.stringify(S.purp)===JSON.stringify(['발표','급식','청소','줄 서기']))S.purp=[];
 const CFGD={q:'mid',len:'mid',pod:1,slow:1,sfx:1,bgm:1,spd:1,view:'back'};
 let CFG;try{CFG=Object.assign({},CFGD,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){CFG=Object.assign({},CFGD)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -724,12 +725,12 @@ let shown=null;
 function showResult(R){R=R||RACE;shown=R;mode='idle';stopMusic();$('pod').hidden=true;$('podUI').hidden=true;$('hud').hidden=true;$('cd').hidden=true;
   if(E&&E.pod){E.scene.remove(E.pod);E.pod=null;}
   const list=R.n?R.order.slice(0,R.n):R.order,n=list.length;
-  $('rTitle').textContent=(R.purp||'')+' 순서';const d=new Date(R.t);$('rSub').textContent=`${d.getMonth()+1}월 ${d.getDate()}일${R.n?' · '+R.n+'명':''}`;
+  $('rTitle').textContent=R.purp?R.purp+' 순서':'순서';const d=new Date(R.t);$('rSub').textContent=`${d.getMonth()+1}월 ${d.getDate()}일${R.n?' · '+R.n+'명':''}`;
   const cols=n<=10?1:n<=20?2:3,rows=Math.ceil(n/cols),G=$('rgrid');G.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;G.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
   G.innerHTML=list.map((p,i)=>`<div class="rc${i<3?' top':''}"><span class="n">${i+1}</span><span class="m">${esc(p.name)}</span><span class="b">${p.num?p.num+'번':''}</span></div>`).join('');
   $('result').hidden=false;requestAnimationFrame(()=>{const h=G.clientHeight/rows;G.style.setProperty('--rh',h+'px');});}
 addEventListener('resize',()=>{if(!$('result').hidden){const G=$('rgrid'),rows=(G.style.gridTemplateRows.match(/repeat\((\d+)/)||[0,1])[1];G.style.setProperty('--rh',G.clientHeight/rows+'px');}});
-$('copyBtn').onclick=()=>{if(!shown)return;const l=shown.n?shown.order.slice(0,shown.n):shown.order;const txt=`${shown.purp} 순서\n`+l.map((p,i)=>`${i+1}. ${p.name}`).join('\n');
+$('copyBtn').onclick=()=>{if(!shown)return;const l=shown.n?shown.order.slice(0,shown.n):shown.order;const txt=(shown.purp?shown.purp+' 순서':'순서')+'\n'+l.map((p,i)=>`${i+1}. ${p.name}`).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('복사됨')).catch(()=>toast('복사 안 됨'));};
 $('replayBtn').onclick=()=>{if(shown)begin(shown,true);};
 $('againBtn').onclick=()=>go();
@@ -751,11 +752,11 @@ function renderStart(){S.cur=clamp(S.cur,0,S.purp.length-1);
 let pEdit=-1;
 $('purp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-add')){pEdit=-1;$('pIn').value='';$('pDel').hidden=true;openM('pM');setTimeout(()=>$('pIn').focus(),30);return;}
-  const i=+b.dataset.i;if(i===S.cur){pEdit=i;$('pIn').value=S.purp[i];$('pDel').hidden=S.purp.length<2;openM('pM');setTimeout(()=>$('pIn').focus(),30);return;}
+  const i=+b.dataset.i;if(i===S.cur){pEdit=i;$('pIn').value=S.purp[i];$('pDel').hidden=false;openM('pM');setTimeout(()=>$('pIn').focus(),30);return;}
   S.cur=i;save();renderStart();});
 $('pOk').onclick=()=>{const v=$('pIn').value.trim();if(v){if(pEdit<0){S.purp.push(v);S.cur=S.purp.length-1;}else S.purp[pEdit]=v;save();}closeM();};
 $('pIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pOk').click();});
-$('pDel').onclick=()=>{if(pEdit>=0&&S.purp.length>1){S.purp.splice(pEdit,1);S.cur=0;save();}closeM();};
+$('pDel').onclick=()=>{if(pEdit>=0){S.purp.splice(pEdit,1);S.cur=0;save();}closeM();};
 $('nMinus').onclick=()=>{const P=people().length;S.n=S.n?S.n-1:P-1;if(S.n<1)S.n=1;if(S.n>=P)S.n=0;save();renderStart();};
 $('nPlus').onclick=()=>{const P=people().length;if(S.n)S.n++;if(S.n>=P)S.n=0;save();renderStart();};
 function go(){const R=newRace();if(!R){toast('명단 2명 이상 필요');return;}begin(R,false);}
@@ -786,7 +787,7 @@ $('setBtn').onclick=()=>{renderSet();openM('setM');};
 $('setL').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o,v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;const was=CFG[k];CFG[k]=v;saveC();renderSet();
   if(k==='q')applyQ();if(k==='len'&&was!==v){destroy3D();idleCast();}});
 $('histBtn').onclick=()=>{const d=t=>{const x=new Date(t);return`${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`};
-  $('histL').innerHTML=S.hist.length?S.hist.map(h=>`<div class="hi"><b>${esc(h.purp)}</b><span>${d(h.t)}${h.n?' · '+h.n+'명':''}</span><br>${h.order.slice(0,h.n||h.order.length).map((n,i)=>`${i+1}. ${esc(n)}`).join('&nbsp;&nbsp; ')}</div>`).join(''):'<div class="hi">없음</div>';openM('histM');};
+  $('histL').innerHTML=S.hist.length?S.hist.map(h=>`<div class="hi"><b>${esc(h.purp||'순서')}</b><span>${d(h.t)}${h.n?' · '+h.n+'명':''}</span><br>${h.order.slice(0,h.n||h.order.length).map((n,i)=>`${i+1}. ${esc(n)}`).join('&nbsp;&nbsp; ')}</div>`).join(''):'<div class="hi">없음</div>';openM('histM');};
 
 /* 경기 중 조작 */
 function spdLabel(){$('spdBtn').textContent=speed+'배속';$('spdBtn').classList.toggle('on',speed>1);}
