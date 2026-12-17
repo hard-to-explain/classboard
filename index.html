@@ -397,7 +397,7 @@ body:not(.k-in-checklist) #fab{display:none}
 .k-mi svg{width:20px;height:20px;flex:none}
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
-#k-cfs{position:fixed;top:calc(6px + (var(--hh) - 12px)/2);right:var(--gap);translate:0 -50%;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
+#k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
 .k-touch.k-dauto:not(.k-edit) #k-dhandle{display:block}
@@ -5615,7 +5615,7 @@ function fsSync(){const b=q('#k-cfs');if(!b)return;const on=!!(document.fullscre
 /* 오른쪽 위 모서리 전체화면 버튼: 마우스를 모서리로 가져가면 나타남 · 패드는 독이 올라올 때 같이 */
 let cfsT=0;function cfsShow(on,ms){const b=q('#k-cfs');if(!b)return;clearTimeout(cfsT);b.classList.toggle('k-vis',on);if(on&&ms)cfsT=setTimeout(()=>b.classList.remove('k-vis'),ms)}
 (function(){const b=document.createElement('button');b.id='k-cfs';b.className='k-ib';b.dataset.k='fs';document.body.appendChild(b);if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='none';fsSync();
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const near=e.clientY<90&&e.clientX>innerWidth-260;if(near)cfsShow(true);else if(b.classList.contains('k-vis'))cfsShow(true,700)},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const near=e.clientY<140&&e.clientX>innerWidth-260;if(near)cfsShow(true);else if(b.classList.contains('k-vis'))cfsShow(true,700)},{passive:true});
 new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.documentElement.classList.contains('k-touch'))cfsShow(true,4000)}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
 window.addEventListener('hashchange',route);
