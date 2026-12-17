@@ -24,7 +24,6 @@
     const user=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u)})});
     if(!user){state.st='signin';return null}
     const fs=firebase.firestore();
-    try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
     state.st='on';state.email=user.email||'';
     return{fs,user};
   })().catch(e=>{state.st='err';state.err=String(e&&(e.code||e.message)||e);return null}):Promise.resolve(null);
@@ -39,12 +38,12 @@
     update:async p=>{const s=await ref.get();const cur=s.exists?(unpack(s.data())||{}):{};Object.keys(p||{}).forEach(k=>{
       if(k.includes('.')){const ks=k.split('.');let o=cur;ks.slice(0,-1).forEach(x=>{if(typeof o[x]!=='object'||o[x]===null)o[x]={};o=o[x]});o[ks[ks.length-1]]=p[k]}else cur[k]=p[k]});return ref.set(pack(cur))},
     delete:()=>ref.delete(),
-    onSnapshot:(cb,err)=>ref.onSnapshot(s=>cb(snapW(s)),err),
+    onSnapshot:(cb,err)=>ref.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;cb(snapW(s))},err),
     collection:n=>colW(ref.collection(n))});
   const colW=ref=>({id:ref.id,
     doc:id=>docW(id?ref.doc(id):ref.doc()),
     get:async()=>{const q=await ref.get();return{docs:q.docs.map(snapW),empty:q.empty,size:q.size}},
-    onSnapshot:(cb,err)=>ref.onSnapshot(q=>cb({docs:q.docs.map(snapW),metadata:q.metadata,empty:q.empty,size:q.size}),err)});
+    onSnapshot:(cb,err)=>ref.onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache&&q.empty)return;cb({docs:q.docs.map(snapW),metadata:q.metadata,empty:q.empty,size:q.size})},err)});
   const dbW=c=>({doc:p=>docW(c.fs.doc(p)),collection:p=>colW(c.fs.collection(p))});
   const userW=c=>({id:async()=>c.user.uid,isOwner:async()=>true,name:async()=>c.user.displayName||'',email:async()=>c.user.email||''});
 
