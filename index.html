@@ -3901,7 +3901,7 @@ const PANE_OK=id=>id!=='apps';
 const INST=['photo','text'];
 const DEF_LAYOUT=()=>[{id:'clock',m:'clock',s:'w'},{id:'calendar',m:'calendar',s:'s'},{id:'timer',m:'timer',s:'s'},{id:'timetable',m:'timetable',s:'t'},{id:'checklist',m:'checklist',s:'w'},{id:'memo',m:'memo',s:'s'},{id:'apps',m:'apps',s:'w',h:true},{id:'dday',m:'dday',s:'s'}];
 const DEF_MSG={morning:'',class:'',break:'',lunch:'',after:'',weekend:''};
-const OLD_MSG=['조용히 수업을 준비해요','화장실 다녀오고 다음 수업을 준비해요','맛있게 먹고 양치해요','오늘도 수고했어요!','오늘은 쉬는 날이에요'];
+const OLD_MSG=['조용히 수업을 준비해요','화장실 다녀오고 다음 수업을 준비해요','맛있게 먹고 양치해요','오늘도 수고했어요!','오늘은 쉬는 날'];
 const MSG_LAB=[['morning','아침 시간'],['class','수업 중'],['break','쉬는 시간'],['lunch','점심 시간'],['after','수업 끝난 뒤'],['weekend','주말']];
 const WALLS=[
  {n:'연회색',css:'#ecebe7'},{n:'흰색',css:'#f7f7f5'},{n:'모래',css:'#e6e0d4'},{n:'세이지',css:'#d8dfd4'},{n:'하늘',css:'#d6e1ec'},{n:'먹색',css:'#1c1c1e',dark:1},
@@ -3981,16 +3981,16 @@ async function loadUFont(u){
   }catch(e){fontLoaded.delete(u.fam);return false}
 }
 function parseFontInput(s){
-  s=s.trim();if(!s)return{err:'구글 폰트 이름이나 링크, @font-face 코드를 넣어 주세요'};
+  s=s.trim();if(!s)return{err:'구글 폰트 이름, 링크 또는 @font-face 코드 입력'};
   if(/@font-face/i.test(s)){
     const fam=(s.match(/font-family\s*:\s*['"]?([^;'"]+)/i)||[])[1];const urls=[...s.matchAll(/url\(\s*['"]?([^'")]+)/gi)].map(m=>m[1]);
-    if(!fam||!urls.length)return{err:'코드에서 글씨체 이름이나 주소를 찾지 못했어요'};
-    if(urls.some(x=>!FONT_OK.test(x)))return{err:'이 주소에서는 글씨체를 불러올 수 없어요(눈누 링크 등). 글꼴 파일을 내려받아 파일로 넣어 주세요'};
+    if(!fam||!urls.length)return{err:'코드에서 글씨체 정보를 찾을 수 없습니다'};
+    if(urls.some(x=>!FONT_OK.test(x)))return{err:'지원하지 않는 주소 · 글꼴 파일로 추가'};
     const css=(s.match(/@font-face\s*{[^}]*}/gi)||[]).join('\n');return{u:{n:fam.trim(),fam:fam.trim(),t:'css',v:css}};
   }
   const m=s.match(/https:\/\/fonts\.googleapis\.com\/css2?\?[^'"\s)>]+/);
-  if(m){const url=m[0].replace(/&amp;/g,'&');const f=decodeURIComponent((url.match(/family=([^&:]+)/)||[])[1]||'').replace(/\+/g,' ');if(!f)return{err:'링크에서 글씨체 이름을 찾지 못했어요'};return{u:{n:f,fam:f,t:'g',v:url}}}
-  if(/^https?:/i.test(s))return{err:'이 주소에서는 글씨체를 불러올 수 없어요. 구글 폰트 링크나 글꼴 파일을 넣어 주세요'};
+  if(m){const url=m[0].replace(/&amp;/g,'&');const f=decodeURIComponent((url.match(/family=([^&:]+)/)||[])[1]||'').replace(/\+/g,' ');if(!f)return{err:'링크에서 글씨체 이름을 찾을 수 없습니다'};return{u:{n:f,fam:f,t:'g',v:url}}}
+  if(/^https?:/i.test(s))return{err:'지원하지 않는 주소 · 구글 폰트 링크나 글꼴 파일로 추가'};
   const f=s.replace(/['"]/g,'').replace(/\s+/g,' ');return{u:{n:f,fam:f,t:'g',v:'https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+'&display=swap'}};
 }
 const typeOf=id=>BUILTIN.includes(id)||APPONLY.includes(id)?id:((S.layout.find(x=>x.id===id)||{}).m||'');
@@ -4010,7 +4010,7 @@ function hRecord(){const now=hJ();if(H.base===null){H.base=now;return}if(now===H
   const n=Date.now();if(!H.u.length||n-H.t>900||n-H.bs>2500){H.u.push(H.base);H.bs=n;if(H.u.length>80)H.u.shift()}H.t=Date.now();H.base=now;H.r=[];hBtns()}
 function hRestore(s){const kt=S.tmr,kc=S.cmd;adoptData(JSON.parse(s));S.tmr=kt;S.cmd=kc;hBase();H.mute=true;save();H.mute=false;H.t=0;
   const me=document.activeElement&&document.activeElement.id==='k-memoE';applyLook();layoutHome();renderDock();renderLib();renderStickers();renderPanes();renderHome();hBtns();if(me){memoRange=null;memoRestore()}}
-function hUndo(){if(!H.u.length){toast('더 되돌릴 게 없어요');return}H.r.push(hJ());hRestore(H.u.pop())}
+function hUndo(){if(!H.u.length){toast('되돌릴 항목 없음');return}H.r.push(hJ());hRestore(H.u.pop())}
 function hRedo(){if(!H.r.length)return;H.u.push(hJ());hRestore(H.r.pop())}
 function hBtns(){document.querySelectorAll('[data-k=undo]').forEach(b=>b.disabled=!H.u.length);document.querySelectorAll('[data-k=redo]').forEach(b=>b.disabled=!H.r.length)}
 /* 가로(TV·PC)와 세로(패드) 배치를 따로 저장 */
@@ -4029,7 +4029,7 @@ function save(){
   lastEdit=Date.now();
   if(mode!=='db'){saveLocal();return}
   cacheW();clearTimeout(saveT);
-  saveT=setTimeout(()=>{saveT=0;bdoc.set({json:JSON.stringify(S),at:Date.now()}).catch(e=>toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'게시판을 저장하지 못했어요. 잠시 후 다시 해 주세요'))},350);
+  saveT=setTimeout(()=>{saveT=0;bdoc.set({json:JSON.stringify(S),at:Date.now()}).catch(e=>toast(e&&e.code==='quota_exceeded'?'저장 공간 부족':'저장 실패'))},350);
 }
 function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,m.length>30?4500:2600)}
 const use=k=>(window.claude&&window.claude.use)?window.claude.use(k).catch(()=>null):Promise.resolve(null);
@@ -4225,7 +4225,7 @@ function placeW(o,cell){
   for(const [w,r] of tries){for(const useCell of cell?[true,false]:[false]){
     S.layout=JSON.parse(base);const y=S.layout.find(z=>z.id===x.id);y.h=false;y.w=w;y.r=r;if(useCell){y.c=cell.c;y.y=cell.y}else{y.c=0;y.y=0}
     packLayout(useCell?y.id:undefined);if(gridRows()<=lim){ok=true;break}}if(ok)break}
-  if(!ok){const b=JSON.parse(snap);S.layout=b.layout;S.wd=b.wd;layoutHome();toast('빈자리가 없어요. 다른 위젯을 빼거나 줄인 다음 넣어 주세요');return}
+  if(!ok){const b=JSON.parse(snap);S.layout=b.layout;S.wd=b.wd;layoutHome();toast('빈 칸 없음');return}
   save();layoutHome();
 }
 document.addEventListener('pointerup',()=>gdEnd(false));document.addEventListener('pointercancel',()=>gdEnd(true));
@@ -4294,11 +4294,11 @@ function renderHome(){
   const sorted=[...S.dday].sort((a,b)=>a.date.localeCompare(b.date));
   const main=S.dday.find(x=>x.id==S.ddMain)||sorted.find(x=>ddN(x.date)>=0)||sorted[0];
   const more=main?sorted.filter(x=>x!==main&&ddN(x.date)>=0).slice(0,2):[];
-  q('#k-hDd').innerHTML=main?`<div class="k-h"><span class="k-ha">${esc(main.name)}<wbr>까지</span></div><div class="k-sub k-dds">${fmtD(main.date)}</div><div class="k-mid k-end"><div class="k-big">${ddLab(main.date)}</div></div>`+(more.length?`<ul>${more.map(x=>`<li><span>${esc(x.name)}</span><b>${ddLab(x.date)}</b></li>`).join('')}</ul>`:''):'<div class="k-h"><span class="k-ha">디데이</span></div><div class="k-mid"><div class="k-sub">눌러서 날짜 추가</div></div>';
+  q('#k-hDd').innerHTML=main?`<div class="k-h"><span class="k-ha">${esc(main.name)}<wbr>까지</span></div><div class="k-sub k-dds">${fmtD(main.date)}</div><div class="k-mid k-end"><div class="k-big">${ddLab(main.date)}</div></div>`+(more.length?`<ul>${more.map(x=>`<li><span>${esc(x.name)}</span><b>${ddLab(x.date)}</b></li>`).join('')}</ul>`:''):'<div class="k-h"><span class="k-ha">디데이</span></div><div class="k-mid"><div class="k-sub">디데이 없음</div></div>';
   const L=todayList(now),st=status(now);
   set('#k-hTtL',WD[now.getDay()]+'요일 시간표');q('#k-hTt').style.setProperty('--n',Math.max(4,L?L.length:1));
   q('#k-hTt').innerHTML=!L?'<li>주말</li>':!L.length?'<li>수업 없음</li>':L.map(x=>`<li class="${st.cur===x.i?'k-on':isDone(x,now)?'k-done':''}"><b>${x.i+1}교시</b>${esc(x.sub)}<small>${x.a}</small></li>`).join('');
-  const m=q('#k-hMemo');m.innerHTML=(S.memo.text||S.memo.html)?memoHtml(false):'<div>눌러서 적기</div>';m.style.color=S.memo.color;m.style.setProperty('--ms',[7,8,9.5,11.5,14][S.memo.size]+'cqmin');
+  const m=q('#k-hMemo');m.innerHTML=(S.memo.text||S.memo.html)?memoHtml(false):'<div>메모 없음</div>';m.style.color=S.memo.color;m.style.setProperty('--ms',[7,8,9.5,11.5,14][S.memo.size]+'cqmin');
   renderCalTile();renderWx();renderBd();renderMeal();ckTile(true);renderInsts();fitAll();
 }
 function ckTile(force){
@@ -4306,7 +4306,7 @@ function ckTile(force){
   if(!C)h='<div class="k-h"><span class="k-ha">체크리스트</span></div><div class="k-mid"><div class="k-sub">불러오는 중…</div></div>';
   else{
     const l=C.lists.find(x=>x.id===C.curId)||C.lists[0];
-    if(!l)h=`<div class="k-h"><span class="k-ha">체크리스트</span></div><div class="k-mid"><div class="k-sub">${C.mode==='wait'?'불러오는 중…':'눌러서 만들기'}</div></div>`;
+    if(!l)h=`<div class="k-h"><span class="k-ha">체크리스트</span></div><div class="k-mid"><div class="k-sub">${C.mode==='wait'?'불러오는 중…':'목록 없음'}</div></div>`;
     else{
       const c=C.stats(l),tot=C.names.length-c[3],miss=C.names.filter(n=>!(l.marks[n]>0));
       const lab=n=>(C.nums[n]?C.nums[n]+' ':'')+n;
@@ -4337,14 +4337,14 @@ function renderInsts(){
     if(x.m==='text'){
       t.classList.toggle('k-clear',d.look==='clear');t.classList.toggle('k-acc',d.look==='accent');
       const e=t.querySelector('.k-tx2'),z=TXT_SZ[d.size]||TXT_SZ[2];
-      e.textContent=d.text||(editing?'':'눌러서 글 적기');e.style.fontSize=`min(${z[0]}cqh,${z[1]}cqw)`;e.style.textAlign=d.align||'center';
+      e.textContent=d.text||(editing?'':'내용 없음');e.style.fontSize=`min(${z[0]}cqh,${z[1]}cqw)`;e.style.textAlign=d.align||'center';
     }else photoTick(t,d,true);
   });
 }
 function photoIdx(d){const n=(d.photos||[]).length;return n?Math.floor(Date.now()/1000/Math.max(3,d.sec||10))%n:-1}
 function photoTick(t,d,force){
   const img=t.querySelector('img'),ph=t.querySelector('.k-ph'),i=photoIdx(d);
-  if(i<0){img.hidden=true;img.removeAttribute('src');delete img.dataset.i;ph.textContent='눌러서 사진 넣기';ph.hidden=false;return}
+  if(i<0){img.hidden=true;img.removeAttribute('src');delete img.dataset.i;ph.textContent='사진 없음';ph.hidden=false;return}
   ph.hidden=true;img.hidden=false;
   const src=blobUrl(d.photos[i].id);
   if(img.dataset.i===String(i)&&!force&&img.getAttribute('src')===src)return;
@@ -4463,14 +4463,14 @@ function wxWant(){
   const on=k=>ev=>{if(ev.type==='data'){WX[k]=ev.result.payload;WX.st='ok';WX.at=Date.now();wxStore()}else{const c=ev.error&&ev.error.code;if(DENY.includes(c))WX.st=c;else if(!WX[k])WX.st='err'}renderWx();if(panes.includes('weather'))renderPane('weather')};
   try{WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-current-claude',{queryParams:q2},on('cur'),opt));WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-daily-claude',{queryParams:q2},on('day'),opt))}catch(e){WX.st='err'}
 }
-async function wxLoadOnce(){if(WEB){wxWeb(true);return}if(!CAL.mcp){toast('claude.ai에서 열었을 때만 날씨를 불러올 수 있어요');return}if(!S.wloc)return;WX.st='wait';renderWx();try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxStore();wxWant()}catch(e){WX.st=(e&&e.code)||'err';toast('날씨: '+((e&&(e.code||e.message))||'오류'))}renderWx()}
+async function wxLoadOnce(){if(WEB){wxWeb(true);return}if(!CAL.mcp){toast('claude.ai에서만 지원');return}if(!S.wloc)return;WX.st='wait';renderWx();try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxStore();wxWant()}catch(e){WX.st=(e&&e.code)||'err';toast('날씨: '+((e&&(e.code||e.message))||'오류'))}renderWx()}
 const wxTip=()=>{const c=WX.cur&&WX.cur.currentConditions,d=WX.day&&WX.day.dailyForecast&&WX.day.dailyForecast[0],aq=WX.cur&&WX.cur.currentAirQuality,out=[];
   const rp=d?Math.max(d.day.rainProbabilityValue||0,d.night&&new Date().getHours()>=15?d.night.rainProbabilityValue||0:0):0,sp=d?(d.day.snowProbabilityValue||0):0;
   if(sp>=50)out.push('눈 소식');else if(rp>=50)out.push('우산 챙기기');
   if(aq&&/나쁨|매우/.test(aq.category||''))out.push('실내 활동');
   if(c&&c.realFeelValue!=null&&c.realFeelValue<=3)out.push('따뜻하게');else if(c&&c.realFeelValue>=31)out.push('물 자주 마시기');
   return out;}
-function wxStatus(){return{noloc:'',wait:'',none:'',tool_error:'날씨를 불러오지 못했어요',err:'날씨를 불러오지 못했어요',needs_reauth:'AccuWeather 연결이 끊겼어요',server_not_connected:'AccuWeather가 연결돼 있지 않아요',approval_required:'',not_in_manifest:'',capability_disabled:''}[WX.st]??''}
+function wxStatus(){return{noloc:'',wait:'',none:'',tool_error:'날씨를 불러오지 못했습니다',err:'날씨를 불러오지 못했습니다',needs_reauth:'AccuWeather 연결 끊김',server_not_connected:'AccuWeather 연결 필요',approval_required:'',not_in_manifest:'',capability_disabled:''}[WX.st]??''}
 /* ---------- 생일: 명단(체크리스트 명단)의 생일로 오늘·다가오는 생일 ---------- */
 function bdList(){const R=rosterOf('checklist');if(!R)return[];const t=new Date();t.setHours(0,0,0,0);
   return R.rows.filter(x=>x.b).map(x=>{const mo=+x.b.slice(0,2)-1,da=+x.b.slice(3);let d=new Date(t.getFullYear(),mo,da);if(d<t)d=new Date(t.getFullYear()+1,mo,da);return{name:x.name,b:x.b,n:Math.round((d-t)/864e5),d}}).sort((a,b)=>a.n-b.n)}
@@ -4493,7 +4493,7 @@ function renderMeal(){const el=q('#k-hMeal');if(!el)return;const M=S.meal||{},ha
   el.innerHTML=h}
 document.addEventListener('input',e=>{const t=e.target.closest&&e.target.closest('textarea[data-meal]');if(!t)return;S.meal=S.meal||{};const v=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(v.length)S.meal[t.dataset.meal]=v;else delete S.meal[t.dataset.meal];clearTimeout(t._sv);t._sv=setTimeout(()=>{save();renderMeal();fitAll()},500)});
 async function mealFromPhotos(files){
-  const smp=await use('sample');if(!smp){toast('메뉴표 읽기는 claude.ai에서 열었을 때만 돼요');return}
+  const smp=await use('sample');if(!smp){toast('claude.ai에서만 지원');return}
   MEALBUSY=true;renderPanes();toast('메뉴표 읽는 중');
   try{const imgs=[];for(const f of [...files].slice(0,4)){const{blob}=await shrink(f,2000,false);imgs.push(blob)}
     const now=new Date();
@@ -4506,11 +4506,11 @@ async function mealFromPhotos(files){
     const v=await smp.json(prompt,{images:imgs,modelTier:'complex'});
     let n=0,first=null;S.meal=S.meal||{};
     if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(v[k]))return;const L=v[k].map(x=>String(x).replace(/[\s(]*\d+(?:\.\d+)*\.?\)?\s*$/,'').trim().slice(0,40)).filter(Boolean).slice(0,12);if(!L.length)return;S.meal[k]=L;n++;if(!first||k<first)first=k});
-    if(!n){toast('메뉴를 읽지 못했어요. 밝고 반듯한 사진으로 다시 넣어 주세요');return}
+    if(!n){toast('메뉴를 인식하지 못했습니다');return}
     const keep=new Date();keep.setMonth(keep.getMonth()-2);const lim=ymd(keep);Object.keys(S.meal).forEach(k=>{if(k<lim)delete S.meal[k]});
     if(first){const f=new Date(first+'T00:00'),m0=new Date();m0.setHours(0,0,0,0);const wd=m0.getDay();m0.setDate(m0.getDate()-(wd===0?6:wd-1)+(wd===6||wd===0?7:0));const fw=f.getDay();f.setDate(f.getDate()-(fw===0?6:fw-1));const dw=Math.round((f-m0)/(7*864e5));if(dw>0)MEALW=dw;else MEALW=0}
-    save();renderMeal();fitAll();toast(n+'일 치 메뉴를 넣었어요. 틀린 건 칸에서 바로 고치면 돼요');
-  }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Claude 사용을 허락해야 읽을 수 있어요':c==='rate_limited'?'잠시 뒤에 다시 해 주세요':'메뉴표를 읽지 못했어요')}
+    save();renderMeal();fitAll();toast(n+'일 메뉴 추가됨');
+  }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Claude 사용 권한이 필요합니다':c==='rate_limited'?'잠시 후 다시 시도':'메뉴표를 인식하지 못했습니다')}
   finally{MEALBUSY=false;renderPanes()}
 }
 /* ---------- 웹앱: 나이스 급식 자동 ---------- */
@@ -4522,9 +4522,9 @@ function openMealSchool(){
   q('#k-dBody').innerHTML=`<label>학교 이름<div class="k-row"><input class="k-in" id="k-mschQ" style="flex:1 1 200px;width:auto" placeholder="OO초등학교" value="${esc(S.msch?S.msch.n:'')}"><button class="k-b" data-k="mschfind">찾기</button></div></label><div class="k-rlist" id="k-mschR"></div><p class="k-err" id="k-mschE"></p>`;
   dlg('급식 학교','닫기','dno',false);setTimeout(()=>{const i=q('#k-mschQ');if(i){i.focus();i.select()}},30)}
 async function mealSchFind(){const v=q('#k-mschQ').value.trim();if(!v)return;set('#k-mschE','찾는 중…');
-  try{const L=await neis('schoolInfo',{SCHUL_NM:v});set('#k-mschE',L.length?'':'찾지 못했어요. 학교 이름을 정확히 적어 주세요');
+  try{const L=await neis('schoolInfo',{SCHUL_NM:v});set('#k-mschE',L.length?'':'검색 결과 없음');
     q('#k-mschR').innerHTML=L.map(x=>`<button class="k-b" data-k="mschpick" data-a="${esc(x.ATPT_OFCDC_SC_CODE)}" data-s="${esc(x.SD_SCHUL_CODE)}" data-n="${esc(x.SCHUL_NM)}">${esc(x.SCHUL_NM)} <small>${esc((x.ORG_RDNMA||'').split(' ').slice(0,2).join(' '))}</small></button>`).join('')}
-  catch(e){set('#k-mschE','나이스에 연결하지 못했어요')}}
+  catch(e){set('#k-mschE','나이스 연결 실패')}}
 let mealBusyW=false;
 async function mealSync(force){if(!WEB||!S.msch||mealBusyW)return;
   let last=0;try{last=+localStorage.getItem('kb-mealsync')||0}catch(e){}
@@ -4538,20 +4538,20 @@ async function mealSync(force){if(!WEB||!S.msch||mealBusyW)return;
         if(items.length){S.meal[k]=items;n++}})}
     try{localStorage.setItem('kb-mealsync',String(Date.now()))}catch(e){}
     const keep=new Date();keep.setMonth(keep.getMonth()-2);const lim=ymd(keep);Object.keys(S.meal).forEach(k=>{if(k<lim)delete S.meal[k]});
-    if(n)save();renderMeal();fitAll();if(panes.includes('meal'))renderPane('meal');if(force)toast(n?n+'일 치 급식을 불러왔어요':'이번 주와 다음 주 급식 정보가 아직 없어요')}
-  catch(e){if(force)toast('급식을 불러오지 못했어요')}
+    if(n)save();renderMeal();fitAll();if(panes.includes('meal'))renderPane('meal');if(force)toast(n?n+'일 급식 불러옴':'이번 주·다음 주 급식 정보 없음')}
+  catch(e){if(force)toast('급식 정보를 불러오지 못했습니다')}
   finally{mealBusyW=false}}
 if(WEB){setTimeout(()=>mealSync(),4000);setInterval(()=>mealSync(),36e5)}
 /* ---------- 웹앱: 기기 동기화(파이어베이스) ---------- */
 function syncLabel(){const Y=window.__SYNC;if(!Y)return'';return Y.st==='on'?'켜짐':Y.st==='signin'?'로그인 필요':Y.st==='err'?'오류':Y.st==='wait'?'연결 중':'꺼짐'}
 function openSync(){const Y=window.__SYNC;let h='';
-  if(Y.st==='on')h=`<p class="k-ph">켜져 있어요. ${esc(Y.email)} 계정으로 폰·패드·컴이 같은 보드를 써요.</p><div class="k-row"><button class="k-b" data-k="syncoff">이 기기에서 동기화 끄기</button></div>`;
+  if(Y.st==='on')h=`<p class="k-ph">동기화 켜짐 · ${esc(Y.email)}</p><div class="k-row"><button class="k-b" data-k="syncoff">이 기기에서 동기화 끄기</button></div>`;
   else if(!Y.hasCfg)h=`<label>파이어베이스 웹앱 설정 붙여 넣기<textarea class="k-in" id="k-syCfg" rows="8" spellcheck="false" placeholder="const firebaseConfig = { apiKey: ... }"></textarea></label><div class="k-row"><button class="k-b k-pri" data-k="synccfg">저장</button></div>`;
   else h=`${Y.st==='err'?`<p class="k-err">연결하지 못했어요: ${esc(Y.err)}</p>`:''}<div class="k-row"><button class="k-b k-pri" data-k="syncon">구글로 로그인하고 켜기</button><button class="k-b" data-k="syncreset">설정 지우기</button></div>`;
   q('#k-dBody').innerHTML=h+'<p class="k-err" id="k-syE"></p>';dlg('기기 동기화','닫기','dno',false)}
 function syncSaveCfg(){const t=(q('#k-syCfg')||{}).value||'';const o={};t.replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v});
-  if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 들어 있는 설정을 붙여 넣어 주세요');return}
-  window.__SYNC.setCfg(o);toast('저장했어요');setTimeout(()=>location.reload(),500)}
+  if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 포함된 설정이 필요합니다');return}
+  window.__SYNC.setCfg(o);toast('저장됨');setTimeout(()=>location.reload(),500)}
 /* ---------- 백업 파일 (명단·디데이·시간표·체크리스트·자리·역할 전부) ---------- */
 const BK_L={ck:'class-checklist-v1',seat:'seat-draw-slide-v1',role:'fairy-race-v1'};
 async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now(),board:JSON.parse(JSON.stringify(S)),checklist:null,seat:{},role:{}};
@@ -4564,17 +4564,17 @@ async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now()
   else{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};out.checklist=g(BK_L.ck);
     for(const sf of sufs){const a=g(BK_L.seat+sf);if(a)out.seat[sf]=a;const b=g(BK_L.role+sf);if(b)out.role[sf]=b}}
   return out}
-async function bkExport(){try{const o=await bkCollect();const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일을 저장했어요')}catch(e){toast('백업을 만들지 못했어요')}}
-async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했어요');return}await bkApplyObj(o)}
+async function bkExport(){try{const o=await bkCollect();const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일 저장됨')}catch(e){toast('백업 실패')}}
+async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽을 수 없습니다');return}await bkApplyObj(o)}
 /* 링크로 옮기기: 주소 뒤 #import=... (gzip+base64url). 주소의 # 뒤는 서버로 안 감 */
 async function bkFromHash(){const m=location.hash.match(/^#import=([\w-]+)/);if(!m)return;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{const b64=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();await bkApplyObj(JSON.parse(txt))}
-  catch(e){toast('링크의 데이터를 읽지 못했어요')}}
+  catch(e){toast('링크 데이터를 읽을 수 없습니다')}}
 if(WEB)setTimeout(bkFromHash,1500);
 async function bkApplyObj(o){
-  if(!o||o.kind!=='classboard-backup'||!o.board){toast('우리 반 보드 백업 파일이 아니에요');return}
+  if(!o||o.kind!=='classboard-backup'||!o.board){toast('올바른 백업 파일이 아닙니다');return}
   if(!confirm('지금 보드 내용을 옮겨 온 데이터로 바꿀까요?'))return;toast('불러오는 중');
   try{const [d,u]=await Promise.all([use('db'),use('user')]);const uid=d&&u?await u.id().catch(()=>null):null;const ck=o.checklist;
     if(uid){const R='data/users/'+uid+'/app';
@@ -4585,7 +4585,7 @@ async function bkApplyObj(o){
     const b=o.board;if(S.setup!==undefined)b.setup=true;adoptData(b);lastEdit=0;save();
     if(mode==='local')try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     toast('불러왔어요. 다시 여는 중');setTimeout(()=>location.reload(),1800)}
-  catch(e){toast('불러오지 못했어요')}}
+  catch(e){toast('불러오기 실패')}}
 function renderWx(){
   const el=q('#k-hWx');if(!el)return;const c=WX.cur&&WX.cur.currentConditions,d=WX.day&&WX.day.dailyForecast&&WX.day.dailyForecast[0];
   let h;
@@ -4607,19 +4607,19 @@ async function wxFind(){
   const v=q('#k-wxQ').value.trim();if(!v)return;
   if(WEB){set('#k-wxE','찾는 중…');
     try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ko&countryCode=KR&name='+encodeURIComponent(v)).then(x=>x.json());const L=r.results||[];
-      set('#k-wxE',L.length?'':'찾지 못했어요. 시·군·구 이름으로 찾아 주세요');
+      set('#k-wxE',L.length?'':'검색 결과 없음 · 시·군·구 이름으로 검색');
       q('#k-wxR').innerHTML=L.map(x=>{const n=[x.admin1,x.admin2,x.name].filter((y,i,a)=>y&&a.indexOf(y)===i).join(' ');return`<button class="k-b" data-k="wxpickw" data-lat="${x.latitude}" data-lon="${x.longitude}" data-n="${esc(x.name)}">${esc(n)}</button>`}).join('');
-    }catch(e){set('#k-wxE','찾지 못했어요')}return}if(!CAL.mcp){set('#k-wxE','claude.ai에서 열었을 때만 쓸 수 있어요');return}
+    }catch(e){set('#k-wxE','검색 결과 없음')}return}if(!CAL.mcp){set('#k-wxE','claude.ai에서만 지원');return}
   set('#k-wxE','찾는 중…');
   try{const r=await CAL.mcp.callTool(WXS,'widgets-search-claude',{queryParams:{query:v}});const L=(r.payload&&r.payload.results)||[];
-    set('#k-wxE',L.length?'':'찾지 못했어요. 다른 이름으로 찾아 주세요');
+    set('#k-wxE',L.length?'':'검색 결과 없음');
     q('#k-wxR').innerHTML=L.slice(0,8).map(x=>`<button class="k-b" data-k="wxpick" data-key="${esc(x.locationKey)}" data-n="${esc(v)}">${esc(x.name)}</button>`).join('');
-  }catch(e){const c=e&&e.code;set('#k-wxE',c==='server_not_connected'?'AccuWeather가 연결돼 있지 않아요':c==='needs_reauth'?'AccuWeather 연결이 끊겼어요':'찾지 못했어요')}
+  }catch(e){const c=e&&e.code;set('#k-wxE',c==='server_not_connected'?'AccuWeather 연결 필요':c==='needs_reauth'?'AccuWeather 연결 끊김':'검색 결과 없음')}
 }
 
 function calStatusText(){
   if(WEB)return'';
-  return{wait:'',none:'',needs_reauth:'Notion 연결이 끊겼어요 · claude.ai 설정 → 커넥터에서 다시 연결',server_not_connected:'Notion이 연결돼 있지 않아요 · claude.ai 설정 → 커넥터',approval_required:'Notion 캘린더를 쓰려면 허락이 필요해요',not_in_manifest:'이 화면에서 Notion 사용이 꺼져 있어요',selection_required:'연결된 Notion이 여러 개예요 · 하나를 골라 주세요',blocked_by_policy:'Notion 캘린더를 쓸 수 없어요',err:'Notion 캘린더를 불러오지 못했어요'}[CAL.st]||(CAL.st==='ok'?'':'Notion 캘린더를 쓸 수 없어요');
+  return{wait:'',none:'',needs_reauth:'Notion 연결이 끊겼어요 · claude.ai 설정 → 커넥터에서 다시 연결',server_not_connected:'Notion이 연결돼 있지 않아요 · claude.ai 설정 → 커넥터',approval_required:'Notion 캘린더 권한 필요',not_in_manifest:'Notion 사용 꺼짐',selection_required:'Notion 계정 선택',blocked_by_policy:'Notion 캘린더 사용 불가',err:'Notion 캘린더를 불러오지 못했습니다'}[CAL.st]||(CAL.st==='ok'?'':'Notion 캘린더 사용 불가');
 }
 function dayEvents(d){
   const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(a.getTime()+864e5),k=mkey(a.getFullYear(),a.getMonth());
@@ -4722,7 +4722,7 @@ function renderPane(p){
   if(ty==='birthday'){
     tools=`<button class="k-b" data-k="bdroster">생일 넣기</button>`;
     const L=bdList();
-    body=`<div class="k-vbd">${L.length?Array.from({length:12},(_,i)=>{const mo=(now.getMonth()+i)%12+1,it=L.filter(x=>+x.b.slice(0,2)===mo).sort((a,b)=>a.b.localeCompare(b.b));if(!it.length)return'';return`<section><h3>${mo}월</h3>${it.map(x=>`<div class="${x.n===0?'k-on':''}"><b>${esc(x.name)}</b><span>${+x.b.slice(3)}일</span><em>${x.n===0?'오늘':'D-'+x.n}</em></div>`).join('')}</section>`}).join(''):`<div class="k-ph">명단에 생일이 아직 없어</div>`}</div>`;
+    body=`<div class="k-vbd">${L.length?Array.from({length:12},(_,i)=>{const mo=(now.getMonth()+i)%12+1,it=L.filter(x=>+x.b.slice(0,2)===mo).sort((a,b)=>a.b.localeCompare(b.b));if(!it.length)return'';return`<section><h3>${mo}월</h3>${it.map(x=>`<div class="${x.n===0?'k-on':''}"><b>${esc(x.name)}</b><span>${+x.b.slice(3)}일</span><em>${x.n===0?'오늘':'D-'+x.n}</em></div>`).join('')}</section>`}).join(''):`<div class="k-ph">등록된 생일 없음</div>`}</div>`;
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='meal'){
@@ -4734,7 +4734,7 @@ function renderPane(p){
   if(ty==='weather'){
     tools=`<button class="k-b" data-k="wxloc">지역 바꾸기</button>`;
     const c=WX.cur&&WX.cur.currentConditions,D=(WX.day&&WX.day.dailyForecast)||[];
-    if(!S.wloc)body=`<div class="k-vwx"><div class="k-ph">지역을 정해 주세요</div><div><button class="k-b" data-k="wxloc">지역 정하기</button></div></div>`;
+    if(!S.wloc)body=`<div class="k-vwx"><div class="k-ph">지역 없음</div><div><button class="k-b" data-k="wxloc">지역 정하기</button></div></div>`;
     else if(!c)body=`<div class="k-vwx"><div class="k-ph">${esc(S.wloc.name)}</div><div class="k-dt">${esc(wxStatus())}</div>${WX.st==='approval_required'?'<div><button class="k-b" data-k="wxload">날씨 불러오기</button></div>':''}</div>`;
     else{const aq=WX.cur.currentAirQuality,x=c.extended||{},tips=wxTip();
       body=`<div class="k-vwx"><div class="k-now">${wxIcon(c.iconCode)}<div class="k-tmp">${Math.round(c.temperatureValue)}°</div><div><div class="k-ph">${esc(S.wloc.name)} · ${esc(c.phrase||'')}</div>
@@ -4771,7 +4771,7 @@ function renderPane(p){
   if(ty==='memo'){
     tools=SZ.map((_,i)=>`<button class="k-b k-szb ${S.memo.size==i?'k-on':''}" data-k="msz" data-i="${i}" style="font-size:${14+i*4}px" aria-label="글자 크기 ${i+1}">가</button>`).join('')+
       COLS.map(c=>`<button class="k-sw" data-k="mcol" data-c="${c}" style="--s:${c}" aria-label="고른 글자 색 바꾸기"></button>`).join('')+
-      `<button class="k-b" data-k="mimg">사진</button>`+undoBtns()+`<button class="k-b" data-k="mclr" data-again="한 번 더 누르면 지워요">지우기</button>`;
+      `<button class="k-b" data-k="mimg">사진</button>`+undoBtns()+`<button class="k-b" data-k="mclr" data-again="한 번 더 눌러 삭제">지우기</button>`;
     body=`<div class="k-vmemo"><div id="k-memoE" contenteditable="true" role="textbox" aria-multiline="true" aria-label="메모" data-ph="여기에 적기" style="font-size:${SZ[S.memo.size]};color:${esc(S.memo.color)}">${memoHtml(true)}</div></div>`;
   }
   if(ty==='timer'){
@@ -4783,7 +4783,7 @@ function renderPane(p){
   if(ty==='photo'){
     const d=S.wd[p]||instDef('photo'),i=Math.max(0,photoIdx(d));
     tools=`<button class="k-b" data-k="padd" data-m2="${p}">사진 추가</button><span class="k-seg" aria-label="넘기는 간격">${[5,10,30,60].map(s=>`<button class="${(d.sec||10)==s?'k-on':''}" data-k="psec" data-m2="${p}" data-n="${s}">${s}초</button>`).join('')}</span><button class="k-b" data-k="rename" data-m2="${p}">이름</button>`;
-    body=`<div class="k-vph"><div class="k-big">${d.photos.length?`<img src="${blobUrl(d.photos[i].id)}" alt="">`:'<div class="k-ph" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff">사진 추가를 눌러 사진을 넣어요</div>'}</div>
+    body=`<div class="k-vph"><div class="k-big">${d.photos.length?`<img src="${blobUrl(d.photos[i].id)}" alt="">`:'<div class="k-ph" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff">사진 없음</div>'}</div>
       <div class="k-thumbs">${d.photos.map((ph,j)=>`<div><img src="${blobUrl(ph.id)}" alt=""><button class="k-x" data-k="pdel" data-m2="${p}" data-i="${j}" aria-label="이 사진 빼기">×</button></div>`).join('')}</div></div>`;
   }
   if(ty==='text'){
@@ -4834,12 +4834,12 @@ function memoColor(c){
 }
 document.addEventListener('selectionchange',()=>{const e=q('#k-memoE');if(e&&document.activeElement===e)memoKeepSel()});
 async function memoAddImages(files){
-  const A=await use('assets');if(!A){toast('사진 넣기는 claude.ai에서 열었을 때만 돼요');return}
+  const A=await use('assets');if(!A){toast('claude.ai에서만 지원');return}
   for(const f of [...files].slice(0,6)){
     try{toast('사진 넣는 중');const{blob}=await shrink(f,1600);const x=await A.upload(blob);
       const e=memoRestore();if(!e)return;const img=document.createElement('img');img.dataset.id=x.id;img.src=blobUrl(x.id);img.alt='';
       const s=getSelection(),rg=s.getRangeAt(0);rg.deleteContents();rg.insertNode(img);rg.setStartAfter(img);rg.collapse(true);s.removeAllRanges();s.addRange(rg);memoKeepSel();memoSave();
-    }catch(err){toast(err&&err.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'이 사진은 넣지 못했어요')}
+    }catch(err){toast(err&&err.code==='quota_exceeded'?'저장 공간 부족':'사진 추가 실패')}
   }
 }
 document.addEventListener('paste',e=>{
@@ -4865,21 +4865,21 @@ async function shrink(file,max,keepAlpha){
 async function uploadFiles(files){
   const A=await use('assets');
   if(upFor&&upFor.kind==='font'){
-    const f=files[0];if(!A){toast('글꼴 파일 넣기는 claude.ai에서 열었을 때만 돼요');return}
-    if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast('ttf, otf, woff, woff2 파일만 넣을 수 있어요');return}
+    const f=files[0];if(!A){toast('claude.ai에서만 지원');return}
+    if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast('ttf, otf, woff, woff2 파일만 지원');return}
     toast('글씨체 올리는 중');
     try{const x=await A.upload(f);const fam=f.name.replace(/\.[^.]+$/,'').replace(/['"\\]/g,'').slice(0,40);const u={n:fam,fam,t:'blob',v:x.id};
-      if(!(await loadUFont(u))){toast('이 파일은 글씨체로 읽지 못했어요');return}
+      if(!(await loadUFont(u))){toast('글꼴 파일을 읽을 수 없습니다');return}
       S.ufonts.push(u);S.font=FONTS.length+S.ufonts.length-1;save();applyLook();if(!q('#k-dlg').hidden)openLook()}
-    catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'글꼴 파일을 올리지 못했어요')}
+    catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간 부족':'글꼴 업로드 실패')}
     return}
   if(upFor&&upFor.kind==='meal'){await mealFromPhotos(files);return}
   if(upFor&&upFor.kind==='backup'){await bkImport(files[0]);return}
   if(upFor&&upFor.kind==='memoimg'){await memoAddImages(files);return}
   if(upFor&&upFor.kind==='stk'){await addImageStickers(files);return}
-  if(upFor&&upFor.kind==='calph'){const A2=await use('assets');if(!A2){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}toast('사진 올리는 중');try{const{blob}=await shrink(files[0],1800);const x=await A2.upload(blob);const K=ckW(),v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()};K.ph=K.ph||{};K.ph[v.y+'-'+String(v.m+1).padStart(2,'0')]=x.id;save();ckRefresh();if(!q('#k-dlg').hidden)openCalk()}catch(e){toast('이 사진은 올리지 못했어요 (HEIC면 JPG·PNG로 바꿔 주세요)')}return}
-  if(upFor&&upFor.kind==='appicon'){const A=await use('assets');if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}try{const{blob}=await shrink(files[0],256,true);const x=await A.upload(blob);appDraft.icon.img=x.id;appDraft.icon.kind='img';drawAppEdit()}catch(e){toast('이 사진은 올리지 못했어요')}return}
-  if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}
+  if(upFor&&upFor.kind==='calph'){const A2=await use('assets');if(!A2){toast('claude.ai에서만 지원');return}toast('사진 올리는 중');try{const{blob}=await shrink(files[0],1800);const x=await A2.upload(blob);const K=ckW(),v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()};K.ph=K.ph||{};K.ph[v.y+'-'+String(v.m+1).padStart(2,'0')]=x.id;save();ckRefresh();if(!q('#k-dlg').hidden)openCalk()}catch(e){toast('사진 업로드 실패 (HEIC 미지원)')}return}
+  if(upFor&&upFor.kind==='appicon'){const A=await use('assets');if(!A){toast('claude.ai에서만 지원');return}try{const{blob}=await shrink(files[0],256,true);const x=await A.upload(blob);appDraft.icon.img=x.id;appDraft.icon.kind='img';drawAppEdit()}catch(e){toast('사진 업로드 실패')}return}
+  if(!A){toast('claude.ai에서만 지원');return}
   const list=[...files].slice(0,upFor.kind==='wall'?1:20);let n=0;
   for(const f of list){
     toast(`사진 올리는 중 ${++n}/${list.length}`);
@@ -4887,7 +4887,7 @@ async function uploadFiles(files){
       if(upFor.kind==='wall'){S.wall={t:'img',id:r.id,dark};applyLook();if(!q('#k-dlg').hidden)openLook()}
       else{const d=S.wd[upFor.id];if(d)d.photos.push({id:r.id})}
       save();
-    }catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'이 사진은 올리지 못했어요 (아이폰 HEIC 사진이면 JPG로 바꿔 주세요)')}
+    }catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간 부족':'사진 업로드 실패 (HEIC 미지원)')}
   }
   renderInsts();if(upFor.kind==='photo')renderPane(upFor.id);
 }
@@ -4901,7 +4901,7 @@ function act(k,el){
   const id=el&&el.dataset.id,m2=el&&el.dataset.m2,C=CL();
   switch(k){
     case 'back':location.hash='';break;
-    case 'fs':{const d=document,E=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없어요'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('여기서는 전체 화면을 쓸 수 없어요')}catch(e){}break}
+    case 'fs':{const d=document,E=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else if(E.requestFullscreen){E.requestFullscreen().catch(()=>toast('전체 화면 미지원'))}else if(E.webkitRequestFullscreen){E.webkitRequestFullscreen()}else toast('전체 화면 미지원')}catch(e){}break}
     case 'menu':menuShow(q('#k-menu').hidden,el);break;
     case 'set':openLook('lay');break;
     case 'ptab':openLook(el.dataset.v);break;
@@ -4927,12 +4927,12 @@ function act(k,el){
     case 'uok':saveSetup();break;
     case 'utheme':S.theme=+el.dataset.i;applyLook();el.parentElement.querySelectorAll('.k-b').forEach(b=>b.classList.toggle('k-on',b===el));break;
     case 'share':openShare();break;
-    case 'shcopy':{const t=q('#k-shO');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('복사했어요'),()=>{try{document.execCommand('copy');toast('복사했어요')}catch(e){toast('직접 복사해 주세요')}});break}
+    case 'shcopy':{const t=q('#k-shO');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('복사됨'),()=>{try{document.execCommand('copy');toast('복사됨')}catch(e){toast('복사 실패')}});break}
     case 'shapply':applyShare();break;
     case 'wxloc':openWxLoc();break;
     case 'wxfind':wxFind();break;
     case 'wxpickw':S.wloc={key:el.dataset.lat+','+el.dataset.lon,lat:+el.dataset.lat,lon:+el.dataset.lon,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWeb(true);break;
-    case 'wxhere':if(!navigator.geolocation){toast('이 기기는 위치를 알 수 없어요');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치를 허락해야 쓸 수 있어요'),{maximumAge:36e5,timeout:10000});break;
+    case 'wxhere':if(!navigator.geolocation){toast('위치 정보 미지원');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치 권한 필요'),{maximumAge:36e5,timeout:10000});break;
     case 'mealschool':openMealSchool();break;
     case 'mschfind':mealSchFind();break;
     case 'mschpick':S.msch={a:el.dataset.a,s:el.dataset.s,n:el.dataset.n};save();q('#k-dlg').hidden=true;mealSync(true);break;
@@ -4941,7 +4941,7 @@ function act(k,el){
     case 'synccfg':syncSaveCfg();break;
     case 'syncon':window.__SYNC.on().catch(e=>set('#k-syE','로그인하지 못했어요: '+((e&&(e.code||e.message))||'')));break;
     case 'syncoff':window.__SYNC.off();break;
-    case 'syncreset':window.__SYNC.setCfg(null);toast('동기화 설정을 지웠어요');setTimeout(()=>location.reload(),600);break;
+    case 'syncreset':window.__SYNC.setCfg(null);toast('동기화 설정 삭제됨');setTimeout(()=>location.reload(),600);break;
     case 'bkout':bkExport();break;
     case 'bkin':pickFiles('backup');break;
     case 'wxload':wxLoadOnce();break;
@@ -5026,7 +5026,7 @@ function act(k,el){
     case 'ckemodone':CAL.emo=false;ckRefresh();break;
     case 'ckemoset':case 'ckemoin':{const v=el.dataset.k==='ckemoin'?(q('#k-ckE').value||'').trim():el.dataset.v;const K=ckW();K.em=K.em||{};if(v)K.em[el.dataset.d]=v;else delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
     case 'ckemox':{const K=ckW();K.em=K.em||{};delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
-    case 'calref':if(CAL.mcp){CAL.mcp.invalidate('Notion','notion-calendar-list-events').catch(()=>{});toast('Notion 캘린더를 다시 불러와요')}else toast(calStatusText());break;
+    case 'calref':if(CAL.mcp){CAL.mcp.invalidate('Notion','notion-calendar-list-events').catch(()=>{});toast('Notion 캘린더 새로고침')}else toast(calStatusText());break;
     case 'calload':calLoadOnce();break;
     /* 사진 · 글 */
     case 'padd':pickFiles('photo',m2,true);break;
@@ -5046,11 +5046,11 @@ function act(k,el){
     case 'font':S.font=+el.dataset.i;save();applyLook();openLook();break;
     case 'fadd':{const p=parseFontInput(q('#k-fIn').value);if(p.err){set('#k-fErr',p.err);break}
       if(S.ufonts.some(u=>u.fam===p.u.fam)){S.font=FONTS.length+S.ufonts.findIndex(u=>u.fam===p.u.fam);save();applyLook();openLook();break}
-      set('#k-fErr','불러오는 중…');loadUFont(p.u).then(ok=>{if(!ok){set('#k-fErr',p.u.t==='g'?'구글 폰트에서 그 글씨체를 찾지 못했어. 이름을 영어로 정확히 넣어 줘 (예: Black Han Sans)':'글씨체를 불러오지 못했어');return}
+      set('#k-fErr','불러오는 중…');loadUFont(p.u).then(ok=>{if(!ok){set('#k-fErr',p.u.t==='g'?'구글 폰트에서 그 글씨체를 찾지 못했어. 이름을 영어로 정확히 넣어 줘 (예: Black Han Sans)':'글씨체를 불러오지 못했습니다');return}
         S.ufonts.push(p.u);S.font=FONTS.length+S.ufonts.length-1;save();applyLook();openLook()});break}
     case 'ffile':pickFiles('font');break;
     case 'fdel':{const i=+el.dataset.i,fi=FONTS.length+i;S.ufonts.splice(i,1);if(S.font===fi)S.font=0;else if(S.font>fi)S.font--;save();applyLook();openLook();break}
-    case 'cadd':{const cols=parseColors(q('#k-cIn').value);if(cols.length<3){set('#k-cErr','색을 3개 이상 찾지 못했어요');break}
+    case 'cadd':{const cols=parseColors(q('#k-cIn').value);if(cols.length<3){set('#k-cErr','색을 3개 이상 찾을 수 없습니다');break}
       S.custom.push({n:'내 팔레트 '+(S.custom.length+1),cols});S.theme=THEMES.length+S.custom.length-1;save();applyLook();openLook();break}
     case 'cdel':{const i=+el.dataset.i;S.custom.splice(i,1);const ti=THEMES.length+i;if(S.theme===ti)S.theme=0;else if(S.theme>ti)S.theme--;save();applyLook();openLook();break}
     /* 디데이 · 시간표 · 메모 */
@@ -5077,7 +5077,7 @@ function syncIn(){
   const c=S.cmd;if(c&&c.at>cmdSeen&&c.by!==DEV){cmdSeen=c.at;runCmd(c.k)}
 }
 function runCmd(k){if(k==='home'){location.hash='';const C=CL();if(C&&C.closeTimer)C.closeTimer();else{const x=document.getElementById('tClose');if(x&&!document.getElementById('timer').hidden)x.click()}}else if(k==='timer')openTimer();else location.hash=k}
-function sendCmd(k){S.cmd={k,at:Date.now(),by:DEV};H.mute=true;save();H.mute=false;toast(k==='home'?'다른 화면을 홈으로 돌렸어요':'다른 화면에 띄웠어요')}
+function sendCmd(k){S.cmd={k,at:Date.now(),by:DEV};H.mute=true;save();H.mute=false;toast(k==='home'?'다른 화면을 홈으로 전환함':'다른 화면에 표시함')}
 let dlgSnap=null;
 function dlgCancel(){const s=dlgSnap;dlgSnap=null;q('#k-dlg').hidden=true;if(s&&s!==JSON.stringify(S))hRestore(s)}
 function dlg(title,okLabel,okAct,showNo){q('#k-dlg').classList.remove('k-pan');if(q('#k-dlg').hidden)dlgSnap=JSON.stringify(S);q('#k-dTitle').textContent=title;q('#k-dNo').hidden=!showNo;const o=q('#k-dOk');o.textContent=okLabel;o.dataset.k=okAct;q('#k-dlg').hidden=false}
@@ -5157,14 +5157,14 @@ window.__rosterChanged=()=>{
 };
 let rEd=null;
 function openRoster(id){
-  if(!ensureRosters()){toast('명단을 불러오는 중이에요');return}
+  if(!ensureRosters()){toast('명단 불러오는 중');return}
   if(id)rEd=id;if(!S.rosters.some(x=>x.id===rEd))rEd=rosterOf('checklist').id;
   const R=S.rosters.find(x=>x.id===rEd),opt=sel=>S.rosters.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.n)}</option>`).join('');
   q('#k-dBody').innerHTML=`<div class="k-rlist">${S.rosters.map(x=>`<button class="k-b ${x.id===rEd?'k-on':''}" data-k="rsel" data-id="${esc(x.id)}">${esc(x.n)} <small>${x.rows.length}</small></button>`).join('')}<button class="k-b" data-k="radd">+ 새 명단</button></div>
   <label>명단 이름<input class="k-in" id="k-rName" maxlength="20" value="${esc(R.n)}"></label>
   <label for="k-rTx">명단</label><textarea class="k-in" id="k-rTx" rows="11" spellcheck="false" placeholder="1 김하늘 남 4/27&#10;2 이서연 여 11/3">${esc(rowsTextB(R.rows))}</textarea>
   <div class="k-rapp">${RAPPS.map(([k,n])=>`<label>${n}<select class="k-in" data-rapp="${k}">${opt((S.ract||{})[k])}</select></label>`).join('')}</div>
-  ${S.rosters.length>1?`<div class="k-row"><button class="k-b k-warn" data-k="rdel" data-again="한 번 더 누르면 지워요">이 명단 지우기</button></div>`:''}`;
+  ${S.rosters.length>1?`<div class="k-row"><button class="k-b k-warn" data-k="rdel" data-again="한 번 더 눌러 삭제">이 명단 지우기</button></div>`:''}`;
   dlg('학생 명단','저장','rok',true);
 }
 function rDraft(){const R=S.rosters.find(x=>x.id===rEd);if(!R||!q('#k-rTx'))return false;const rows=rosterRows(q('#k-rTx').value),n=q('#k-rName').value.trim()||R.n;const ch=JSON.stringify(rows)!==JSON.stringify(R.rows)||n!==R.n;R.rows=rows;R.n=n;return ch}
@@ -5207,7 +5207,7 @@ function openEmoPick(d){
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
 function openSetup(){
   const C=CL(),T=allThemes();
-  const syncRow=WEB&&window.__SYNC&&window.__SYNC.st!=='on'?`<div class="k-plist" style="margin-bottom:14px"><button class="k-b k-pri" data-k="syncon" style="width:100%">다른 기기에서 쓰던 보드 불러오기 (구글 로그인)</button><div id="k-syE" class="k-sub"></div></div>`:'';
+  const syncRow=WEB&&window.__SYNC&&window.__SYNC.st!=='on'?`<div class="k-plist" style="margin-bottom:14px"><button class="k-b k-pri" data-k="syncon" style="width:100%">구글 계정으로 불러오기</button><div id="k-syE" class="k-sub"></div></div>`:'';
   q('#k-dBody').innerHTML=syncRow+`<label>반 이름<input class="k-in" id="k-uT" maxlength="20" value="${esc(S.setup?S.title:'')}" placeholder="5학년 1반"></label>
   <label for="k-uR">학생 명단 <small>번호 이름 성별</small></label><textarea class="k-in" id="k-uR" rows="6" spellcheck="false" placeholder="1 김하늘 남&#10;2 이서연 여">${C&&S.setup?esc(C.rosterText()):''}</textarea>
   <label for="k-uS">시간표 <small>한 줄에 하루씩, 월요일부터</small></label><textarea class="k-in" id="k-uS" rows="5" spellcheck="false" placeholder="국어 수학 사회 체육 음악 창체&#10;수학 국어 과학 과학 미술 미술">${S.setup?esc(S.tt.d.map(a=>a.filter(Boolean).join(' ')).join('\n')):''}</textarea>
@@ -5239,10 +5239,10 @@ function openShare(){
   dlg('보드 모양 공유','닫기','dno',false);
 }
 function applyShare(){
-  const v=q('#k-shI').value.trim();let o;try{if(!v.startsWith('KB1.'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))))}catch(e){set('#k-shE','코드가 올바르지 않아요');return}
+  const v=q('#k-shI').value.trim();let o;try{if(!v.startsWith('KB1.'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))))}catch(e){set('#k-shE','올바르지 않은 코드');return}
   SHARE_KEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
   if(Array.isArray(o.stk)){const mine=(S.stk||[]).filter(s=>s.t==='img');S.stk=mine.concat(o.stk.map(s=>Object.assign({},s,{id:'s'+Math.random().toString(36).slice(2,9)})))}
-  adoptData(JSON.parse(JSON.stringify(S)));save();applyLook();layoutHome();renderHome();renderStickers();renderDock();q('#k-dlg').hidden=true;toast('보드 모양을 적용했어요');
+  adoptData(JSON.parse(JSON.stringify(S)));save();applyLook();layoutHome();renderHome();renderStickers();renderDock();q('#k-dlg').hidden=true;toast('적용됨');
 }
 function saveSet(){S.title=q('#k-sTitle').value.trim()||'우리 반 보드';q('#k-dlg').hidden=true;changed()}
 function openMsg(){
@@ -5338,12 +5338,12 @@ function addSticker(s){
 }
 async function addImageStickers(files){
   const A=await use('assets');
-  if(!A){toast('사진 올리기는 claude.ai에서 열었을 때만 돼요');return}
+  if(!A){toast('claude.ai에서만 지원');return}
   const list=[...files].filter(f=>f&&/^image\//.test(f.type)).slice(0,10);let n=0;
   for(const f of list){
     toast(`스티커 만드는 중 ${++n}/${list.length}`);
     try{const keep=/png|webp|gif/.test(f.type);const{blob}=await shrink(f,1100,keep);const r=await A.upload(blob);addSticker({t:'img',aid:r.id,w:14,ol:true})}
-    catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'이 사진은 붙이지 못했어요 (HEIC면 JPG·PNG로 바꿔 주세요)')}
+    catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간 부족':'사진 추가 실패 (HEIC 미지원)')}
   }
 }
 function openTxt(s){
@@ -5555,7 +5555,7 @@ document.documentElement.addEventListener('mouseleave',e=>{if(S.dockMode!=='auto
 function closeLocalApp(){const w=q('#k-appf');if(!w)return;w.querySelectorAll('iframe').forEach(f=>f.remove());w.hidden=true;document.body.classList.remove('k-inapp')}
 function openApp(id){
   if(LOCAL_APPS[id]){openLocalApp(id);return}
-  const a=appOf(id);if(a){const u=safeUrl(a.url);if(u)window.open(u,'_blank','noopener');else toast('주소가 없어요');return}
+  const a=appOf(id);if(a){const u=safeUrl(a.url);if(u)window.open(u,'_blank','noopener');else toast('주소 없음');return}
   setLib(false);if(id==='timer')openTimer();else location.hash=id;
 }
 /* 아이콘 편집기 */
@@ -5575,14 +5575,14 @@ function drawAppEdit(){
     ${ic.kind==='glyph'?`<div class="k-glyphs">${GLYPHS.map(([k,n])=>`<button class="${ic.glyph===k?'k-on':''}" data-k="apglyph" data-v="${k}" title="${n}" aria-label="${n}">${glyphSvg(k,'currentColor')}</button>`).join('')}</div>`:''}
     <label>배경</label><div class="k-row k-sws">${sw(BGS,'bg')}</div>
     ${ic.kind!=='img'?`<label>${ic.kind==='text'?'글자':'그림'} 색</label><div class="k-row k-sws">${sw(FGS,'fg')}</div>`:''}
-    ${d.id&&d.link?'<div class="k-row"><button class="k-b k-warn" data-k="appdel" data-again="한 번 더 누르면 지워요">이 앱 지우기</button></div>':''}
+    ${d.id&&d.link?'<div class="k-row"><button class="k-b k-warn" data-k="appdel" data-again="한 번 더 눌러 삭제">이 앱 지우기</button></div>':''}
     ${d.id&&!d.link?'<div class="k-row"><button class="k-b" data-k="apreset">기본 아이콘으로</button></div>':''}`;
 }
 function saveAppEdit(){
   const d=appDraft;if(q('#k-apT'))d.icon.text=q('#k-apT').value.trim();
   if(d.link){d.name=q('#k-apN').value.trim();d.url=q('#k-apU').value.trim();
-    if(!d.name){toast('앱 이름을 적어 주세요');return}
-    if(d.url&&!safeUrl(d.url)){toast('https:// 로 시작하는 주소만 돼요');return}
+    if(!d.name){toast('앱 이름 입력');return}
+    if(d.url&&!safeUrl(d.url)){toast('https:// 주소만 가능');return}
     if(d.id){const a=appOf(d.id);Object.assign(a,{name:d.name,url:d.url,icon:d.icon})}else S.apps.push({id:'a'+Date.now().toString(36),name:d.name,url:d.url,icon:d.icon});
   }else{S.icons=S.icons||{};S.icons[d.id]=d.icon}
   q('#k-dlg').hidden=true;save();renderDock();renderLib();
@@ -5728,7 +5728,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
       if(first&&JSON.stringify(o)!==JSON.stringify(S))save();   /* 예전 데이터를 새 형식으로 한 번 고쳐 저장 */
     }else if(first){save()}
     first=false;
-  },()=>toast('게시판 저장소 연결이 끊겼어요. 새로고침해 주세요'));
+  },()=>toast('저장소 연결 끊김 · 새로고침 필요'));
 });
 })();
 </script>
