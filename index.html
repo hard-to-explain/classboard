@@ -1895,8 +1895,8 @@ function lockOff(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
 function carry(el){ ['fx','cheer','toast'].forEach(id=>el.appendChild($(id))); }
 function goFull(){ try{ if(document.fullscreenElement) return; const r=document.documentElement; const p=r.requestFullscreen&&r.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
 function exitFull(){ try{ if(document.fullscreenElement){ const p=document.exitFullscreen(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){} }
-function openTimer(){ if(!$('tName').value){ const l=lists.find(x=>x.id===curId); if(l) $('tName').value=l.title; } $('duo').hidden=true; const tm=$('timer'); tm.hidden=false; carry(tm); goFull(tm); tRender(); $('tGo').focus(); }
-function closeTimer(){ $('timer').hidden=true; $('timer').classList.remove('flash'); carry(document.body); exitFull(); if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
+function openTimer(){ if(!$('tName').value){ const l=lists.find(x=>x.id===curId); if(l) $('tName').value=l.title; } $('duo').hidden=true; const tm=$('timer'); tm.hidden=false; carry(tm); if(tm._fs===undefined||$('duo').hidden) tm._fs=!document.fullscreenElement; goFull(tm); tRender(); $('tGo').focus(); }
+function closeTimer(){ const tm=$('timer'); tm.hidden=true; tm.classList.remove('flash'); carry(document.body); if(tm._fs!==false) exitFull(); tm._fs=undefined; if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
 $('fab').onclick=openTimer; $('tClose').onclick=closeTimer;
 $('tGo').onclick=()=>T.endAt?tPause():tStart();
 function tZero(){ T.dur=0; T.base=0; tReset(); $('tMin').value=0; $('tSec').value=0; }
@@ -5807,7 +5807,10 @@ document.addEventListener('pointerup',()=>{swp=null},true);
 {const mark=()=>document.body.classList.add('k-touch');if(matchMedia('(any-pointer:coarse)').matches)mark();addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')mark()},true)}
 document.addEventListener('click',e=>{if(S.dockMode==='auto'&&e.target.closest('#k-dock .k-app:not([data-k=menu])'))setTimeout(()=>dockPeek(false),150)},true);
 document.documentElement.addEventListener('mouseleave',e=>{if(S.dockMode!=='auto'||editing||deco)return;if(e.clientY>=innerHeight-40)dockPeek(true);else dockPeek(false)});
-function closeLocalApp(){const w=q('#k-appf');if(!w)return;w.querySelectorAll('iframe,.k-appn').forEach(f=>f.remove());w.hidden=true;document.body.classList.remove('k-inapp')}
+function closeLocalApp(){const w=q('#k-appf');if(!w)return;
+  /* 앱이 자기 전체화면 버튼을 눌렀으면 전체화면이 그 앱 창에 걸려 있음 → 지우기 전에 보드로 옮겨서 전체화면 유지 */
+  const fe=document.fullscreenElement;if(fe&&fe!==document.documentElement&&w.contains(fe)){try{const pr=document.documentElement.requestFullscreen();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+  w.querySelectorAll('iframe,.k-appn').forEach(f=>f.remove());w.hidden=true;document.body.classList.remove('k-inapp')}
 function openApp(id){
   if(LOCAL_APPS[id]){openLocalApp(id);return}
   if(EMBED_APPS[id]){openEmbedApp(id);return}
