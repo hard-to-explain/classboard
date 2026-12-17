@@ -4142,7 +4142,7 @@ function gridGeo(){
   return{hr,gap,pl,pt,C,R,colW:(hr.width-pl-pr-gap*(C-1))/C,rowH:(hr.height-pt-pb-gap*(R-1))/R};
 }
 /* 위젯 서랍: 빠진 위젯과 새 사진·글. 끌어서 원하는 칸에 놓거나, 홈 위젯을 서랍으로 끌어 빼기 */
-const NEW_SZ={photo:[1,1],text:[2,1]};
+const NEW_SZ={photo:[1,1],text:[1,1]};
 let galOpen=false;
 function renderGal(){
   let g=q('#k-gsheet');if(!g){g=document.createElement('div');g.id='k-gsheet';g.setAttribute('aria-label','넣을 수 있는 위젯');document.body.appendChild(g)}
@@ -4152,7 +4152,7 @@ function renderGal(){
 function galItems(){
   const icon=(id,m)=>`<span class="k-ic k-ic-${m}" style="--ib:${ICC[m]||'#8e8e93'};--ii:${m==='memo'||m==='calendar'||m==='photo'?'#1c1c1e':'#fff'}">${glyph(id,id===m&&!BUILTIN.includes(m)?m:null)}</span>`;
   const hid=S.layout.filter(x=>x.h);
-  return hid.map(x=>`<div class="k-gi" data-wg="${esc(x.id)}" role="button" tabindex="0">${icon(x.id,x.m)}<span>${esc(nameOf(x.id))}</span><small>${x.w}×${x.r}</small>${INST.includes(x.m)?`<button class="k-gx" data-k="wdel" data-m2="${esc(x.id)}" data-again="×" aria-label="${esc(nameOf(x.id))} 완전히 지우기">×</button>`:''}</div>`).join('')+
+  return hid.map(x=>`<div class="k-gi" data-wg="${esc(x.id)}" role="button" tabindex="0">${icon(x.id,x.m)}<span>${esc(nameOf(x.id))}</span><small>1×1</small>${INST.includes(x.m)?`<button class="k-gx" data-k="wdel" data-m2="${esc(x.id)}" data-again="×" aria-label="${esc(nameOf(x.id))} 완전히 지우기">×</button>`:''}</div>`).join('')+
     INST.map(m=>`<div class="k-gi k-gnew" data-wn="${m}" role="button" tabindex="0">${icon(m,m)}<span>새 ${MODS[m][0]}</span><small>${NEW_SZ[m][0]}×${NEW_SZ[m][1]}</small></div>`).join('');
 }
 function cellAt(px,py,w,r){
@@ -4167,7 +4167,7 @@ document.addEventListener('pointerdown',e=>{
   if(galOpen&&!e.target.closest('#k-gsheet,[data-k=gal]')){galOpen=false;renderBar()}
   const it=e.target.closest('#k-gsheet .k-gi');if(!it||e.target.closest('.k-gx'))return;
   e.preventDefault();
-  const x=it.dataset.wg?S.layout.find(y=>y.id===it.dataset.wg):null,m=it.dataset.wn,sz=x?[x.w,x.r]:NEW_SZ[m];
+  const x=it.dataset.wg?S.layout.find(y=>y.id===it.dataset.wg):null,m=it.dataset.wn,sz=[1,1];
   gd={it,x,m,w:sz[0],r:sz[1],sx:e.clientX,sy:e.clientY,moved:false,ghost:null,cell:null};
   try{it.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -4193,9 +4193,7 @@ function placeW(o,cell){
   if(!x){const nid=o.m[0]+Date.now().toString(36);S.wd[nid]=instDef(o.m);x={id:nid,m:o.m,w:o.w,r:o.r,h:false};S.layout.push(x)}
   x.h=false;
   /* 예전 크기가 안 들어가면 기본 크기 → 더 작은 크기 순서로 들어가는 크기를 찾음 */
-  const lim=Math.max(rows0,S.rows||3),W0=x.w||1,R0=x.r||1,d=NEW_SZ[x.m]||[1,1],tries=[[W0,R0]];
-  tries.push([Math.min(d[0],S.cols||4),d[1]]);
-  const sm=[];for(let w=W0;w>=1;w--)for(let r=R0;r>=1;r--)sm.push([w,r]);sm.sort((a,b)=>b[0]*b[1]-a[0]*a[1]);tries.push(...sm);
+  const lim=Math.max(rows0,S.rows||3),tries=[[1,1]];   /* 넣을 때는 항상 1×1 */
   const base=JSON.stringify(S.layout);let ok=false;
   for(const [w,r] of tries){for(const useCell of cell?[true,false]:[false]){
     S.layout=JSON.parse(base);const y=S.layout.find(z=>z.id===x.id);y.h=false;y.w=w;y.r=r;if(useCell){y.c=cell.c;y.y=cell.y}else{y.c=0;y.y=0}
@@ -4204,7 +4202,7 @@ function placeW(o,cell){
   save();layoutHome();
 }
 document.addEventListener('pointerup',()=>gdEnd(false));document.addEventListener('pointercancel',()=>gdEnd(true));
-document.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('#k-gsheet .k-gi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const x=it.dataset.wg?S.layout.find(y=>y.id===it.dataset.wg):null,m=it.dataset.wn,sz=x?[x.w,x.r]:NEW_SZ[m];placeW({x,m,w:sz[0],r:sz[1]},null)}});
+document.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('#k-gsheet .k-gi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const x=it.dataset.wg?S.layout.find(y=>y.id===it.dataset.wg):null,m=it.dataset.wn,sz=[1,1];placeW({x,m,w:sz[0],r:sz[1]},null)}});
 /* 위젯을 길게 누르면 편집 (아이폰처럼) */
 let lp=null,lpEat=false;
 home.addEventListener('pointerdown',e=>{if(editing||deco||narrow()||e.button>0)return;const t=e.target.closest('#k-home .k-cell>.k-t');if(!t||e.target.closest('button,a,input'))return;
