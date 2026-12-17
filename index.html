@@ -5976,7 +5976,9 @@ document.documentElement.addEventListener('mouseleave',()=>{if(b.classList.conta
 addEventListener('blur',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
 addEventListener('resize',()=>{if(b.classList.contains('k-vis'))cfsPlace()});
 new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.body.classList.contains('k-touch')){cfsPlace();cfsShow(true,4000)}}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
-document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
+document.addEventListener('fullscreenchange',fsSync);
+/* 전체화면일 때 Esc는 '뒤로'로만 쓰고 전체화면은 안 끔 (크롬·엣지: Esc를 길게 누르면 전체화면 끔) */
+document.addEventListener('fullscreenchange',()=>{const k=navigator.keyboard;if(!k||!k.lock)return;try{if(document.fullscreenElement){const p=k.lock(['Escape']);if(p&&p.catch)p.catch(()=>{})}else k.unlock()}catch(e){}});addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();curOri=o;layLoad();fixLayout();packLayout();applyLook();layoutHome();renderBar()}fitTop();respan();fitCk()});
 
