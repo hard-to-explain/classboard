@@ -3981,16 +3981,16 @@ async function loadUFont(u){
   }catch(e){fontLoaded.delete(u.fam);return false}
 }
 function parseFontInput(s){
-  s=s.trim();if(!s)return{err:'구글 폰트 이름이나 링크, @font-face 코드를 넣어 줘'};
+  s=s.trim();if(!s)return{err:'구글 폰트 이름이나 링크, @font-face 코드를 넣어 주세요'};
   if(/@font-face/i.test(s)){
     const fam=(s.match(/font-family\s*:\s*['"]?([^;'"]+)/i)||[])[1];const urls=[...s.matchAll(/url\(\s*['"]?([^'")]+)/gi)].map(m=>m[1]);
-    if(!fam||!urls.length)return{err:'코드에서 글씨체 이름이나 주소를 찾지 못했어'};
-    if(urls.some(x=>!FONT_OK.test(x)))return{err:'이 주소에선 글씨체를 불러올 수 없어(눈누 링크 등). 글꼴 파일을 내려받아 파일로 넣어 줘'};
+    if(!fam||!urls.length)return{err:'코드에서 글씨체 이름이나 주소를 찾지 못했어요'};
+    if(urls.some(x=>!FONT_OK.test(x)))return{err:'이 주소에서는 글씨체를 불러올 수 없어요(눈누 링크 등). 글꼴 파일을 내려받아 파일로 넣어 주세요'};
     const css=(s.match(/@font-face\s*{[^}]*}/gi)||[]).join('\n');return{u:{n:fam.trim(),fam:fam.trim(),t:'css',v:css}};
   }
   const m=s.match(/https:\/\/fonts\.googleapis\.com\/css2?\?[^'"\s)>]+/);
-  if(m){const url=m[0].replace(/&amp;/g,'&');const f=decodeURIComponent((url.match(/family=([^&:]+)/)||[])[1]||'').replace(/\+/g,' ');if(!f)return{err:'링크에서 글씨체 이름을 찾지 못했어'};return{u:{n:f,fam:f,t:'g',v:url}}}
-  if(/^https?:/i.test(s))return{err:'이 주소에선 글씨체를 불러올 수 없어. 구글 폰트 링크를 넣거나 글꼴 파일을 넣어 줘'};
+  if(m){const url=m[0].replace(/&amp;/g,'&');const f=decodeURIComponent((url.match(/family=([^&:]+)/)||[])[1]||'').replace(/\+/g,' ');if(!f)return{err:'링크에서 글씨체 이름을 찾지 못했어요'};return{u:{n:f,fam:f,t:'g',v:url}}}
+  if(/^https?:/i.test(s))return{err:'이 주소에서는 글씨체를 불러올 수 없어요. 구글 폰트 링크나 글꼴 파일을 넣어 주세요'};
   const f=s.replace(/['"]/g,'').replace(/\s+/g,' ');return{u:{n:f,fam:f,t:'g',v:'https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+'&display=swap'}};
 }
 const typeOf=id=>BUILTIN.includes(id)||APPONLY.includes(id)?id:((S.layout.find(x=>x.id===id)||{}).m||'');
@@ -4506,11 +4506,11 @@ async function mealFromPhotos(files){
     const v=await smp.json(prompt,{images:imgs,modelTier:'complex'});
     let n=0,first=null;S.meal=S.meal||{};
     if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(v[k]))return;const L=v[k].map(x=>String(x).replace(/[\s(]*\d+(?:\.\d+)*\.?\)?\s*$/,'').trim().slice(0,40)).filter(Boolean).slice(0,12);if(!L.length)return;S.meal[k]=L;n++;if(!first||k<first)first=k});
-    if(!n){toast('메뉴를 못 읽었어요. 더 밝고 반듯한 사진으로 다시 해 줘');return}
+    if(!n){toast('메뉴를 읽지 못했어요. 밝고 반듯한 사진으로 다시 넣어 주세요');return}
     const keep=new Date();keep.setMonth(keep.getMonth()-2);const lim=ymd(keep);Object.keys(S.meal).forEach(k=>{if(k<lim)delete S.meal[k]});
     if(first){const f=new Date(first+'T00:00'),m0=new Date();m0.setHours(0,0,0,0);const wd=m0.getDay();m0.setDate(m0.getDate()-(wd===0?6:wd-1)+(wd===6||wd===0?7:0));const fw=f.getDay();f.setDate(f.getDate()-(fw===0?6:fw-1));const dw=Math.round((f-m0)/(7*864e5));if(dw>0)MEALW=dw;else MEALW=0}
     save();renderMeal();fitAll();toast(n+'일 치 메뉴를 넣었어요. 틀린 건 칸에서 바로 고치면 돼요');
-  }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Claude 사용을 허락해야 읽을 수 있어요':c==='rate_limited'?'잠시 뒤에 다시 해 줘':'메뉴표를 읽지 못했어요')}
+  }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Claude 사용을 허락해야 읽을 수 있어요':c==='rate_limited'?'잠시 뒤에 다시 해 주세요':'메뉴표를 읽지 못했어요')}
   finally{MEALBUSY=false;renderPanes()}
 }
 /* ---------- 웹앱: 나이스 급식 자동 ---------- */
@@ -4522,7 +4522,7 @@ function openMealSchool(){
   q('#k-dBody').innerHTML=`<label>학교 이름<div class="k-row"><input class="k-in" id="k-mschQ" style="flex:1 1 200px;width:auto" placeholder="OO초등학교" value="${esc(S.msch?S.msch.n:'')}"><button class="k-b" data-k="mschfind">찾기</button></div></label><div class="k-rlist" id="k-mschR"></div><p class="k-err" id="k-mschE"></p>`;
   dlg('급식 학교','닫기','dno',false);setTimeout(()=>{const i=q('#k-mschQ');if(i){i.focus();i.select()}},30)}
 async function mealSchFind(){const v=q('#k-mschQ').value.trim();if(!v)return;set('#k-mschE','찾는 중…');
-  try{const L=await neis('schoolInfo',{SCHUL_NM:v});set('#k-mschE',L.length?'':'찾지 못했어요. 학교 이름을 정확히 적어 줘');
+  try{const L=await neis('schoolInfo',{SCHUL_NM:v});set('#k-mschE',L.length?'':'찾지 못했어요. 학교 이름을 정확히 적어 주세요');
     q('#k-mschR').innerHTML=L.map(x=>`<button class="k-b" data-k="mschpick" data-a="${esc(x.ATPT_OFCDC_SC_CODE)}" data-s="${esc(x.SD_SCHUL_CODE)}" data-n="${esc(x.SCHUL_NM)}">${esc(x.SCHUL_NM)} <small>${esc((x.ORG_RDNMA||'').split(' ').slice(0,2).join(' '))}</small></button>`).join('')}
   catch(e){set('#k-mschE','나이스에 연결하지 못했어요')}}
 let mealBusyW=false;
@@ -4550,7 +4550,7 @@ function openSync(){const Y=window.__SYNC;let h='';
   else h=`${Y.st==='err'?`<p class="k-err">연결하지 못했어요: ${esc(Y.err)}</p>`:''}<div class="k-row"><button class="k-b k-pri" data-k="syncon">구글로 로그인하고 켜기</button><button class="k-b" data-k="syncreset">설정 지우기</button></div>`;
   q('#k-dBody').innerHTML=h+'<p class="k-err" id="k-syE"></p>';dlg('기기 동기화','닫기','dno',false)}
 function syncSaveCfg(){const t=(q('#k-syCfg')||{}).value||'';const o={};t.replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v});
-  if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 들어 있는 설정을 붙여 넣어 줘');return}
+  if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 들어 있는 설정을 붙여 넣어 주세요');return}
   window.__SYNC.setCfg(o);toast('저장했어요');setTimeout(()=>location.reload(),500)}
 /* ---------- 백업 파일 (명단·디데이·시간표·체크리스트·자리·역할 전부) ---------- */
 const BK_L={ck:'class-checklist-v1',seat:'seat-draw-slide-v1',role:'fairy-race-v1'};
@@ -4607,12 +4607,12 @@ async function wxFind(){
   const v=q('#k-wxQ').value.trim();if(!v)return;
   if(WEB){set('#k-wxE','찾는 중…');
     try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ko&countryCode=KR&name='+encodeURIComponent(v)).then(x=>x.json());const L=r.results||[];
-      set('#k-wxE',L.length?'':'찾지 못했어요. 시·군·구 이름으로 찾아 줘');
+      set('#k-wxE',L.length?'':'찾지 못했어요. 시·군·구 이름으로 찾아 주세요');
       q('#k-wxR').innerHTML=L.map(x=>{const n=[x.admin1,x.admin2,x.name].filter((y,i,a)=>y&&a.indexOf(y)===i).join(' ');return`<button class="k-b" data-k="wxpickw" data-lat="${x.latitude}" data-lon="${x.longitude}" data-n="${esc(x.name)}">${esc(n)}</button>`}).join('');
     }catch(e){set('#k-wxE','찾지 못했어요')}return}if(!CAL.mcp){set('#k-wxE','claude.ai에서 열었을 때만 쓸 수 있어요');return}
   set('#k-wxE','찾는 중…');
   try{const r=await CAL.mcp.callTool(WXS,'widgets-search-claude',{queryParams:{query:v}});const L=(r.payload&&r.payload.results)||[];
-    set('#k-wxE',L.length?'':'찾지 못했어요. 다른 이름으로 찾아 줘');
+    set('#k-wxE',L.length?'':'찾지 못했어요. 다른 이름으로 찾아 주세요');
     q('#k-wxR').innerHTML=L.slice(0,8).map(x=>`<button class="k-b" data-k="wxpick" data-key="${esc(x.locationKey)}" data-n="${esc(v)}">${esc(x.name)}</button>`).join('');
   }catch(e){const c=e&&e.code;set('#k-wxE',c==='server_not_connected'?'AccuWeather가 연결돼 있지 않아요':c==='needs_reauth'?'AccuWeather 연결이 끊겼어요':'찾지 못했어요')}
 }
@@ -4734,7 +4734,7 @@ function renderPane(p){
   if(ty==='weather'){
     tools=`<button class="k-b" data-k="wxloc">지역 바꾸기</button>`;
     const c=WX.cur&&WX.cur.currentConditions,D=(WX.day&&WX.day.dailyForecast)||[];
-    if(!S.wloc)body=`<div class="k-vwx"><div class="k-ph">날씨를 볼 지역을 정해 줘</div><div><button class="k-b" data-k="wxloc">지역 정하기</button></div></div>`;
+    if(!S.wloc)body=`<div class="k-vwx"><div class="k-ph">지역을 정해 주세요</div><div><button class="k-b" data-k="wxloc">지역 정하기</button></div></div>`;
     else if(!c)body=`<div class="k-vwx"><div class="k-ph">${esc(S.wloc.name)}</div><div class="k-dt">${esc(wxStatus())}</div>${WX.st==='approval_required'?'<div><button class="k-b" data-k="wxload">날씨 불러오기</button></div>':''}</div>`;
     else{const aq=WX.cur.currentAirQuality,x=c.extended||{},tips=wxTip();
       body=`<div class="k-vwx"><div class="k-now">${wxIcon(c.iconCode)}<div class="k-tmp">${Math.round(c.temperatureValue)}°</div><div><div class="k-ph">${esc(S.wloc.name)} · ${esc(c.phrase||'')}</div>
@@ -4745,14 +4745,14 @@ function renderPane(p){
   }
   if(ty==='calendar'){
     const v=CAL.view||{y:now.getFullYear(),m:now.getMonth()},today=ymd(now);
-    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>${CAL.emo?'<button class="k-b k-pri" data-k="ckemodone">이모지 다 붙였어</button>':'<button class="k-b" data-k="calk">꾸미기</button>'}`;
+    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>${CAL.emo?'<button class="k-b k-pri" data-k="ckemodone">완료</button>':'<button class="k-b" data-k="calk">꾸미기</button>'}`;
     const g=monthGrid(v.y,v.m,d=>{if(!d)return'<div class="k-blank"></div>';const ev=dayEvents(d);
       const K=ck(),em=(K.em||{})[ymd(d)];
       return`<div class="${ymd(d)===today?'k-now':''}" data-cd="${ymd(d)}"><span class="k-d ${d.getDay()===0?'k-sun':d.getDay()===6?'k-sat':''}">${d.getDate()}</span>${em?`<i class="k-cem">${esc(em)}</i>`:''}${ev.slice(0,3).map(e=>`<em class="${e.dd?'k-ddv':''}" title="${esc(e.title)}">${e.all?'':esc(hm(e.s).replace('오전 ','').replace('오후 ',''))+' '}${esc(e.title)}</em>`).join('')}${ev.length>3?`<em>+${ev.length-3}</em>`:''}</div>`},
       i=>`<div class="k-dw ${i===0?'k-sun':i===6?'k-sat':''}">${WD[i]}</div>`);
     const st=calStatusText();
     const K=ck(),ym=v.y+'-'+String(v.m+1).padStart(2,'0'),ph=(K.ph||{})[ym],pm=K.pm||'top';
-    body=`<div class="k-mcal ${ck2cls(K)} ${ph?'k-cph-'+pm:''} ${CAL.emo?'k-cemo':''}" style="${ck2css(K)}${ph&&pm==='bg'?`--cbg:url('${blobUrl(ph)}');`:''}">${ph&&pm==='top'?`<div class="k-cban" style="background-image:url('${blobUrl(ph)}')"></div>`:''}<div class="k-mcalh"><b>${v.m+1}월</b><span>${v.y}</span>${CAL.emo?'<small class="k-cemh">이모지를 붙일 날짜를 눌러</small>':''}</div><div class="k-mcalg">${g}</div>
+    body=`<div class="k-mcal ${ck2cls(K)} ${ph?'k-cph-'+pm:''} ${CAL.emo?'k-cemo':''}" style="${ck2css(K)}${ph&&pm==='bg'?`--cbg:url('${blobUrl(ph)}');`:''}">${ph&&pm==='top'?`<div class="k-cban" style="background-image:url('${blobUrl(ph)}')"></div>`:''}<div class="k-mcalh"><b>${v.m+1}월</b><span>${v.y}</span></div><div class="k-mcalg">${g}</div>
       <div class="k-calst">${CAL.st==='ok'?`<span>Notion 캘린더 · ${esc(hm(new Date(CAL.at)))} 기준</span>`:`<span>${esc(st)}</span>`}${CAL.st==='approval_required'||CAL.st==='not_in_manifest'||CAL.st==='err'?'<button class="k-b" data-k="calload">Notion 캘린더 불러오기</button>':''}</div></div>`;
   }
   if(ty==='dday'){
@@ -5191,17 +5191,17 @@ function openCalk(){
   q('#k-dBody').innerHTML=
     `<label>색</label>`+CK_COL.map(([k,n])=>row(n,`<span class="k-row" style="gap:8px">${sw(k)}${c[k]?`<button class="k-b" data-k="ckcolx" data-v="${k}">기본</button>`:''}</span>`)).join('')+
     `<label>칸</label>`+row('글자 크기',seg([[0,'보통'],[1.2,'크게'],[1.45,'아주 크게']],K.sz||0,'cksz'))+row('모서리',seg([[0,'둥글게'],['s','조금'],['n','네모']],K.rad||0,'ckrad'))+row('테두리',seg([[0,'없음'],[1,'있음']],K.bd?1:0,'ckbd'))+
-    `<label>글씨체</label><div class="k-rlist"><button class="k-b ${K.f==null||K.f<0?'k-on':''}" data-k="ckfont" data-v="-1">보드와 같게</button>${allFonts().map((f,i)=>`<button class="k-b ${K.f===i?'k-on':''}" data-k="ckfont" data-v="${i}" style="font-family:${famOf(f).replace(/"/g,'&quot;')}">${esc(f[0]||f.n||'')}</button>`).join('')}</div>`+
-    `<label>${v.m+1}월 사진</label>`+row(ph?'<img class="k-ckph" src="'+blobUrl(ph)+'" alt="">':'아직 없음',`<span class="k-row" style="gap:8px"><button class="k-b" data-k="ckph">${ph?'바꾸기':'사진 넣기'}</button>${ph?'<button class="k-b" data-k="ckphx">빼기</button>':''}</span>`)+
-    row('사진 자리',seg([['top','달력 위'],['bg','달력 뒤']],K.pm||'top','ckpm'))+
-    `<label>날짜 이모지</label>`+row('날짜 칸에 이모지 붙이기','<button class="k-b" data-k="ckemo">붙이러 가기</button>');
-  dlg('캘린더 꾸미기','다 했어','ckok',false);
+    `<label>글씨체</label><div class="k-rlist"><button class="k-b ${K.f==null||K.f<0?'k-on':''}" data-k="ckfont" data-v="-1">기본</button>${allFonts().map((f,i)=>`<button class="k-b ${K.f===i?'k-on':''}" data-k="ckfont" data-v="${i}" style="font-family:${famOf(f).replace(/"/g,'&quot;')}">${esc(f[0]||f.n||'')}</button>`).join('')}</div>`+
+    `<label>${v.m+1}월 사진</label>`+row(ph?'<img class="k-ckph" src="'+blobUrl(ph)+'" alt="">':'없음',`<span class="k-row" style="gap:8px"><button class="k-b" data-k="ckph">${ph?'바꾸기':'추가'}</button>${ph?'<button class="k-b" data-k="ckphx">빼기</button>':''}</span>`)+
+    row('위치',seg([['top','위'],['bg','배경']],K.pm||'top','ckpm'))+
+    `<label>이모지</label>`+row('날짜별 이모지','<button class="k-b" data-k="ckemo">편집</button>');
+  dlg('캘린더 꾸미기','닫기','ckok',false);
 }
 const CK_EMO=['🎂','🎉','🎄','🎃','🌸','☀️','🍂','❄️','⭐','❤️','📚','✏️','🏃','⚽','🎨','🎵','🚌','🏫','📝','🧪','🍱','🎁','🏖️','✅'];
 function openEmoPick(d){
   const cur=(ck().em||{})[d];
   q('#k-dBody').innerHTML=`<div class="k-ckemo">${CK_EMO.map(e=>`<button data-k="ckemoset" data-v="${e}" data-d="${d}" class="${cur===e?'k-on':''}">${e}</button>`).join('')}</div>
-    <div class="k-row" style="margin-top:12px;gap:8px"><input class="k-in" id="k-ckE" maxlength="4" style="flex:1;width:auto" value="${cur?esc(cur):''}"><button class="k-b" data-k="ckemoin" data-d="${d}">붙이기</button>${cur?`<button class="k-b" data-k="ckemox" data-d="${d}">떼기</button>`:''}</div>`;
+    <div class="k-row" style="margin-top:12px;gap:8px"><input class="k-in" id="k-ckE" maxlength="4" style="flex:1;width:auto" value="${cur?esc(cur):''}"><button class="k-b" data-k="ckemoin" data-d="${d}">적용</button>${cur?`<button class="k-b" data-k="ckemox" data-d="${d}">삭제</button>`:''}</div>`;
   const [y,m,dd]=d.split('-');dlg(`${+m}월 ${+dd}일`,'닫기','ckok',false);
 }
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
