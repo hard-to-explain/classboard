@@ -1,6 +1,119 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="우리 반"><script src="fb-config.js"></script><script src="sync.js"></script>
+<head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="우리 반"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><script>/* 파이어베이스 웹앱 설정 (공개돼도 괜찮은 주소 정보. 데이터는 보안 규칙으로 지킴)
+   이 설정이 있어도 각 기기에서 '구글로 로그인하고 켜기'를 눌러야 동기화가 켜짐 */
+window.FB_CONFIG={
+  apiKey:"AIzaSyAdueje0-_SN6OwHDFN-yO4QQOw60d5e5w",
+  authDomain:"classboard-5c667.firebaseapp.com",
+  projectId:"classboard-5c667",
+  storageBucket:"classboard-5c667.firebasestorage.app",
+  messagingSenderId:"892922938700",
+  appId:"1:892922938700:web:6224e1ad72f9ac2e3abbe9"
+};
+</script><script>/* 우리 반 보드 웹앱용 저장소 연결
+   - 클로드 안에서 열면 아무것도 하지 않음(클로드 저장소를 그대로 씀)
+   - 기본: 이 기기 브라우저에 저장
+   - 동기화를 켜면: 파이어베이스(구글 로그인)로 폰·패드·컴이 같은 데이터를 씀
+   - 사진·글꼴: 이 기기(IndexedDB)에 저장, 동기화 중이면 사진도 파이어베이스에 같이 저장 */
+(function(){
+  if(window.claude&&window.claude.use)return;
+  const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  let CFG=null;try{CFG=JSON.parse(LS.get('kb-fbcfg')||'null')}catch(e){}
+  if(!CFG&&window.FB_CONFIG&&window.FB_CONFIG.apiKey)CFG=window.FB_CONFIG;
+  const WANT=LS.get('kb-sync')==='on';
+  const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  let fbLoaded=null;
+  const loadFB=()=>fbLoaded||(fbLoaded=(async()=>{
+    await load(BASE+'firebase-app-compat.js');
+    await Promise.all([load(BASE+'firebase-auth-compat.js'),load(BASE+'firebase-firestore-compat.js')]);
+    if(!firebase.apps.length)firebase.initializeApp(CFG);
+  })());
+  const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
+  const ready=(CFG&&WANT)?(async()=>{
+    await loadFB();
+    const auth=firebase.auth();
+    const user=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u)})});
+    if(!user){state.st='signin';return null}
+    const fs=firebase.firestore();
+    state.st='on';state.email=user.email||'';
+    return{fs,user};
+  })().catch(e=>{state.st='err';state.err=String(e&&(e.code||e.message)||e);return null}):Promise.resolve(null);
+
+  /* 클로드 저장소와 같은 모양으로 감쌈. 파이어스토어는 배열 안 배열을 못 넣어서 문서 내용을 JSON 글자로 저장 */
+  const pack=d=>({__j:JSON.stringify(d==null?{}:d),__at:Date.now()});
+  const unpack=d=>{if(d&&typeof d.__j==='string'){try{return JSON.parse(d.__j)}catch(e){return{}}}return d};
+  const snapW=s=>({exists:s.exists,id:s.id,data:()=>s.exists?unpack(s.data()):undefined,metadata:s.metadata});
+  const docW=ref=>({id:ref.id,
+    get:async()=>snapW(await ref.get()),
+    set:d=>ref.set(pack(d)),
+    update:async p=>{const s=await ref.get();const cur=s.exists?(unpack(s.data())||{}):{};Object.keys(p||{}).forEach(k=>{
+      if(k.includes('.')){const ks=k.split('.');let o=cur;ks.slice(0,-1).forEach(x=>{if(typeof o[x]!=='object'||o[x]===null)o[x]={};o=o[x]});o[ks[ks.length-1]]=p[k]}else cur[k]=p[k]});return ref.set(pack(cur))},
+    delete:()=>ref.delete(),
+    onSnapshot:(cb,err)=>ref.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;cb(snapW(s))},err),
+    collection:n=>colW(ref.collection(n))});
+  const colW=ref=>({id:ref.id,
+    doc:id=>docW(id?ref.doc(id):ref.doc()),
+    get:async()=>{const q=await ref.get();return{docs:q.docs.map(snapW),empty:q.empty,size:q.size}},
+    onSnapshot:(cb,err)=>ref.onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache&&q.empty)return;cb({docs:q.docs.map(snapW),metadata:q.metadata,empty:q.empty,size:q.size})},err)});
+  const dbW=c=>({doc:p=>docW(c.fs.doc(p)),collection:p=>colW(c.fs.collection(p))});
+  const userW=c=>({id:async()=>c.user.uid,isOwner:async()=>true,name:async()=>c.user.displayName||'',email:async()=>c.user.email||''});
+
+  /* ---------- 사진·글꼴 ---------- */
+  let idbP=null;
+  const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('kb-assets',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const idbGet=async id=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('a').objectStore('a').get(id);t.onsuccess=()=>ok(t.result||null);t.onerror=()=>ok(null)})};
+  const idbPut=async(id,b)=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('a','readwrite');t.objectStore('a').put(b,id);t.oncomplete=()=>ok();t.onerror=()=>ok()})};
+  const toB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.readAsDataURL(b)});
+  const fromB64=async u=>(await fetch(u)).blob();
+  const URLS=new Map(),PEND=new Set();
+  const PIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  let readyT=0;
+  const announce=()=>{clearTimeout(readyT);readyT=setTimeout(()=>{try{window.__assetReady&&window.__assetReady()}catch(e){}},60)};
+  /* 큰 사진은 줄여서 계정 저장소에 올림 (다른 기기에서도 배경·스티커가 보이게) */
+  async function shrink(b){if(b.size<700000)return b;if(!/^image\/(png|jpe?g|webp|bmp)/.test(b.type||''))return null;
+    try{const im=await createImageBitmap(b);for(const [mx,qq] of [[2560,.85],[1920,.8],[1600,.72],[1280,.65],[960,.6]]){const k=Math.min(1,mx/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      const o=await new Promise(ok=>cv.toBlob(ok,b.type==='image/png'?'image/webp':'image/jpeg',qq));if(o&&o.size<700000)return o}}catch(e){}return null}
+  async function cloudPut(c,id,blob){if(!/^image\//.test(blob.type||''))return;try{const s=await shrink(blob);if(!s)return;await c.fs.doc('data/users/'+c.user.uid+'/assets/'+id.replace(/[^\w-]/g,'_')).set({b64:await toB64(s),type:s.type,at:Date.now()})}catch(e){}}
+  /* 이 기기에만 있고 계정에는 없는 사진을 한 번 올려 둠 */
+  async function backfill(){const c=await ready;if(!c)return;try{const d=await idb();const keys=await new Promise(ok=>{const r=d.transaction('a').objectStore('a').getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+    for(const id of keys){if(!String(id).startsWith('w:'))continue;const ref=c.fs.doc('data/users/'+c.user.uid+'/assets/'+String(id).replace(/[^\w-]/g,'_'));const s=await ref.get().catch(()=>null);if(s&&s.exists)continue;const b=await idbGet(id).catch(()=>null);if(b)await cloudPut(c,id,b)}}catch(e){}}
+  setTimeout(backfill,8000);
+  async function fetchAsset(id){
+    let b=await idbGet(id).catch(()=>null);
+    if(!b){const c=await ready;if(c){try{const s=await c.fs.doc('data/users/'+c.user.uid+'/assets/'+id.replace(/[^\w-]/g,'_')).get();if(s.exists&&s.data().b64){b=await fromB64(s.data().b64);idbPut(id,b)}}catch(e){}}}
+    if(b){URLS.set(id,URL.createObjectURL(b));announce()}
+  }
+  window.__wasset=id=>{const u=URLS.get(id);if(u)return u;if(!PEND.has(id)){PEND.add(id);fetchAsset(id)}return PIX};
+  const ASSETS={upload:async blob=>{
+    const id='w:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    await idbPut(id,blob);URLS.set(id,URL.createObjectURL(blob));
+    const c=await ready;
+    if(c)cloudPut(c,id,blob);
+    return{id,url:URLS.get(id)};
+  }};
+
+  window.claude={use:async name=>{
+    if(name==='assets')return ASSETS;
+    if(name==='db'||name==='user'){const c=await ready;if(!c)return null;return name==='db'?dbW(c):userW(c)}
+    return null;
+  }};
+
+  /* 설정 화면에서 쓰는 함수 */
+  window.__SYNC={
+    get st(){return state.st},get email(){return state.email},get err(){return state.err||''},
+    get hasCfg(){return!!CFG},get want(){return WANT},
+    setCfg(o){if(o)LS.set('kb-fbcfg',JSON.stringify(o));else LS.del('kb-fbcfg')},
+    async on(){if(!CFG)throw new Error('nocfg');await loadFB();const auth=firebase.auth();
+      if(!auth.currentUser){const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/.test(e.code||'')){await auth.signInWithRedirect(p);return}throw e}}
+      LS.set('kb-sync','on');location.reload()},
+    async off(){LS.del('kb-sync');try{await loadFB();await firebase.auth().signOut()}catch(e){}location.reload()},
+    ready
+  };
+  /* 리다이렉트 로그인에서 돌아온 경우 */
+  if(CFG&&!WANT&&LS.get('kb-sync-redirect')==='1'){LS.del('kb-sync-redirect')}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리 반 보드</title>
@@ -1188,7 +1301,7 @@ body.k-inapp{overflow:hidden}
 </div>
 
 
-<script src="baseball.js"></script>
+<script src="baseball.js" defer></script>
 <div class="duo" id="duo" hidden role="dialog" aria-label="체크리스트와 타이머">
   <section class="duo-t" id="uPanel"><canvas class="buddyback" id="uBack" aria-hidden="true"></canvas><canvas class="buddyfront" id="uFront" aria-hidden="true"></canvas>
     <div class="duo-head"><div class="duo-title" id="uTitle"></div><div class="duo-hbtn"><button class="btn" id="uMemo" type="button" aria-pressed="false">메모</button><button class="btn" id="uBig" type="button">타이머 크게</button><button class="btn" id="uClose" type="button">닫기</button></div></div>
@@ -2252,7 +2365,7 @@ function drawCrack(c,K,gk,s){ const seg=(pts,lim)=>{ c.beginPath(); c.moveTo(pts
 
 /* --- 그리기 + 진행 --- */
 /* ===== 야구 타이머 (baseball.js) ===== */
-const BALLGAME=window.BALLGAME||{draw(){},reset(){}};
+const BALLGAME={draw(...a){return window.BALLGAME&&window.BALLGAME.draw(...a)},reset(){return window.BALLGAME&&window.BALLGAME.reset()}};   /* baseball.js는 나중에 불러옴 */
 function drawBaseballStage(S,now,bc,fc,W,H,sr){
   const left=Math.max(0,tLeft());
   if(!T.endAt&&!T.ended&&left>=T.dur){ BALLGAME.reset(); document.documentElement.style.removeProperty('--bbh'); return; }   /* 점수판이 없을 땐 닫기 버튼도 제자리 */   /* 시작 전에는 경기 화면을 띄우지 않음(다른 친구들처럼) */
