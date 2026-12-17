@@ -1237,11 +1237,11 @@ body.k-inapp{overflow:hidden}
 #timer.tw-on .tbar{visibility:hidden}
 #timer .tw-band{position:absolute;left:0;right:0;top:var(--pad);height:var(--ih);border-radius:calc(var(--ih)*.28);background:color-mix(in srgb,var(--sky-ink) 11%,transparent);pointer-events:none}
 #timer .tw-col{position:relative;flex:1;max-width:560px}
-#timer .tw-sc{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:var(--pad) 0;box-sizing:border-box;perspective:600px;outline:none;cursor:grab;touch-action:pan-y;overscroll-behavior:contain}
+#timer .tw-sc{position:relative;height:100%;overflow:hidden;perspective:600px;outline:none;cursor:grab;touch-action:none;user-select:none}
 #timer .tw-sc::-webkit-scrollbar{display:none}
-#timer .tw-sc.tw-drag{scroll-snap-type:none;cursor:grabbing}
+#timer .tw-sc.tw-drag{cursor:grabbing}
 #timer .tw-sc:focus-visible{box-shadow:inset 0 0 0 3px var(--sky-ink);border-radius:16px}
-#timer .tw-i{height:var(--ih);display:flex;align-items:center;justify-content:flex-end;padding-right:46%;box-sizing:border-box;scroll-snap-align:center;font-family:var(--f-display);font-size:calc(var(--ih)*.8);line-height:1;font-variant-numeric:tabular-nums;color:var(--sky-ink);user-select:none;will-change:transform}
+#timer .tw-i{position:absolute;left:0;right:0;top:var(--pad);height:var(--ih);display:flex;align-items:center;justify-content:flex-end;padding-right:46%;box-sizing:border-box;font-family:var(--f-display);font-size:calc(var(--ih)*.8);line-height:1;font-variant-numeric:tabular-nums;color:var(--sky-ink);user-select:none;will-change:transform}
 #timer .tw-lab{position:absolute;left:56%;top:var(--pad);height:var(--ih);display:flex;align-items:center;font-size:calc(var(--ih)*.32);font-weight:700;color:var(--sky-ink);pointer-events:none;white-space:nowrap}
 #timer:not(.tw-on) .tdisp.tw-can{cursor:pointer}
 /* 설정은 한 줄로, 나머지는 … 안에 */
@@ -3935,47 +3935,60 @@ function modeSync(){ $('tMode').querySelectorAll('button').forEach(b=>b.setAttri
 $('tDisp').addEventListener('click',()=>{ if(UP||T.endAt||T.ended) return; wEdit=true; tRender(); });
 $('tMore').addEventListener('click',()=>{ const on=$('timer').classList.toggle('tmore'); $('tMore').setAttribute('aria-expanded',String(on)); });
 
-/* 다이얼: 위아래로 굴리면 바로 맞춰짐 · 한 바퀴 돌아감(59 다음 0) */
-const TWH=[['m',60,'분'],['s',60,'초']], TWC={}, TWR=9, TWM=4;   /* 0~59를 9번 이어 붙이고 가운데(5번째) 묶음에 머물게 함 */
+/* 다이얼: 브라우저 스크롤 대신 직접 굴림 → 부드럽게 돌고, 한 바퀴 이어짐(59 다음 0) */
+const TWH=[['m',60,'분'],['s',60,'초']], TWC={}, TWS=4;
+const twMod=(g,n)=>((g%n)+n)%n;
 (function buildWheel(){
   const w=$('tWheel'); w.innerHTML='<div class="tw-band" aria-hidden="true"></div>';
   TWH.forEach(([k,n,lab])=>{
     const c=document.createElement('div'); c.className='tw-col';
-    c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n*TWR},(_,g)=>`<div class="tw-i" data-i="${g%n}" data-g="${g}">${g%n}</div>`).join('')}</div><span class="tw-lab">${lab}</span>`;
-    w.appendChild(c); const sc=c.firstChild; TWC[k]={sc,n,v:0,its:[...sc.children],vis:[]};
-    let tmr=0;
-    sc.addEventListener('scroll',()=>{ if(sc._re){ sc._re=false; return; } if(!wSync) wScrollAt=Date.now(); wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
-    sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelToG(k,+it.dataset.g); });
-    sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelToG(k,Math.round(sc.scrollTop/ih(sc))+d); });
-    /* 마우스로 끌어서 돌리기 */
-    let sy=0,st=0,act=false,smp=[];
-    sc.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; act=true; sc._dragged=false; sy=e.clientY; st=sc.scrollTop; smp=[[performance.now(),e.clientY]]; try{ sc.setPointerCapture(e.pointerId); }catch(_){} sc.classList.add('tw-drag'); });
-    sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-sy; if(Math.abs(dy)>3) sc._dragged=true; sc.scrollTop=st-dy; const t=performance.now(); smp.push([t,e.clientY]); while(smp.length>2&&t-smp[0][0]>100) smp.shift(); });
-    /* 놓을 때 빠르게 튕기면 그만큼 더 굴러감 (휠·터치처럼) */
-    const end=()=>{ if(!act) return; act=false; sc.classList.remove('tw-drag');
-      const t=performance.now(), a=smp[0], b=smp[smp.length-1]; let v=0; if(a&&b&&b[0]>a[0]&&t-b[0]<80) v=(b[1]-a[1])/(b[0]-a[0]);
-      const h=ih(sc), to=sc.scrollTop-(Math.abs(v)>.3?v*420:0);
-      wheelToG(k,Math.round(to/h)); setTimeout(()=>{ sc._dragged=false; },0); };
-    sc.addEventListener('pointerup',end); sc.addEventListener('pointercancel',end);
+    c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:TWS*2+1},()=>'<div class="tw-i"></div>').join('')}</div><span class="tw-lab">${lab}</span>`;
+    w.appendChild(c); const sc=c.firstChild;
+    const W=TWC[k]={k,sc,n,v:0,p:0,its:[...sc.children],raf:0,to:0,tau:110,t0:0,base:0,D:0,last:-1};
+    /* 마우스 휠 · 트랙패드 */
+    let wt=0;
+    sc.addEventListener('wheel',e=>{ e.preventDefault(); const dy=e.deltaMode===1?e.deltaY*40:e.deltaY; if(!dy) return; wScrollAt=Date.now();
+      if(e.deltaMode===1||Math.abs(dy)>=50){ const from=W.raf?W.to:Math.round(W.p); twGo(W,from+Math.sign(dy),110); return; }
+      twStop(W); W.p+=dy/twH(W); twDraw(W); clearTimeout(wt); wt=setTimeout(()=>twGo(W,Math.round(W.p),110),120); },{passive:false});
+    /* 끌기 (마우스 · 손가락 · 펜) */
+    let act=false,y0=0,p0=0,smp=[],moved=0;
+    sc.addEventListener('pointerdown',e=>{ if(e.button>0) return; act=true; moved=0; y0=e.clientY; twStop(W); p0=W.p; smp=[[performance.now(),e.clientY]]; try{ sc.setPointerCapture(e.pointerId); }catch(_){} sc.classList.add('tw-drag'); wScrollAt=Date.now(); });
+    sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-y0; moved=Math.max(moved,Math.abs(dy)); W.p=p0-dy/twH(W); twDraw(W); wScrollAt=Date.now();
+      const t=performance.now(); smp.push([t,e.clientY]); while(smp.length>2&&t-smp[0][0]>100) smp.shift(); });
+    const end=e=>{ if(!act) return; act=false; sc.classList.remove('tw-drag'); wScrollAt=Date.now(); const h=twH(W);
+      if(moved<5&&e&&e.type==='pointerup'){ const r=sc.getBoundingClientRect(), off=Math.round((e.clientY-(r.top+r.height/2))/h); twGo(W,Math.round(W.p)+off,110); return; }
+      const t=performance.now(), a=smp[0], b=smp[smp.length-1]; let v=0; if(a&&b&&b[0]>a[0]&&t-b[0]<90) v=-(b[1]-a[1])/(b[0]-a[0])/h;
+      v=Math.max(-.09,Math.min(.09,v));
+      if(Math.abs(v)>.0015) twGo(W,Math.round(W.p+v*325),325); else twGo(W,Math.round(W.p),110); };
+    sc.addEventListener('pointerup',end); sc.addEventListener('pointercancel',end); sc.addEventListener('lostpointercapture',end);
+    sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); twGo(W,(W.raf?W.to:Math.round(W.p))+d,110); });
+    twDraw(W);
   });
 })();
-function ih(sc){ const it=sc.querySelector('.tw-i'); return it?(it.getBoundingClientRect().height||it.offsetHeight):40; }
-function wheelLook(sc){ const W=Object.values(TWC).find(x=>x.sc===sc); if(!W) return; const h=ih(sc), c=sc.scrollTop/h, lo=Math.max(0,Math.floor(c-4)), hi=Math.min(W.its.length-1,Math.ceil(c+4)), now=[];
-  for(let g=lo;g<=hi;g++){ const it=W.its[g], d=g-c, a=Math.abs(d); now.push(g); it.style.cssText=a>3.2?'opacity:0':`opacity:${Math.max(0,1-a*.3)};transform:rotateX(${-d*20}deg) scale(${1-a*.06})`; }
-  W.vis.forEach(g=>{ if(g<lo||g>hi) W.its[g].style.cssText='opacity:0'; }); W.vis=now; }
-let wSync=false, wUser=0, wScrollAt=0;
-function wheelToG(k,g){ const W=TWC[k]; g=Math.max(0,Math.min(W.n*TWR-1,g)); W.sc.scrollTo({top:g*ih(W.sc),behavior:'smooth'}); wUser=Date.now(); }
-function wheelTo(k,i,user){ const W=TWC[k];
-  if(user){ const c=Math.round(W.sc.scrollTop/ih(W.sc)), base=c-((c%W.n)+W.n)%W.n; let g=base+i; if(g-c>W.n/2) g-=W.n; else if(c-g>W.n/2) g+=W.n; wheelToG(k,g); return; }
-  W.sc.scrollTo({top:(TWM*W.n+i)*ih(W.sc),behavior:'auto'}); W.v=i; wheelLook(W.sc); }
-function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
-function wheelDone(k){ const W=TWC[k], h=ih(W.sc), g=Math.round(W.sc.scrollTop/h), i=((g%W.n)+W.n)%W.n; W.sc.setAttribute('aria-valuenow',i);
-  /* 가운데 묶음에서 멀어지면 같은 숫자 자리로 몰래 되돌려 놓음 → 계속 돌릴 수 있음 */
-  if(Math.floor(g/W.n)!==TWM&&!W.sc.classList.contains('tw-drag')){ W.sc._re=true; W.sc.scrollTo({top:(TWM*W.n+i)*h,behavior:'auto'}); wheelLook(W.sc); }
+function twH(W){ return (W.sc.clientHeight||340)/3.4; }
+function twDraw(W){ const h=twH(W), b=Math.floor(W.p);
+  for(let j=-TWS;j<=TWS;j++){ const it=W.its[j+TWS], g=b+j, d=g-W.p, a=Math.abs(d), s=String(twMod(g,W.n));
+    if(it.textContent!==s) it.textContent=s;
+    if(a>3.2){ it.style.opacity='0'; continue; }
+    it.style.opacity=String(Math.max(0,1-a*.3)); it.style.transform=`translateY(${(d*h).toFixed(2)}px) rotateX(${(-d*20).toFixed(2)}deg) scale(${(1-a*.06).toFixed(4)})`; }
+ }
+function twStop(W){ if(W.raf){ cancelAnimationFrame(W.raf); W.raf=0; } W.sc.classList.remove('tw-live'); }
+/* 목표 칸까지 감속하며 이동: 남은 거리 = D·e^(-t/τ)  (튕긴 속도를 그대로 이어받음) */
+function twGo(W,to,tau){ wUser=Date.now(); W.to=to; W.tau=tau; W.base=W.p; W.D=to-W.p; W.t0=performance.now(); W.sc.classList.add('tw-live');
+  if(W.raf) return; const step=now=>{ const left=W.D*Math.exp(-(now-W.t0)/W.tau); W.p=W.to-left; wScrollAt=Date.now();
+    if(Math.abs(left)<.003){ W.p=W.to; W.raf=0; twDraw(W); W.sc.classList.remove('tw-live'); twDone(W); return; }
+    twDraw(W); W.raf=requestAnimationFrame(step); };
+  W.raf=requestAnimationFrame(step); }
+function twDone(W){ const i=twMod(Math.round(W.p),W.n); W.p=i; W.last=i; twDraw(W); W.sc.setAttribute('aria-valuenow',i);
   if(wSync){ W.v=i; return; } if(i===W.v) return; W.v=i; wUser=Date.now(); tone(520,.03,'triangle',.03);
   const ms=wheelVal(); if(ms>0) tSet(ms); else _tZero(); }
+let wSync=false, wUser=0, wScrollAt=0;
+function wheelLook(sc){ const W=Object.values(TWC).find(x=>x.sc===sc); if(W) twDraw(W); }
+function wheelTo(k,i,user){ const W=TWC[k]; if(user){ const c=Math.round(W.p); let g=c-twMod(c,W.n)+i; if(g-c>W.n/2) g-=W.n; else if(c-g>W.n/2) g+=W.n; twGo(W,g,110); return; }
+  twStop(W); W.p=i; W.v=i; W.last=i; twDraw(W); W.sc.setAttribute('aria-valuenow',i); }
+function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
 let wShown=-1;
-function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600||Date.now()-wScrollAt<400||document.querySelector('#tWheel .tw-drag')) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(59*60+59)*1000)) return; wShown=ms;
+function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) return; if(Date.now()-wUser<600||Date.now()-wScrollAt<400||document.querySelector('#tWheel .tw-drag,#tWheel .tw-live')) { wShown=T.remain; return; } const ms=Math.max(0,Math.round(T.remain/1000))*1000; if(ms===wShown&&wheelVal()===Math.min(ms,(59*60+59)*1000)) return; wShown=ms;
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
