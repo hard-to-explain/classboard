@@ -3944,7 +3944,7 @@ const TWH=[['m',60,'분'],['s',60,'초']], TWC={}, TWR=9, TWM=4;   /* 0~59를 9�
     c.innerHTML=`<div class="tw-sc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n*TWR},(_,g)=>`<div class="tw-i" data-i="${g%n}" data-g="${g}">${g%n}</div>`).join('')}</div><span class="tw-lab">${lab}</span>`;
     w.appendChild(c); const sc=c.firstChild; TWC[k]={sc,n,v:0,its:[...sc.children],vis:[]};
     let tmr=0;
-    sc.addEventListener('scroll',()=>{ if(!wSync) wScrollAt=Date.now(); wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
+    sc.addEventListener('scroll',()=>{ if(sc._re){ sc._re=false; return; } if(!wSync) wScrollAt=Date.now(); wheelLook(sc); clearTimeout(tmr); tmr=setTimeout(()=>wheelDone(k),130); },{passive:true});
     sc.addEventListener('click',e=>{ const it=e.target.closest('.tw-i'); if(it&&!sc._dragged) wheelToG(k,+it.dataset.g); });
     sc.addEventListener('keydown',e=>{ const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); wheelToG(k,Math.round(sc.scrollTop/ih(sc))+d); });
     /* 마우스로 끌어서 돌리기 */
@@ -3971,7 +3971,7 @@ function wheelTo(k,i,user){ const W=TWC[k];
 function wheelVal(){ return (TWC.m.v*60+TWC.s.v)*1000; }
 function wheelDone(k){ const W=TWC[k], h=ih(W.sc), g=Math.round(W.sc.scrollTop/h), i=((g%W.n)+W.n)%W.n; W.sc.setAttribute('aria-valuenow',i);
   /* 가운데 묶음에서 멀어지면 같은 숫자 자리로 몰래 되돌려 놓음 → 계속 돌릴 수 있음 */
-  if(Math.floor(g/W.n)!==TWM&&!W.sc.classList.contains('tw-drag')){ const pw=wSync; wSync=true; W.sc.scrollTo({top:(TWM*W.n+i)*h,behavior:'auto'}); wheelLook(W.sc); setTimeout(()=>{ wSync=pw; },50); }
+  if(Math.floor(g/W.n)!==TWM&&!W.sc.classList.contains('tw-drag')){ W.sc._re=true; W.sc.scrollTo({top:(TWM*W.n+i)*h,behavior:'auto'}); wheelLook(W.sc); }
   if(wSync){ W.v=i; return; } if(i===W.v) return; W.v=i; wUser=Date.now(); tone(520,.03,'triangle',.03);
   const ms=wheelVal(); if(ms>0) tSet(ms); else _tZero(); }
 let wShown=-1;
