@@ -1070,6 +1070,8 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 #k-appf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .k-appx{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
 .k-appx:hover{opacity:1}
+.k-appn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;height:46px;padding:0 16px;border-radius:23px;border:0;background:rgb(20 20 24/.55);color:#fff;font:600 15px/1 var(--fb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
+.k-appn:hover{opacity:1}
 body.k-inapp{overflow:hidden}
 #k-dlg:has(#k-rTx){z-index:70}
 .k-rsw{width:auto;min-width:9em;padding:.4em .8em}
@@ -3914,7 +3916,8 @@ const LOOKS=[['glass','유리'],['calm','흰색'],['color','색깔']];
 const TXT_SZ=[[8,6],[12,8.5],[17,12],[24,16],[34,22]];
 const DEF_APPS=()=>[
   {id:'a-seat',name:'자리 뽑기',url:'https://claude.ai/artifact/E7nWtY4ropDFVGSpi818gj',color:'#0a84ff'},
-  {id:'a-role',name:'1인 1역 레이스',url:'https://claude.ai/artifact/Wh7vcGm8awgDA5SexmMgrN',color:'#ff9f0a'}
+  {id:'a-role',name:'1인 1역 레이스',url:'https://claude.ai/artifact/Wh7vcGm8awgDA5SexmMgrN',color:'#ff9f0a'},
+  {id:'a-run',name:'콩콩 달리기',url:'https://grium.net/ai/run/',color:'#34c759'}
 ];
 const DEF_DOCK=['checklist','timer','a-seat','a-role','memo'];
 const def=()=>({
@@ -3951,7 +3954,7 @@ const adoptData=v=>{
   S.msg=Object.assign({},DEF_MSG,S.msg||{});
   Object.keys(S.msg).forEach(k=>{if(OLD_MSG.includes(S.msg[k]))S.msg[k]=''});   /* 예전 기본 문구는 비움 */
   if(!v||!v.wlook)S.wlook=(v&&v.calm===false)?'color':'glass';
-  S.apps=S.apps.filter(a=>!['a-qr','a-toss','a-avg'].includes(a.id));if(!S.icons||typeof S.icons!=='object')S.icons={};if(S.dockOn===undefined)S.dockOn=true;if(!['show','auto','off'].includes(S.dockMode))S.dockMode=S.dockOn?'auto':'off';
+  S.apps=S.apps.filter(a=>!['a-qr','a-toss','a-avg'].includes(a.id));if(!S.icons||typeof S.icons!=='object')S.icons={};if(S.dockOn===undefined)S.dockOn=true;if(!S.seedRun){S.seedRun=1;if(!S.apps.some(a=>a.id==='a-run'))S.apps.push({id:'a-run',name:'콩콩 달리기',url:'https://grium.net/ai/run/',color:'#34c759'})}if(!['show','auto','off'].includes(S.dockMode))S.dockMode=S.dockOn?'auto':'off';
   if(![1,1.2,1.4].includes(+S.ui))S.ui=1.2;
   if(![4,5,6].includes(+S.cols))S.cols=4;if(![2,3,4].includes(+S.rows))S.rows=3;
   if(!Array.isArray(S.ufonts))S.ufonts=[];
@@ -5461,7 +5464,7 @@ function iconHtml(id,label,inDock){
   const ink=d?d.fg:(m==='memo'||m==='calendar'||m==='photo'?'#1c1c1e':'#fff');
   const inner=`<span class="k-icw"><span class="k-ic k-ic-${d?'own':m}" style="--ib:${esc(bg)};--ii:${esc(ink)}">${glyph(id)}</span><i class="k-badge" data-bd="${esc(id)}" hidden></i></span>${inDock?`<span class="k-tip">${esc(appName(id))}</span><i class="k-run" data-rn="${esc(id)}" hidden></i>`:''}${label?`<span class="k-icn">${esc(appName(id))}</span>`:''}`;
   const url=a?safeUrl(a.url):'';
-  if(a&&url&&!libEdit&&!LOCAL_APPS[id])return`<a class="k-app" href="${esc(url)}" target="_blank" rel="noopener" data-app="${esc(id)}">${inner}</a>`;
+  if(a&&url&&!libEdit&&!LOCAL_APPS[id]&&!EMBED_APPS[id])return`<a class="k-app" href="${esc(url)}" target="_blank" rel="noopener" data-app="${esc(id)}">${inner}</a>`;
   return`<button class="k-app" data-k="openapp" data-m2="${esc(id)}">${inner}</button>`;
 }
 function dockDots(){return'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>'}
@@ -5502,10 +5505,20 @@ function renderLib(){
 function setLib(on){libOpen=on;if(!on)libEdit=false;q('#k-lib').hidden=!on;if(on){q('#k-libQ').value='';renderLib();setTimeout(()=>q('#k-libQ').focus(),30)}}
 /* 보드 안에 들어 있는 앱: 다른 탭으로 안 넘어가서 전체 화면이 유지됨 */
 const LOCAL_APPS={'a-seat':'seat.html','a-role':'role.html'};
+/* 다른 사이트 앱을 보드 안에서 열기 · 사이트가 막아서 안 뜨면 오른쪽 아래 '새 탭'으로 */
+const EMBED_APPS={'a-run':'https://grium.net/ai/run/'};
+function openEmbedApp(id){
+  setLib(false);let w=q('#k-appf');
+  if(!w){w=document.createElement('div');w.id='k-appf';w.innerHTML=`<button class="k-appx" data-k="appclose" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>`;document.body.appendChild(w)}
+  w.querySelectorAll('iframe,.k-rchip,.k-appn').forEach(x=>x.remove());
+  const a=appOf(id),url=(a&&safeUrl(a.url))||EMBED_APPS[id];
+  const n=document.createElement('button');n.className='k-appn';n.textContent='새 탭';n.onclick=()=>window.open(url,'_blank','noopener');w.appendChild(n);
+  const f=document.createElement('iframe');f.dataset.app=id;f.src=url;f.title=appName(id);f.allow='fullscreen; autoplay';f.setAttribute('allowfullscreen','');f.referrerPolicy='no-referrer-when-downgrade';w.appendChild(f);w.hidden=false;document.body.classList.add('k-inapp');
+}
 function openLocalApp(id){
   setLib(false);let w=q('#k-appf');
   if(!w){w=document.createElement('div');w.id='k-appf';w.innerHTML=`<button class="k-appx" data-k="appclose" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>`;document.body.appendChild(w)}
-  w.querySelectorAll('iframe').forEach(f=>f.remove());
+  w.querySelectorAll('iframe,.k-appn').forEach(f=>f.remove());
   const app=id==='a-seat'?'seat':'role';
   let rc=w.querySelector('.k-rchip');if(!rc){rc=document.createElement('div');rc.className='k-rchip';w.appendChild(rc)}rc.dataset.app=app;renderRChip(app);
   const f=document.createElement('iframe');f.dataset.app=app;f.src=LOCAL_APPS[id];f.title=appName(id);f.allow='fullscreen; autoplay';f.setAttribute('allowfullscreen','');w.appendChild(f);w.hidden=false;document.body.classList.add('k-inapp');
@@ -5550,9 +5563,10 @@ document.addEventListener('pointerup',()=>{swp=null},true);
 {const mark=()=>document.body.classList.add('k-touch');if(matchMedia('(any-pointer:coarse)').matches)mark();addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')mark()},true)}
 document.addEventListener('click',e=>{if(S.dockMode==='auto'&&e.target.closest('#k-dock .k-app:not([data-k=menu])'))setTimeout(()=>dockPeek(false),150)},true);
 document.documentElement.addEventListener('mouseleave',e=>{if(S.dockMode!=='auto'||editing||deco)return;if(e.clientY>=innerHeight-40)dockPeek(true);else dockPeek(false)});
-function closeLocalApp(){const w=q('#k-appf');if(!w)return;w.querySelectorAll('iframe').forEach(f=>f.remove());w.hidden=true;document.body.classList.remove('k-inapp')}
+function closeLocalApp(){const w=q('#k-appf');if(!w)return;w.querySelectorAll('iframe,.k-appn').forEach(f=>f.remove());w.hidden=true;document.body.classList.remove('k-inapp')}
 function openApp(id){
   if(LOCAL_APPS[id]){openLocalApp(id);return}
+  if(EMBED_APPS[id]){openEmbedApp(id);return}
   const a=appOf(id);if(a){const u=safeUrl(a.url);if(u)window.open(u,'_blank','noopener');else toast('주소 없음');return}
   setLib(false);if(id==='timer')openTimer();else location.hash=id;
 }
