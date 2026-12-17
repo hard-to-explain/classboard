@@ -513,7 +513,7 @@ body:not(.k-in-checklist) #fab{display:none}
 .k-mi svg{width:20px;height:20px;flex:none}
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
-#k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}#k-cfs.k-vis{opacity:1;pointer-events:auto}
+#k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .08s}#k-cfs.k-vis{opacity:1;pointer-events:auto;transition:opacity .15s}
 .k-boot body>*{visibility:hidden}
 
 /* 캘린더 꾸미기 */
@@ -5939,8 +5939,9 @@ let cfsT=0;function cfsShow(on,ms){const b=q('#k-cfs');if(!b)return;clearTimeout
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const R=b.getBoundingClientRect(),on=b.classList.contains('k-vis');
   /* 독처럼: 위 끝 오른쪽에 닿으면 나오고, 버튼에서 벗어나면 바로 들어감 */
   const edge=e.clientY<=10&&e.clientX>innerWidth-220,over=e.clientX>=R.left-14&&e.clientX<=R.right+14&&e.clientY<=R.bottom+14;
-  if(edge||(on&&over)){if(!on){cfsPlace();cfsShow(true)}else clearTimeout(cfsT)}else if(on)cfsShow(true,120)},{passive:true});
-document.documentElement.addEventListener('mouseleave',e=>{if(e.clientY<=10&&e.clientX>innerWidth-220){cfsPlace();cfsShow(true)}});
+  if(edge||(on&&over)){if(!on){cfsPlace();cfsShow(true)}else clearTimeout(cfsT)}else if(on)cfsShow(false)},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
+addEventListener('blur',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
 addEventListener('resize',()=>{if(b.classList.contains('k-vis'))cfsPlace()});
 new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.body.classList.contains('k-touch')){cfsPlace();cfsShow(true,4000)}}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('fullscreenchange',fsSync);addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
