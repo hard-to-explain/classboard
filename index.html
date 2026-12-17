@@ -4725,12 +4725,12 @@ function renderPane(p){
     const main=S.dday.find(x=>x.id==S.ddMain)||sorted.find(x=>ddN(x.date)>=0)||sorted[0];
     body=`<div class="k-vdd">${main?`<div class="k-ddmain"><div class="k-ddname">${esc(main.name)}까지</div><div class="k-ddbig">${ddLab(main.date)}</div><div class="k-dddate">${fmtD(main.date)}</div></div>`:''}
     <div class="k-ddlist">${sorted.map(x=>`<div class="k-ddi ${main&&x.id==main.id?'k-on':''}" data-k="ddmain" data-id="${x.id}"><span>${esc(x.name)}</span><b>${ddLab(x.date)}</b><small>${fmtD(x.date)}</small><button class="k-x" data-k="dddel" data-id="${x.id}" aria-label="삭제">×</button></div>`).join('')}</div>
-    <form class="k-ddadd" id="k-ddForm"><input class="k-in" id="k-ddN" placeholder="무엇까지?" required maxlength="30"><input class="k-in" id="k-ddD" type="date" required><button class="k-b k-pri">추가</button></form></div>`;
+    <form class="k-ddadd" id="k-ddForm"><input class="k-in" id="k-ddN" placeholder="이름" required maxlength="30"><input class="k-in" id="k-ddD" type="date" required><button class="k-b k-pri">추가</button></form></div>`;
   }
   if(ty==='timetable'){
     const wd=now.getDay(),st=status(now);
     tools=`<button class="k-b ${ttEdit?'k-on':''}" data-k="ttedit">${ttEdit?'편집 끝':'편집'}</button>`;
-    body=`<table class="k-ttb"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}">${d}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const v=S.tt.d[d][i]||'';return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}">${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}" placeholder="—" aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+    body=`<table class="k-ttb"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}">${d}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const v=S.tt.d[d][i]||'';return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}">${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
     ${ttEdit?`<div class="k-row" style="margin-top:10px"><button class="k-b" data-k="ttadd">+ 교시</button><button class="k-b" data-k="ttdel">− 마지막 교시</button></div>`:''}`;
   }
   if(ty==='memo'){
@@ -4757,7 +4757,7 @@ function renderPane(p){
       `<span class="k-seg">${[['left','왼쪽'],['center','가운데']].map(([a,n])=>`<button class="${d.align===a?'k-on':''}" data-k="talign" data-m2="${p}" data-v="${a}">${n}</button>`).join('')}</span>`+
       `<span class="k-seg">${[['glass','위젯'],['clear','투명'],['accent','강조색']].map(([a,n])=>`<button class="${d.look===a?'k-on':''}" data-k="tlook" data-m2="${p}" data-v="${a}">${n}</button>`).join('')}</span>`+
       `<button class="k-b" data-k="rename" data-m2="${p}">이름</button>`;
-    body=`<div class="k-vtext"><textarea id="k-txtT" data-m2="${p}" style="font-size:${[3,4.5,6.5,9,12][d.size]||6.5}cqh;text-align:${d.align}" placeholder="급훈, 오늘의 질문, 한마디…">${esc(d.text)}</textarea></div>`;
+    body=`<div class="k-vtext"><textarea id="k-txtT" data-m2="${p}" style="font-size:${[3,4.5,6.5,9,12][d.size]||6.5}cqh;text-align:${d.align}" >${esc(d.text)}</textarea></div>`;
   }
   pt.innerHTML=tools;pb.innerHTML=body;
 }
@@ -5162,7 +5162,7 @@ function applyShare(){
 }
 function saveSet(){S.title=q('#k-sTitle').value.trim()||'우리 반 보드';q('#k-dlg').hidden=true;changed()}
 function openMsg(){
-  q('#k-dBody').innerHTML=`<div class="k-msg">${MSG_LAB.map(([k2,n])=>`<span>${n}</span><input class="k-in" id="k-msg-${k2}" value="${esc(S.msg[k2])}" maxlength="40" placeholder="비워 두면 안 나와요">`).join('')}</div>`;
+  q('#k-dBody').innerHTML=`<div class="k-msg">${MSG_LAB.map(([k2,n])=>`<span>${n}</span><input class="k-in" id="k-msg-${k2}" value="${esc(S.msg[k2])}" maxlength="40" >`).join('')}</div>`;
   dlg('시계 아래 문구','저장','msgok',true);
 }
 function saveMsg(){MSG_LAB.forEach(([k2])=>{const i=q('#k-msg-'+k2);if(i)S.msg[k2]=i.value.trim()});q('#k-dlg').hidden=true;changed()}
@@ -5268,7 +5268,7 @@ function openTxt(s){
 }
 function drawTxt(){
   const d=txtDraft,keep=q('#k-skT')?q('#k-skT').value:d.text;d.text=keep;
-  q('#k-dBody').innerHTML=`<textarea class="k-in" id="k-skT" rows="3" style="font-family:${fontFam(d.font)};font-size:30px;line-height:1.2;color:${d.color==='#ffffff'?'var(--ink)':d.color}" placeholder="붙일 글">${esc(d.text)}</textarea>
+  q('#k-dBody').innerHTML=`<textarea class="k-in" id="k-skT" rows="3" style="font-family:${fontFam(d.font)};font-size:30px;line-height:1.2;color:${d.color==='#ffffff'?'var(--ink)':d.color}" >${esc(d.text)}</textarea>
   <label>글씨</label><div class="k-row">${STK_FONTS.map(([n,f],i)=>`<button class="k-b ${d.font===i?'k-pri':''}" data-k="skf" data-v="${i}" style="font-family:'${f}',sans-serif;font-size:20px">${n}</button>`).join('')}</div>
   <label>모양</label><div class="k-row"><span class="k-seg">${STK_LOOK.map(([k,n])=>`<button class="${d.look===k?'k-on':''}" data-k="skl" data-v="${k}">${n}</button>`).join('')}</span></div>
   <label>글자색</label><div class="k-row">${STK_INK.map(c=>`<button data-k="skc" data-v="${c}" aria-label="글자색" style="width:40px;height:40px;border-radius:50%;background:${c};border:2px solid var(--line);${d.color===c?'outline:3px solid var(--ink);outline-offset:2px':''}"></button>`).join('')}</div>`;
