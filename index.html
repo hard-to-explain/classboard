@@ -1721,7 +1721,14 @@ function tap(l,n,el){
 
 /* ---------- lists ---------- */
 function mkList(title){ return {id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,date:today(),created:Date.now(),marks:{},notes:{},retests:[],pass:null}; }
-function addList(l){ lists.unshift(l); curId=l.id; filter='all'; writeList(l); renderAll(); }
+/* 출석 앱 연동: 그날 결석한 학생은 그날 체크리스트에 결석 표시 (직접 표시한 칸은 그대로) */
+function attApply(l){ let ch=false; const A=(window.__ATT_DAY&&window.__ATT_DAY(l.date))||{}; l.attAuto=l.attAuto||{};
+  names.forEach(n=>{ const abs=A[n]&&A[n].k==='abs', m=l.marks[n]||0;
+    if(abs&&!m){ l.marks[n]=3; l.attAuto[n]=1; ch=true; }
+    else if(!abs&&l.attAuto[n]){ if(m===3) delete l.marks[n]; delete l.attAuto[n]; ch=true; } });
+  return ch; }
+function attSync(d){ let any=false; lists.forEach(l=>{ if(l.date===d&&attApply(l)){ writeList(l); any=true; } }); if(any) renderAll(); }
+function addList(l){ attApply(l); lists.unshift(l); curId=l.id; filter='all'; writeList(l); renderAll(); }
 $('newForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('newName').value.trim(); if(!v){ toast('이름 입력'); $('newName').focus(); return; } addList(mkList(v)); $('newName').value=''; });
 shortRow($('tpl'),'lists','',t=>addList(mkList(t)));
 
@@ -3961,7 +3968,7 @@ function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) r
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
-window.__CL={tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
+window.__CL={tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
 })();
 </script>
 
@@ -4049,7 +4056,9 @@ const DEF_APPS=()=>[
   {id:'a-seat',name:'자리 뽑기',url:'https://claude.ai/artifact/E7nWtY4ropDFVGSpi818gj',color:'#0a84ff'},
   {id:'a-role',name:'1인 1역 레이스',url:'https://claude.ai/artifact/Wh7vcGm8awgDA5SexmMgrN',color:'#ff9f0a'},
   {id:'a-run',name:'콩콩 달리기',url:'https://grium.net/ai/run/',color:'#34c759'},
-  {id:'a-order',name:'순서 뽑기',url:'order.html',color:'#5e5ce6'}
+  {id:'a-order',name:'순서 뽑기',url:'order.html',color:'#5e5ce6'},
+  {id:'a-att',name:'출석',url:'att.html',color:'#30d158'},
+  {id:'a-stu',name:'학생 관리',url:'student.html',color:'#0a84ff'}
 ];
 const DEF_DOCK=['checklist','timer','a-seat','a-role','memo'];
 const def=()=>({
@@ -4082,12 +4091,12 @@ function fixLayout(){
 function instDef(m){return m==='photo'?{name:'사진',photos:[],sec:10}:{name:'글',text:'',size:2,align:'center',look:'glass'}}
 const adoptData=v=>{
   S=Object.assign(def(),v||{});
-  setTimeout(()=>{try{window.__ckShortRedraw&&window.__ckShortRedraw()}catch(e){}},0);
+  setTimeout(()=>{try{window.__ckShortRedraw&&window.__ckShortRedraw()}catch(e){}try{const f=document.querySelector('#k-appf iframe');if(f&&['att','stu'].includes(f.dataset.app)&&f.contentWindow.syncRoster)f.contentWindow.syncRoster()}catch(e){}},0);
   if(!Array.isArray(S.custom))S.custom=[];if(!Array.isArray(S.stk))S.stk=[];if(!Array.isArray(S.apps))S.apps=DEF_APPS();if(!Array.isArray(S.dock))S.dock=DEF_DOCK.slice();
   S.msg=Object.assign({},DEF_MSG,S.msg||{});
   Object.keys(S.msg).forEach(k=>{if(OLD_MSG.includes(S.msg[k]))S.msg[k]=''});   /* 예전 기본 문구는 비움 */
   if(!v||!v.wlook)S.wlook=(v&&v.calm===false)?'color':'glass';
-  S.apps=S.apps.filter(a=>!['a-qr','a-toss','a-avg'].includes(a.id));if(!S.icons||typeof S.icons!=='object')S.icons={};if(S.dockOn===undefined)S.dockOn=true;if(!S.seedOrder){S.seedOrder=1;if(!S.apps.some(a=>a.id==='a-order')){const i=S.apps.findIndex(a=>a.id==='a-run');S.apps.splice(i<0?S.apps.length:i,0,{id:'a-order',name:'순서 뽑기',url:'order.html',color:'#5e5ce6'})}}if(!S.seedRun){S.seedRun=1;if(!S.apps.some(a=>a.id==='a-run'))S.apps.push({id:'a-run',name:'콩콩 달리기',url:'https://grium.net/ai/run/',color:'#34c759'})}if(!['show','auto','off'].includes(S.dockMode))S.dockMode=S.dockOn?'auto':'off';
+  S.apps=S.apps.filter(a=>!['a-qr','a-toss','a-avg'].includes(a.id));if(!S.icons||typeof S.icons!=='object')S.icons={};if(S.dockOn===undefined)S.dockOn=true;if(!S.seedAtt){S.seedAtt=1;[['a-att','출석','att.html','#30d158'],['a-stu','학생 관리','student.html','#0a84ff']].forEach(([id,name,url,color])=>{if(!S.apps.some(a=>a.id===id))S.apps.push({id,name,url,color})})}if(!S.seedOrder){S.seedOrder=1;if(!S.apps.some(a=>a.id==='a-order')){const i=S.apps.findIndex(a=>a.id==='a-run');S.apps.splice(i<0?S.apps.length:i,0,{id:'a-order',name:'순서 뽑기',url:'order.html',color:'#5e5ce6'})}}if(!S.seedRun){S.seedRun=1;if(!S.apps.some(a=>a.id==='a-run'))S.apps.push({id:'a-run',name:'콩콩 달리기',url:'https://grium.net/ai/run/',color:'#34c759'})}if(!['show','auto','off'].includes(S.dockMode))S.dockMode=S.dockOn?'auto':'off';
   if(![1,1.2,1.4].includes(+S.ui))S.ui=1.2;
   if(![4,5,6].includes(+S.cols))S.cols=4;if(![2,3,4].includes(+S.rows))S.rows=3;
   if(!Array.isArray(S.ufonts))S.ufonts=[];
@@ -5321,7 +5330,7 @@ let panRet=false;
 document.addEventListener('click',e=>{const b=e.target.closest('.k-pan .k-plist [data-k]');if(b)panRet=true},true);
 new MutationObserver(()=>{const d=q('#k-dlg');if(d.hidden&&panRet){panRet=false;setTimeout(()=>{if(q('#k-dlg').hidden)openLook('cls')},0)}}).observe(q('#k-dlg'),{attributes:true,attributeFilter:['hidden']});
 /* ---------- 명단 목록: 여러 반 명단을 저장해 두고 앱마다 골라 씀 ---------- */
-const RAPPS=[['checklist','체크리스트'],['seat','자리 뽑기'],['role','1인 1역'],['order','순서 뽑기']];
+const RAPPS=[['checklist','체크리스트'],['seat','자리 뽑기'],['role','1인 1역'],['order','순서 뽑기'],['att','출석'],['stu','학생 관리']];
 const rid=()=>'r'+Date.now().toString(36)+Math.floor(Math.random()*1e3);
 function rosterRows(txt){
   const out=[],seen=new Set();let last=0;
@@ -5340,6 +5349,17 @@ function ensureRosters(){
   S.ract={checklist:'main',seat:'main',role:'main'};H.mute=true;save();H.mute=false;hBase();return true;
 }
 const rosterOf=app=>{if(!ensureRosters())return null;const id=(S.ract||{})[app];return S.rosters.find(x=>x.id===id)||S.rosters[0]};
+/* 출석·학생관리 앱이 보드 저장소를 같이 씀 (동기화도 같이 됨) */
+window.__ATT_DAY=d=>(S.att||{})[d]||null;
+window.__BOARD={
+  att:()=>JSON.parse(JSON.stringify(S.att||{})),
+  setAtt:(d,n,v)=>{S.att=Object.assign({},S.att||{});const D=Object.assign({},S.att[d]||{});if(v)D[n]=v;else delete D[n];if(Object.keys(D).length)S.att[d]=D;else delete S.att[d];save();try{const C=CL();if(C&&C.attSync)C.attSync(d)}catch(e){}},
+  notes:n=>JSON.parse(JSON.stringify(((S.stu||{})[n]||{}).notes||[])),
+  setNotes:(n,a)=>{S.stu=Object.assign({},S.stu||{});S.stu[n]=Object.assign({},S.stu[n]||{},{notes:a});save()},
+  allNotes:()=>JSON.parse(JSON.stringify(S.stu||{})),
+  lists:()=>{const C=CL();return C&&C.lists?C.lists.map(l=>({id:l.id,title:l.title,date:l.date,marks:Object.assign({},l.marks),notes:Object.assign({},l.notes||{}),todo:JSON.parse(JSON.stringify(l.todo||{}))})):[]},
+  todoToggle:(id,n,j)=>{const C=CL();if(C&&C.todoToggle)C.todoToggle(id,n,j)}
+};
 window.__ckShortGet=()=>S.ckShort||null;
 window.__ckShortSet=(k,a)=>{S.ckShort=Object.assign({},S.ckShort||{});S.ckShort[k]=a;save();};
 {if(!S.ckShort){const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};const L=g('ck-short-lists'),M=g('ck-short-memo');if(L||M)S.ckShort={lists:L||[],memo:M||[]};}setTimeout(()=>{try{window.__ckShortRedraw&&window.__ckShortRedraw()}catch(e){}},0);}
@@ -5622,7 +5642,7 @@ const GLYPHS=[
 const BGS=['#1c1c1e','#ffffff','#f2f0eb','#ff453a','#ff9f0a','#ffd60a','#30d158','#40c8e0','#0a84ff','#5e5ce6','#bf5af2','#a2845e','#f5d0cf','#fbe5c0','#d5ebd6','#cfe2f5','#e2d8f3'];
 const FGS=['#ffffff','#1c1c1e','#ff453a','#ff9f0a','#30d158','#0a84ff','#5e5ce6'];
 const ICC={birthday:'#ff375f',meal:'#30b0c7',remote:'#5e5ce6',weather:'#4aa3ff',clock:'#1c1c1e',calendar:'#ffffff',dday:'#af52de',timer:'#ff9500',timetable:'#34c759',checklist:'#0a84ff',memo:'#ffffff',photo:'#ffffff',text:'#8e8e93'};
-const DEF_ICON={'a-seat':{kind:'glyph',glyph:'seat',bg:'#0a84ff',fg:'#ffffff'},'a-role':{kind:'glyph',glyph:'badge',bg:'#ff9f0a',fg:'#ffffff'},'a-order':{kind:'glyph',glyph:'flag',bg:'#5e5ce6',fg:'#ffffff'}};
+const DEF_ICON={'a-seat':{kind:'glyph',glyph:'seat',bg:'#0a84ff',fg:'#ffffff'},'a-role':{kind:'glyph',glyph:'badge',bg:'#ff9f0a',fg:'#ffffff'},'a-order':{kind:'glyph',glyph:'flag',bg:'#5e5ce6',fg:'#ffffff'},'a-att':{kind:'glyph',glyph:'check',bg:'#30d158',fg:'#ffffff'},'a-stu':{kind:'glyph',glyph:'people',bg:'#0a84ff',fg:'#ffffff'}};
 let libOpen=false,libEdit=false,appDraft=null;
 const allAppIds=()=>[...BUILTIN.filter(PANE_OK),...APPONLY,...S.layout.filter(x=>INST.includes(x.m)).map(x=>x.id),...S.apps.map(a=>a.id)];
 const appOf=id=>S.apps.find(a=>a.id===id);
@@ -5701,8 +5721,8 @@ function renderLib(){
 }
 function setLib(on){libOpen=on;if(!on)libEdit=false;q('#k-lib').hidden=!on;if(on){q('#k-libQ').value='';renderLib();setTimeout(()=>q('#k-libQ').focus(),30)}}
 /* 보드 안에 들어 있는 앱: 다른 탭으로 안 넘어가서 전체 화면이 유지됨 */
-const LOCAL_APPS={'a-seat':'seat.html','a-role':'role.html','a-order':'order.html'};
-const LOCAL_KEY={'a-seat':'seat','a-role':'role','a-order':'order'};
+const LOCAL_APPS={'a-seat':'seat.html','a-role':'role.html','a-order':'order.html','a-att':'att.html','a-stu':'student.html'};
+const LOCAL_KEY={'a-seat':'seat','a-role':'role','a-order':'order','a-att':'att','a-stu':'stu'};
 /* 다른 사이트 앱을 보드 안에서 열기 · 사이트가 막아서 안 뜨면 오른쪽 아래 '새 탭'으로 */
 const EMBED_APPS={'a-run':'https://grium.net/ai/run/'};
 function openEmbedApp(id){
