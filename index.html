@@ -175,6 +175,9 @@ input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accen
 .tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tpl button{font:inherit;font-size:15px;font-weight:700;border:2px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:3px 12px;cursor:pointer}
 .tpl button:hover{border-color:var(--accent);color:var(--ink)}
+.shbox .on{border-style:solid;color:var(--ink)}.shbox button i{font-style:normal;margin-left:6px;opacity:.6}
+.shf{display:flex;gap:6px;flex:1 1 100%}.shf input{flex:1;min-width:0;font:inherit;font-size:15px;padding:4px 10px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink)}
+.shf button{border-style:solid!important}
 .empty-lists{color:var(--muted);font-size:16px}
 
 /* current list */
@@ -1325,7 +1328,22 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LKEY='class-checklist-v1';
 const ROSTER0=[]; // 명단은 코드에 적지 않고, 각자 아래 '학생 명단'에서 입력
 const DEFAULT_NAMES=ROSTER0.map(r=>r[1]), DEFAULT_NUMS=Object.fromEntries(ROSTER0.map(r=>[r[1],r[0]]));
-const TEMPLATES=['숙제 검사','가정통신문 회신','준비물','독서록','우유 신청','받아쓰기 확인'];
+/* 단축어: 자주 쓰는 이름을 직접 등록 (보드 동기화가 켜져 있으면 같이 저장) */
+const SHK={lists:'ck-short-lists',memo:'ck-short-memo'},SHED={};
+function shGet(k){ try{ const b=window.__ckShortGet&&window.__ckShortGet(); if(b&&Array.isArray(b[k])) return b[k].slice(); }catch(e){} try{ return JSON.parse(localStorage.getItem(SHK[k])||'[]'); }catch(e){ return []; } }
+function shSet(k,a){ a=a.slice(0,24); try{ localStorage.setItem(SHK[k],JSON.stringify(a)); }catch(e){} try{ window.__ckShortSet&&window.__ckShortSet(k,a); }catch(e){} }
+function shortRow(box,k,cls,onUse){ box.innerHTML=''; box.classList.add('shbox'); const a=shGet(k), ed=!!SHED[k];
+  a.forEach((t,i)=>{ const b=document.createElement('button'); b.type='button'; if(cls) b.className=cls; b.textContent=ed?t:'+ '+t;
+    if(ed){ const x=document.createElement('i'); x.textContent='✕'; b.append(x); b.title='지우기'; b.onclick=()=>{ const n=shGet(k); n.splice(i,1); shSet(k,n); shortRow(box,k,cls,onUse); }; }
+    else b.onclick=()=>onUse(t,b);
+    box.append(b); });
+  if(ed){ const f=document.createElement('form'); f.className='shf'; const inp=document.createElement('input'); inp.maxLength=30; inp.autocomplete='off'; inp.setAttribute('aria-label','단축어'); const ok=document.createElement('button'); ok.type='submit'; ok.textContent='등록'; if(cls) ok.className=cls; f.append(inp,ok);
+    f.onsubmit=e=>{ e.preventDefault(); const v=inp.value.trim(); if(!v) return; const n=shGet(k).filter(x=>x!==v); n.push(v); shSet(k,n); shortRow(box,k,cls,onUse); const i2=box.querySelector('.shf input'); if(i2) i2.focus(); };
+    box.append(f); }
+  const e=document.createElement('button'); e.type='button'; if(cls) e.className=cls; if(ed) e.classList.add('on'); e.textContent=ed?'완료':(a.length?'편집':'+ 단축어');
+  e.onclick=()=>{ SHED[k]=!ed; shortRow(box,k,cls,onUse); if(!ed){ const i2=box.querySelector('.shf input'); if(i2) i2.focus(); } };
+  box.append(e); }
+window.__ckShortRedraw=()=>{ try{ shortRow($('tpl'),'lists','',t=>addList(mkList(t))); }catch(e){} };
 const MARK=['','○','△','✕'], TAG=['','완료','덜 함','결석'];
 
 let gens={}; let clsName='', names=DEFAULT_NAMES.slice(), nums=Object.assign({},DEFAULT_NUMS), lists=[], curId=null, brush=1, filter='all';
@@ -1561,12 +1579,12 @@ function renderCur(){
 }
 function renderAll(){ showCls(); renderLists(); renderCur(); renderDuo(); }
 /* ---------- 학생별 할 일 메모 (틀린 것 고치기, 익힘책 재검사 …) ---------- */
-const TODO_CHIPS=['틀린 것 고치기','익힘책 재검사','다시 제출','남아서 하기','준비물 챙기기','상담하기'];
+
 let TM={view:null,l:null,n:null,scope:'this',showDone:false,back:false};
 function todosOf(l,n){ l.todo=l.todo||{}; return Array.isArray(l.todo[n])?l.todo[n]:[]; }
 function openTodos(l,n){ return todosOf(l,n).filter(x=>!x.d).length; }
 function recentChips(){ try{ return JSON.parse(localStorage.getItem('todo-chips')||'[]').slice(0,6); }catch(e){ return []; } }
-function rememberChip(t){ if(TODO_CHIPS.includes(t)) return; try{ const a=[t,...recentChips().filter(x=>x!==t)].slice(0,6); localStorage.setItem('todo-chips',JSON.stringify(a)); }catch(e){} }
+function rememberChip(t){ return; try{ const a=[t,...recentChips().filter(x=>x!==t)].slice(0,6); localStorage.setItem('todo-chips',JSON.stringify(a)); }catch(e){} }
 function addTodo(l,n,t){ t=String(t||'').trim().slice(0,60); if(!t) return false; l.todo=l.todo||{}; const a=todosOf(l,n).slice(); if(a.some(x=>x.t===t&&!x.d)){ toast('이미 있음'); return false; } a.push({t,d:0,at:Date.now()}); l.todo[n]=a; rememberChip(t); writeList(l); return true; }
 function setTodo(l,n,i,fn){ const a=todosOf(l,n).slice(); if(!a[i]) return; fn(a,i); l.todo=l.todo||{}; if(a.length) l.todo[n]=a; else delete l.todo[n]; writeList(l); }
 function memoFx(el,cols){ const r=el.getBoundingClientRect(); burstC(r.left+r.width/2,r.top+r.height/2,16,5,cols||['#7a5bd6','#b9a3ff','#ffffff']); }
@@ -1593,7 +1611,7 @@ function drawMemo(){ const box=$('tbox'); box.innerHTML=''; const l=TM.l; if(!l)
     const go=tmk('button','btn primary','추가'); go.type='submit'; form.append(inp,go);
     form.onsubmit=e=>{ e.preventDefault(); if(addTodo(l,n,inp.value)){ memoFx(go); drawMemo(); } };
     box.append(form);
-    const chips=tmk('div','tchips'); [...TODO_CHIPS,...recentChips().filter(x=>!TODO_CHIPS.includes(x))].forEach(t=>{ const c=tmk('button','tchip','+ '+t); c.type='button'; c.onclick=()=>{ if(addTodo(l,n,t)){ memoFx(c); drawMemo(); } }; chips.append(c); });
+    const chips=tmk('div','tchips'); shortRow(chips,'memo','tchip',(t,c)=>{ if(addTodo(l,n,t)){ memoFx(c); drawMemo(); } });
     box.append(chips); return; }
   // 모아보기
   const h=tmk('h3',null,'메모 모아보기'); head.append(h,btns); btns.append(close); box.append(head);
@@ -1705,7 +1723,7 @@ function tap(l,n,el){
 function mkList(title){ return {id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,date:today(),created:Date.now(),marks:{},notes:{},retests:[],pass:null}; }
 function addList(l){ lists.unshift(l); curId=l.id; filter='all'; writeList(l); renderAll(); }
 $('newForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('newName').value.trim(); if(!v){ toast('이름 입력'); $('newName').focus(); return; } addList(mkList(v)); $('newName').value=''; });
-TEMPLATES.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.textContent='+ '+t; b.onclick=()=>addList(mkList(t)); $('tpl').appendChild(b); });
+shortRow($('tpl'),'lists','',t=>addList(mkList(t)));
 
 /* ---------- roster ---------- */
 $('applyNames').onclick=()=>{
@@ -4064,6 +4082,7 @@ function fixLayout(){
 function instDef(m){return m==='photo'?{name:'사진',photos:[],sec:10}:{name:'글',text:'',size:2,align:'center',look:'glass'}}
 const adoptData=v=>{
   S=Object.assign(def(),v||{});
+  setTimeout(()=>{try{window.__ckShortRedraw&&window.__ckShortRedraw()}catch(e){}},0);
   if(!Array.isArray(S.custom))S.custom=[];if(!Array.isArray(S.stk))S.stk=[];if(!Array.isArray(S.apps))S.apps=DEF_APPS();if(!Array.isArray(S.dock))S.dock=DEF_DOCK.slice();
   S.msg=Object.assign({},DEF_MSG,S.msg||{});
   Object.keys(S.msg).forEach(k=>{if(OLD_MSG.includes(S.msg[k]))S.msg[k]=''});   /* 예전 기본 문구는 비움 */
@@ -5321,6 +5340,9 @@ function ensureRosters(){
   S.ract={checklist:'main',seat:'main',role:'main'};H.mute=true;save();H.mute=false;hBase();return true;
 }
 const rosterOf=app=>{if(!ensureRosters())return null;const id=(S.ract||{})[app];return S.rosters.find(x=>x.id===id)||S.rosters[0]};
+window.__ckShortGet=()=>S.ckShort||null;
+window.__ckShortSet=(k,a)=>{S.ckShort=Object.assign({},S.ckShort||{});S.ckShort[k]=a;save();};
+{if(!S.ckShort){const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};const L=g('ck-short-lists'),M=g('ck-short-memo');if(L||M)S.ckShort={lists:L||[],memo:M||[]};}setTimeout(()=>{try{window.__ckShortRedraw&&window.__ckShortRedraw()}catch(e){}},0);}
 window.__APPROSTER=app=>{const R=rosterOf(app);return R?{id:R.id,n:R.n,rows:R.rows.map(x=>({...x}))}:null};
 window.__ROSTER=()=>{const R=rosterOf('seat');return R?R.rows.map(x=>({...x})):null};
 window.__ROSTER_CLS=()=>{const R=rosterOf('seat');return R?R.n:''};
