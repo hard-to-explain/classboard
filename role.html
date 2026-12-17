@@ -282,7 +282,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="erow end"><button class="btn2" id="edCancel" type="button">취소</button><button class="btn2 pri" id="edSave" type="button">저장</button></div>
 </div></div>
 
-<div class="modal" id="modal" hidden><div class="mbox"><img id="mImg" alt="1인 1역 표"><p>여기서는 바로 저장할 수 없어요. 이미지를 길게 누르거나 마우스 오른쪽 버튼으로 저장하세요.</p><button class="btn primary" id="mClose" type="button" style="color:var(--ink);border-color:var(--line)">닫기</button></div></div>
+<div class="modal" id="modal" hidden><div class="mbox"><img id="mImg" alt="1인 1역 표"><p>이미지를 길게 누르거나 오른쪽 클릭으로 저장</p><button class="btn primary" id="mClose" type="button" style="color:var(--ink);border-color:var(--line)">닫기</button></div></div>
 
 <script>
 {
@@ -368,7 +368,7 @@ const fromCloud=d=>({...d,fixed:Object.fromEntries((Array.isArray(d.fixed)?d.fix
 const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function pushCloud(){if(!cloudRef)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{cloudT=0;cloudChain=cloudChain.then(async()=>{const now=toCloud();
   if(!cloudBase)await cloudRef.set(now);else{const p={};FIELDS.forEach(k=>{if(!sameJ(now[k],cloudBase[k]))p[k]=now[k];});if(!Object.keys(p).length)return;await cloudRef.update(p);}
-  cloudBase=now;}).catch(()=>toast('다른 기기에 저장하지 못했어요. 잠시 후 다시 시도해 주세요'));},350);}
+  cloudBase=now;}).catch(()=>toast('저장 실패'));},350);}
 function useData(o){fill(o);applyData();takeResult();}
 function redraw(){regenSchedule();if(E){buildKids();}showStart();}
 const pickF=d=>{const o={};FIELDS.forEach(k=>o[k]=d[k]);return o;};
@@ -385,9 +385,9 @@ async function startCloud0(){
     const raw=localRaw?{...localRaw}:{};
     if(seed){if(!Array.isArray(raw.names))raw.names=[...seed.names];if(!localRaw)raw.cls=seed.cls;}
     useData(raw);
-    if(seed&&!localRaw){locked=true;redraw();toast('평소 쓰는 컴퓨터에서 먼저 한 번 열어 주세요. 그 전에는 여기서 바꾼 내용이 저장되지 않아요');return;}
+    if(seed&&!localRaw){locked=true;redraw();toast('저장 안 됨');return;}
     if(localRaw){const now=toCloud();await ref.set(now);cloudBase=now;}
-    redraw();toast(localRaw?'이 기기의 설정을 옮겨 저장했어요':'이 기기에는 저장해 둔 설정이 없어 기본 설정으로 열었어요');
+    redraw();toast(localRaw?'설정 저장됨':'기본 설정으로 열림');
   }
   cloudRef=ref;
   document.addEventListener('visibilitychange',async()=>{if(document.hidden||mode!=='idle'||cloudT||!$('editM').hidden)return;
@@ -2155,7 +2155,7 @@ async function makeImage(){
 const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 async function saveImage(){const b=$('saveBtn');b.disabled=true;
   try{const cv=await makeImage(),blob=await new Promise(r=>cv.toBlob(r,'image/png')),fn=`1인1역_${S.month}_${S.cls}.png`.replace(/\s+/g,''),dl=await dlP;
-    if(dl){try{await dl.save({filename:fn,data:blob});toast('이미지를 저장했어요');}catch(e){if(e&&e.code==='declined')toast('저장을 취소했어요');else showModal(cv);}}else showModal(cv);}
+    if(dl){try{await dl.save({filename:fn,data:blob});toast('이미지 저장됨');}catch(e){if(e&&e.code==='declined')toast('저장 취소됨');else showModal(cv);}}else showModal(cv);}
   finally{b.disabled=false;}}
 function showModal(cv){$('mImg').src=cv.toDataURL('image/png');$('modal').hidden=false;}
 $('mClose').onclick=()=>$('modal').hidden=true;
@@ -2170,17 +2170,17 @@ let camAng=.5;const setCam=m=>{camMode=m;};
 $('cang').oninput=e=>{camAng=+e.target.value/100;camMode=camAng>=.5?'back':'front';};
 $('zoom').oninput=e=>{zoom=+e.target.value/100;};
 $('camh').oninput=e=>{camH=+e.target.value/100;};
-$('fsBtn').onclick=async()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){await (d.exitFullscreen?d.exitFullscreen():d.webkitExitFullscreen());}else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else throw 0;}catch(e){toast('여기서는 전체화면을 켤 수 없어요');}setTimeout(()=>{sizeGL();fsIcon();},300);};
+$('fsBtn').onclick=async()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){await (d.exitFullscreen?d.exitFullscreen():d.webkitExitFullscreen());}else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else throw 0;}catch(e){toast('전체 화면 미지원');}setTimeout(()=>{sizeGL();fsIcon();},300);};
 function fsIcon(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('fsBtn').setAttribute('aria-label',on?'전체화면 끝내기':'전체화면');$('fsBtn').title=$('fsBtn').getAttribute('aria-label');}
 document.addEventListener('fullscreenchange',()=>{fsIcon();sizeGL();});document.addEventListener('webkitfullscreenchange',()=>{fsIcon();sizeGL();});
-$('goBtn').onclick=()=>{const r=newResult();if(!r){openEdit();toast(`역할 자리(${slotCount()})와 학생 수(${N})가 달라요. 맞춰 주세요`);return;}S.result=r;save();raceSeed=Math.floor(_mr()*4294967295)>>>0;isReplay=false;startIntro();};
+$('goBtn').onclick=()=>{const r=newResult();if(!r){openEdit();toast(`역할 자리 ${slotCount()} · 학생 ${N}명 불일치`);return;}S.result=r;save();raceSeed=Math.floor(_mr()*4294967295)>>>0;isReplay=false;startIntro();};
 $('lastBtn').onclick=()=>{if(S.result){mode='off';stopLoop();finish();}};
 $('seekR').addEventListener('input',()=>{skDrag=true;});
 $('seekR').addEventListener('change',()=>{skDrag=false;seekTo($('seekR').value/1000*T_END);});
 $('seekR').addEventListener('pointerup',()=>{skDrag=false;});
 $('replayBtn').onclick=()=>{isReplay=true;startIntro();};
-let armR=0;$('redrawBtn').onclick=()=>{const b=$('redrawBtn');if(!armR){b.classList.add('armed');b.textContent='한 번 더 누르면 새로 뽑아요';armR=setTimeout(()=>{armR=0;b.classList.remove('armed');b.textContent='새로 뽑기';},3000);return;}
-  clearTimeout(armR);armR=0;b.classList.remove('armed');b.textContent='새로 뽑기';const r=newResult();if(!r){toast('역할 자리와 학생 수가 달라요');return;}S.result=r;save();raceSeed=Math.floor(_mr()*4294967295)>>>0;isReplay=false;startIntro();};
+let armR=0;$('redrawBtn').onclick=()=>{const b=$('redrawBtn');if(!armR){b.classList.add('armed');b.textContent='한 번 더 눌러 다시 뽑기';armR=setTimeout(()=>{armR=0;b.classList.remove('armed');b.textContent='새로 뽑기';},3000);return;}
+  clearTimeout(armR);armR=0;b.classList.remove('armed');b.textContent='새로 뽑기';const r=newResult();if(!r){toast('역할 자리와 학생 수 불일치');return;}S.result=r;save();raceSeed=Math.floor(_mr()*4294967295)>>>0;isReplay=false;startIntro();};
 $('homeBtn').onclick=()=>showStart();
 $('saveBtn').onclick=saveImage;
 addEventListener('keydown',e=>{if(mode!=='race')return;if(e.key==='Escape')setFollow(-1);});
@@ -2214,28 +2214,28 @@ function edRender(){const box=$('rlEd');box.innerHTML='';
 const edNames=()=>[...new Set($('nmIn').value.split(/[\n,]+/).map(x=>x.trim().slice(0,10)).filter(Boolean))];
 function edSum(){const n=edNames().length,c=edRoles.reduce((a,r)=>a+r.count,0),e=$('edSum');$('nmCnt').textContent=`${n}명`;
   const ok=n===c&&n>=2&&n<=30;e.className='sum '+(ok?'ok':'bad');
-  e.textContent=n>30?'명단은 30명까지 넣을 수 있어요':n<2?'명단을 2명 이상 적어 주세요':ok?`역할 자리 ${c}개 = 학생 ${n}명`:`역할 자리 ${c}개, 학생 ${n}명 (${c>n?`자리가 ${c-n}개 많아요`:`${n-c}명이 역할이 없어요`})`;}
+  e.textContent=n>30?'최대 30명':n<2?'2명 이상 입력':ok?`역할 자리 ${c}개 = 학생 ${n}명`:`역할 자리 ${c}개, 학생 ${n}명 (${c>n?`자리 ${c-n}개 초과`:`${n-c}명 역할 없음`})`;}
 function openEdit(){$('cls').value=S.cls;$('nmIn').value=NAMES.join('\n');edRoles=ROLES.map(r=>({...r}));edRender();$('secD').hidden=true;scRender();$('editM').hidden=false;$('nmIn').focus();}
 $('nmIn').oninput=edSum;
 $('addRole').onclick=()=>{const i=edRoles.length;edRoles.push({name:'새 요정',count:1,duties:'',emo:'',col:ROLE_COLS[i%ROLE_COLS.length]});edRender();const ins=$('rlEd').querySelectorAll('.rr input:not(.em):not(.du)');if(ins.length){ins[ins.length-1].focus();ins[ins.length-1].select();}};
-let armD=0;$('defRoles').onclick=()=>{const b=$('defRoles');if(!armD){armD=setTimeout(()=>{armD=0;b.textContent='처음 역할표로';},3000);b.textContent='한 번 더 누르면 되돌려요';return;}clearTimeout(armD);armD=0;b.textContent='처음 역할표로';edRoles=DEF_ROLES.map(r=>({...r}));edRender();};
+let armD=0;$('defRoles').onclick=()=>{const b=$('defRoles');if(!armD){armD=setTimeout(()=>{armD=0;b.textContent='처음 역할표로';},3000);b.textContent='한 번 더 눌러 되돌리기';return;}clearTimeout(armD);armD=0;b.textContent='처음 역할표로';edRoles=DEF_ROLES.map(r=>({...r}));edRender();};
 $('edCancel').onclick=()=>{closeEpick();$('editM').hidden=true;};
-$('edSave').onclick=()=>{closeEpick();const ns=edNames();if(ns.length<2||ns.length>30){toast(ns.length<2?'명단을 2명 이상 적어 주세요':'명단은 30명까지예요');return;}
+$('edSave').onclick=()=>{closeEpick();const ns=edNames();if(ns.length<2||ns.length>30){toast(ns.length<2?'2명 이상 입력':'최대 30명');return;}
   const rs=edRoles.map((r,i)=>({name:(r.name||'').trim().slice(0,12)||'새 요정',count:r.count,duties:r.duties||'',emo:r.emo||'',col:r.col||ROLE_COLS[i%ROLE_COLS.length]})).filter(r=>r.count>0);
-  if(!rs.length){toast('역할을 하나 이상 넣어 주세요');return;}
-  const names=rs.map(r=>r.name);if(new Set(names).size!==names.length){toast('같은 이름의 역할이 있어요');return;}
+  if(!rs.length){toast('역할 1개 이상 입력');return;}
+  const names=rs.map(r=>r.name);if(new Set(names).size!==names.length){toast('같은 이름의 역할 있음');return;}
   S.cls=$('cls').value.trim().slice(0,12)||S.cls;S.names=ns;S.roles=rs;S.result=null;applyData();regenSchedule();if(E){buildKids();}save();scRender();$('editM').hidden=true;
-  const c=slotCount();toast(c===N?`명단 ${N}명, 역할 ${ROLES.length}개를 저장했어요`:`저장했어요. 역할 자리(${c})와 학생 수(${N})를 맞춰야 출발할 수 있어요`);showStart();};
+  const c=slotCount();toast(c===N?`명단 ${N}명 · 역할 ${ROLES.length}개 저장됨`:`저장됨 · 역할 자리 ${c} · 학생 ${N}명 불일치`);showStart();};
 /* ---------- 비밀 설정 ---------- */
 function scRender(){const sn=$('scName'),sr=$('scRole');sn.innerHTML='';sr.innerHTML='';
   NAMES.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sn.appendChild(o);});
   ROLES.forEach(r=>{const o=document.createElement('option');o.value=r.name;o.textContent=roleTxt(r);sr.appendChild(o);});
   const L=$('scList');L.innerHTML='';const ent=Object.entries(S.fixed);
-  if(!ent.length){const p=document.createElement('p');p.className='hint';p.textContent='고정한 친구가 없어요';L.appendChild(p);}
+  if(!ent.length){const p=document.createElement('p');p.className='hint';p.textContent='고정 없음';L.appendChild(p);}
   ent.forEach(([n,rn])=>{const r=ROLES.find(x=>x.name===rn);const c=document.createElement('span');c.className='sci';c.textContent=`${n} → ${r?roleTxt(r):rn}`;
     const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label',`${n} 고정 풀기`);x.onclick=()=>{delete S.fixed[n];S.result=null;save();scRender();};c.appendChild(x);L.appendChild(c);});}
 $('scAdd').onclick=()=>{const n=$('scName').value,rn=$('scRole').value,r=ROLES.find(x=>x.name===rn);if(!n||!r)return;
-  const taken=Object.entries(S.fixed).filter(([k,v])=>v===rn&&k!==n).length;if(taken>=r.count){toast(`${rn}는 ${r.count}명이라 더 고정할 수 없어요`);return;}
+  const taken=Object.entries(S.fixed).filter(([k,v])=>v===rn&&k!==n).length;if(taken>=r.count){toast(`${rn} 최대 ${r.count}명`);return;}
   S.fixed[n]=rn;S.result=null;save();scRender();};
 $('editBtn').onclick=openEdit;
 $('rMonth').onchange=e=>{S.month=e.target.value.trim().slice(0,4)||S.month;e.target.value=S.month;save();};
@@ -2248,7 +2248,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(epickEl){closeEpick();ret
 if(init3D()){camP=new T.Vector3();camL=new T.Vector3();[A,B,Fo,tmpO].forEach(o=>{o.p=new T.Vector3();o.l=new T.Vector3();});buildCast();}
 showStart();
 document.body.inert=true;
-startCloud().catch(()=>toast('기기 연동에 연결하지 못했어요. 새로고침해 주세요')).finally(()=>{document.body.inert=false;});
+startCloud().catch(()=>toast('연결 실패')).finally(()=>{document.body.inert=false;});
 
 /* ---- 보드 안에서 열렸을 때: 보드 명단을 그대로 씀 ---- */
 function boardRoster(){const R=BR();return R?R.rows:null}

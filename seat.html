@@ -423,7 +423,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
       <button class="all-btn" id="allBtn" type="button">전부 한 번에</button>
     </div>
     <div class="dock-row dock-empty" id="dockEmpty" hidden>
-      <span id="dockMsg">우리 반 명단을 먼저 등록해 주세요</span>
+      <span id="dockMsg">명단 없음</span>
       <button class="btn primary" id="goRoster" type="button">명단 등록</button>
     </div>
   </div>
@@ -461,7 +461,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
         <span><i class="l2"></i><span id="lg2">앞 세 줄 배려석</span></span>
         <span id="lg3">파랑 남 · 분홍 여 (옆은 다른 성별, 앞뒤는 같은 성별)</span>
       </div>
-      <p class="hint">자리 바꾸기: 앉은 학생을 누른 뒤, 바꿀 학생이나 빈자리를 누르세요.</p>
+      <p class="hint">자리 바꾸기</p>
       <div class="actions">
         <button class="btn primary" id="saveBtn" type="button">이미지 저장</button>
         <button class="btn" id="undoBtn" type="button">마지막 뽑기 취소</button>
@@ -474,7 +474,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
     </button>
     <div class="roster-head"><h2 id="rosterTitle">우리 반 명단</h2><span class="roster-sum" id="rosterSum"></span></div>
     <div class="save-row">
-      <span class="save-state" id="saveState" data-s="local">이 기기에만 저장돼요</span>
+      <span class="save-state" id="saveState" data-s="local"></span>
       <button class="btn" id="exportBtn" type="button">파일로 저장</button>
       <button class="btn" id="importBtn" type="button">파일 불러오기</button>
       <button class="btn" id="copyBtn" type="button">명단 복사</button>
@@ -482,7 +482,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
     </div>
     <div class="confirm" id="importAsk" hidden role="alertdialog" aria-labelledby="imT">
       <p id="imT" class="cf-t"></p>
-      <p class="cf-d">지금 명단과 자리는 불러온 내용으로 바뀌어요.</p>
+      <p class="cf-d">현재 명단과 자리를 덮어씁니다</p>
       <div class="actions"><button class="btn" id="imNo" type="button">취소</button><button class="btn danger" id="imYes" type="button">불러오기</button></div>
     </div>
     <details class="rules" id="rulesBox">
@@ -533,7 +533,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
             <select id="emptyPos" aria-label="빈자리 위치"></select>
           </div>
         </div>
-        <div class="prev-head"><span class="label" style="margin:0">자리표 편집 · 도구를 고르고 칸을 누르세요</span>
+        <div class="prev-head"><span class="label" style="margin:0">자리표 편집</span>
           <span class="prev-acts"><button type="button" class="ghost sm" id="reshuf" hidden>다시 섞기</button><button type="button" class="ghost sm" id="allOn" hidden>모든 자리 켜기</button></span></div>
         <div class="seg tools" role="radiogroup" aria-label="편집 도구">
           <input type="radio" name="tool" id="tlO" value="O" checked><label for="tlO">빈자리 (자리 끄기·켜기)</label>
@@ -546,7 +546,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
         <div class="prev-board" id="prevBoardBot" hidden>칠판</div>
         <p class="hint" id="prevNote" style="margin:4px 0 0"></p>
       </div>
-      <div class="lock" id="lockNote" hidden>자리를 뽑기 시작하면 자리 규칙은 잠겨요. 자리를 모두 비우면 다시 바꿀 수 있어요.</div>
+      <div class="lock" id="lockNote" hidden></div>
     </details>
     <form class="add-row" id="addForm">
       <input type="text" id="addName" maxlength="10" autocomplete="off" placeholder="이름" aria-label="새 학생 이름">
@@ -563,7 +563,7 @@ input:focus-visible{outline:none;border-color:var(--accent)}
     </form>
     <details class="bulk">
       <summary>여러 명 한꺼번에 붙여넣기</summary>
-      <p class="hint">한 줄에 한 명씩 <b>이름 성별 조건</b> 순서로 적어요. 조건은 없으면 비워 두세요.<br>예) 김하늘 남 · 이서연 여 앞2 · 박도윤 남 앞3</p>
+      <p class="hint">한 줄에 한 명씩 <b>이름 성별 조건</b> 순서<br>예) 김하늘 남 · 이서연 여 앞2 · 박도윤 남 앞3</p>
       <textarea id="bulkIn" rows="6" aria-label="명단 붙여넣기" placeholder="김하늘 남&#10;이서연 여 앞2&#10;박도윤 남 앞3"></textarea>
       <button class="btn primary" id="bulkBtn" type="button">한꺼번에 추가</button>
     </details>
@@ -608,13 +608,13 @@ input:focus-visible{outline:none;border-color:var(--accent)}
 <div class="toast" id="toast" hidden></div>
 <div class="modal" id="secret" hidden role="dialog" aria-modal="true" aria-labelledby="secTitle"><div class="modal-box sec-box">
   <h2 id="secTitle">비밀 설정</h2>
-  <p class="hint" style="margin-top:0">여기 설정은 화면 어디에도 표시되지 않고, 자리를 뽑을 때만 몰래 적용돼요.</p>
+  <p class="hint" style="margin-top:0"></p>
   <h3>고정석</h3>
-  <p class="hint">정해 둔 학생은 뽑힐 때 그 자리로 가고, 그 자리는 다른 학생이 못 앉게 비워 둬요.</p>
+  <p class="hint"></p>
   <div class="sec-row"><select id="fxStu" aria-label="고정석 학생"></select><select id="fxSeat" aria-label="고정석 자리"></select><button class="btn primary" id="fxAdd" type="button">고정</button></div>
   <div class="sec-list" id="fxList"></div>
   <h3>앙숙</h3>
-  <p class="hint">앙숙끼리는 앞뒤·옆·대각선으로 붙어 앉지 않게 뽑아요.</p>
+  <p class="hint"></p>
   <div class="sec-row"><select id="foeA" aria-label="앙숙 1"></select><span class="sec-x">↔</span><select id="foeB" aria-label="앙숙 2"></select><button class="btn primary" id="foeAdd" type="button">추가</button></div>
   <div class="sec-list" id="foeList"></div>
   <div class="actions" style="justify-content:flex-end"><button class="btn primary" id="secClose" type="button">닫기</button></div>
@@ -625,13 +625,13 @@ input:focus-visible{outline:none;border-color:var(--accent)}
   <div class="actions" id="miniActs"><button class="btn warn" id="miniReset" type="button">초기화</button><span class="sp"></span><button class="btn" id="miniOpen" type="button">자리표 · 명단 열기</button><button class="btn primary" id="miniClose" type="button">닫기</button></div>
   <div class="confirm" id="miniConfirm" hidden role="alertdialog" aria-labelledby="cfT" aria-describedby="cfD">
     <p id="cfT" class="cf-t">정말 초기화할까요?</p>
-    <p id="cfD" class="cf-d">지금까지 정한 자리가 모두 비워져요. 명단은 그대로 남아요.</p>
-    <div class="actions"><button class="btn" id="cfNo" type="button">취소</button><button class="btn danger" id="cfYes" type="button">네, 초기화할게요</button></div>
+    <p id="cfD" class="cf-d">모든 자리를 비웁니다</p>
+    <div class="actions"><button class="btn" id="cfNo" type="button">취소</button><button class="btn danger" id="cfYes" type="button">초기화</button></div>
   </div>
 </div></div>
 <div class="modal" id="modal" hidden><div class="modal-box">
   <img id="modalImg" alt="자리배치 이미지">
-  <p>여기서는 바로 저장할 수 없어요. 이미지를 길게 누르거나 마우스 오른쪽 버튼으로 저장하세요.</p>
+  <p>이미지를 길게 누르거나 오른쪽 클릭으로 저장</p>
   <button class="btn primary" id="modalClose" type="button">닫기</button>
 </div></div>
 
@@ -980,7 +980,7 @@ function save(){ GMAP=null; state.savedAt=Date.now(); try{ localStorage.setItem(
 
 /* ---------- 계정에 자동 저장 (기기·새로고침이 바뀌어도 유지) ---------- */
 const cloud={ref:null,writing:false,pending:false,timer:0};
-const SAVE_TXT={local:'이 기기에만 저장돼요',loading:'저장된 명단 불러오는 중…',saving:'저장 중…',saved:'계정에 저장됨',error:'계정 저장 실패 · 이 기기에는 저장됨'};
+const SAVE_TXT={local:'',loading:'저장된 명단 불러오는 중…',saving:'저장 중…',saved:'계정에 저장됨',error:'계정 저장 실패 · 이 기기에는 저장됨'};
 function setSaveStatus(k){ const e=$('saveState'); if(!e) return; e.textContent=SAVE_TXT[k]; e.dataset.s=k; }
 function cloudQueue(){ if(!cloud.ref) return; clearTimeout(cloud.timer); setSaveStatus('saving'); cloud.timer=setTimeout(cloudWrite,600); }
 async function cloudWrite(){
@@ -1174,14 +1174,14 @@ function render(){
   else { $('tM').textContent=`남 ${m}/${capOf('M')}`; $('tF').textContent=`여 ${f}/${capOf('F')}`; }
   renderRules();
   const list=$('list'); list.innerHTML='';
-  if(!P.length){ const p=document.createElement('span'); p.className='empty-note'; p.textContent='아직 자리를 받은 학생이 없어요.'; list.appendChild(p); }
+  if(!P.length){ const p=document.createElement('span'); p.className='empty-note'; p.textContent='배치된 학생 없음'; list.appendChild(p); }
   P.forEach((s,k)=>{
     const ch=document.createElement('span'); ch.className='chip g'+s.gender;
     ch.appendChild(avImg(s,'dz chipz'));
     const b=document.createElement('b'); b.textContent=`${k+1}. ${s.name}`; ch.appendChild(b);
     if(s.vision){ const e=document.createElement('em'); e.textContent=visTxt(s.vision); ch.appendChild(e); }
     const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label',s.name+' 자리 비우기');
-    x.onclick=()=>{ if(busy) return; unseat(s); selected=null; save(); render(); toast(`${s.name} 자리를 비웠어요`); };
+    x.onclick=()=>{ if(busy) return; unseat(s); selected=null; save(); render(); toast(`${s.name} 자리 비움`); };
     ch.appendChild(x); list.appendChild(ch);
   });
   const locked = P.length>0;
@@ -1197,7 +1197,7 @@ function render(){
   renderRoster(); renderDock();
 }
 function unseat(s){ s.seat=-1; delete s.order; }
-const GM_HINT={col:'옆자리는 다른 성별, 앞뒤는 같은 성별',checker:'앞뒤·옆 모두 다른 성별 (체크무늬)',free:'성별 상관없이 아무 자리나',custom:'아래 자리표에서 칸마다 남·여·아무나를 직접 정해요'};
+const GM_HINT={col:'옆자리는 다른 성별, 앞뒤는 같은 성별',checker:'앞뒤·옆 모두 다른 성별 (체크무늬)',free:'성별 상관없이 아무 자리나',custom:''};
 function renderRules(){
   opt($('layCols'),[4,5,6,7,8].map(v=>[String(v),String(v)]),String(COLS)); opt($('layRows'),[3,4,5,6].map(v=>[String(v),String(v)]),String(ROWS));
   opt($('layR1'),[1,2,3].map(v=>[String(v),String(v)]),String(state.r1)); opt($('layR2'),[1,2,3,4,5].filter(v=>v>=state.r1&&v<=ROWS).map(v=>[String(v),String(v)]),String(R2()));
@@ -1241,16 +1241,16 @@ function renderArrange(){
   const cM=m.filter(x=>x==='M').length, cF=m.filter(x=>x==='F').length, cA=m.filter(x=>x===null).length, cX=m.filter(x=>x==='X').length, act=activeN();
   const lackM=Math.max(0,nM-cM), lackF=Math.max(0,nF-cF), short=L.length>act?L.length-act:Math.max(0,lackM+lackF-cA);
   let note;
-  if(!L.length) note=`앉을 수 있는 자리 ${act}개. 명단을 넣으면 남는 자리가 어디서 비는지 보여 줘요.`;
-  else if(L.length>act) note=`⚠ 학생 ${L.length}명인데 앉을 수 있는 자리가 ${act}개예요. 빈자리를 ${short}개 줄여 주세요.`;
-  else if(short>0) note=`⚠ ${lackM>lackF?'남':'여'}학생이 앉을 자리가 ${short}개 모자라요. 칸의 성별을 바꿔 주세요.`;
-  else note=`남 ${nM}명 · 여 ${nF}명 / 앉을 수 있는 자리 ${act}개`+((state.off||[]).length?` · 직접 뺀 빈자리 ${(state.off||[]).length}개`:'')+(cX?` → 자동으로 ${cX}자리 더 비어요`:'')+`. 점선 칸은 직접 뺀 빈자리(책상 없음), 주황 테두리는 명단에 맞춰 자동으로 바뀐 칸이에요.`;
+  if(!L.length) note=`앉을 수 있는 자리 ${act}개`;
+  else if(L.length>act) note=`⚠ 학생 ${L.length}명 · 자리 ${act}개 · ${short}개 부족`;
+  else if(short>0) note=`⚠ ${lackM>lackF?'남':'여'}자리 ${short}개 부족`;
+  else note=`남 ${nM}명 · 여 ${nF}명 / 앉을 수 있는 자리 ${act}개`+((state.off||[]).length?` · 직접 뺀 빈자리 ${(state.off||[]).length}개`:'')+(cX?` → 자동 빈자리 ${cX}개`:'')+`. `;
   $('prevNote').textContent=note; $('prevNote').classList.toggle('warn',/^⚠/.test(note));
 }
 function changeRules(fn){
-  if(busy) return; if(placed().length){ toast('자리를 모두 비운 다음에 바꿀 수 있어요'); render(); return; }
+  if(busy) return; if(placed().length){ toast('자리를 모두 비운 뒤 변경 가능'); render(); return; }
   const before=N; fn(); const inb=k=>{ const [r,c]=k.split('-').map(Number); return r<state.rows&&c<state.cols; }; state.off=(state.off||[]).filter(inb); GMAP=null; state.r2=Math.max(state.r1,Math.min(state.r2,state.rows)); ROWS=state.rows; COLS=state.cols; N=ROWS*COLS;
-  if(N!==before && state.students.some(s=>s.fixed!=null)){ state.students.forEach(s=>{ delete s.fixed; }); toast('교실 크기가 바뀌어 비밀 설정의 고정석을 지웠어요'); }
+  if(N!==before && state.students.some(s=>s.fixed!=null)){ state.students.forEach(s=>{ delete s.fixed; }); toast('교실 크기 변경으로 고정석 삭제됨'); }
   save(); render(); if(E){ E.buildRoom(); clearPreview(); if($('ride').dataset.mode==='home') applySeats(-1); }
 }
 const visTxt=v=>v===1?`앞${R1()}`:v===2?`앞${R2()}`:'';
@@ -1267,13 +1267,13 @@ function renderRoster(){
   if(over) add(L.length>AN||free?' (자리보다 학생이 많아요)':` (남 자리 ${cM-cA}개, 여 자리 ${cF-cA}개${cA?`, 아무나 ${cA}개`:''}예요)`,true);
   if(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('rname')) return;
   box.innerHTML='';
-  if(!L.length){ const p=document.createElement('p'); p.className='empty-note'; p.textContent='아직 명단이 없어요. 위에서 한 명씩 추가하거나 여러 명을 붙여넣으세요.'; box.appendChild(p); }
+  if(!L.length){ const p=document.createElement('p'); p.className='empty-note'; p.textContent='명단 없음'; box.appendChild(p); }
   L.forEach(s=>{
     const row=document.createElement('div'); row.className='rrow g'+s.gender;
     const nm=document.createElement('input'); nm.className='rname'; nm.value=s.name; nm.maxLength=10; nm.setAttribute('aria-label','이름 고치기');
     nm.onchange=()=>{ const v=nm.value.trim();
-      if(!v){ nm.value=s.name; toast('이름을 비울 수 없어요'); return; }
-      if(L.some(t=>t!==s&&t.name===v)){ nm.value=s.name; toast(`${v}은(는) 이미 명단에 있어요`); return; }
+      if(!v){ nm.value=s.name; toast('이름 필요'); return; }
+      if(L.some(t=>t!==s&&t.name===v)){ nm.value=s.name; toast(`${v} 이미 있음`); return; }
       s.name=v; save(); nm.blur(); render(); };
     nm.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); nm.blur(); } };
     const g=document.createElement('button'); g.type='button'; g.className='rg'; g.textContent=s.gender==='M'?'남':'여'; g.setAttribute('aria-label',`${s.name} 성별 바꾸기, 지금 ${g.textContent}`);
@@ -1286,14 +1286,14 @@ function renderRoster(){
     const del=document.createElement('button'); del.type='button'; del.className='rdel'; del.textContent='×'; del.setAttribute('aria-label',`${s.name} 명단에서 빼기`);
     let t=0; del.onclick=()=>{ if(busy) return;
       if(!t){ del.classList.add('armed'); del.textContent='삭제?'; t=setTimeout(()=>{ t=0; del.classList.remove('armed'); del.textContent='×'; },2500); return; }
-      clearTimeout(t); state.students=state.students.filter(x=>x!==s); save(); render(); toast(`${s.name}을(를) 명단에서 뺐어요`); };
+      clearTimeout(t); state.students=state.students.filter(x=>x!==s); save(); render(); toast(`${s.name} 명단에서 제외됨`); };
     const dz=document.createElement('button'); dz.type='button'; dz.className='rdz'; dz.appendChild(avImg(s));
     dz.setAttribute('aria-label',`${s.name}의 ${themeWord()} ${avName(avOf(s))}, 눌러서 바꾸기`); dz.title=`${avName(avOf(s))} · 눌러서 다른 ${themeWord()}`;
     dz.onclick=()=>{ if(busy) return; rerollAv(s); save(); render(); toast(`${s.name} → ${avName(avOf(s))}`); };
     row.append(dz,nm,g,vs,st,del); box.appendChild(row);
   });
 }
-function checkSeat(s){ if(s.seat>=0 && !validFor(s,s.seat)){ unseat(s); toast(`${s.name}은(는) 바뀐 조건과 자리가 맞지 않아 자리를 비웠어요`); } }
+function checkSeat(s){ if(s.seat>=0 && !validFor(s,s.seat)){ unseat(s); toast(`${s.name}은(는) 바뀐 조건과 자리가 맞지 않아 자리 비움`); } }
 function addStudent(name,gender,vision){
   name=name.trim(); if(!name) return 'empty';
   if(state.students.some(s=>s.name===name)) return 'dup';
@@ -1313,7 +1313,7 @@ function renderDock(){
   const W=waiting(), sel=$('pick'), keep=sel.value;
   const none=!state.students.length, done=!none && !W.length;
   $('dockPick').hidden=none||done; $('dockEmpty').hidden=!(none||done);
-  $('dockMsg').textContent=none?'우리 반 명단을 먼저 등록해 주세요':'모두 자리를 받았어요!';
+  $('dockMsg').textContent=none?'명단 없음':'배치 완료';
   $('goRoster').textContent=none?'명단 등록':'자리표 보기';
   sel.innerHTML='';
   const r=document.createElement('option'); r.value=''; r.textContent=`랜덤으로 뽑기 (남은 ${W.length}명)`; sel.appendChild(r);
@@ -2160,7 +2160,7 @@ $('fsBtn').onclick=async()=>{
     else if(el.requestFullscreen) await el.requestFullscreen();
     else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
     else throw new Error('no');
-  }catch(e){ toast('여기서는 전체화면을 켤 수 없어요. 화면 위쪽의 확장 버튼을 눌러 보세요'); }
+  }catch(e){ toast('전체 화면 미지원'); }
   setTimeout(()=>{ fsIcon(); sizeGL(); },300);
 };
 document.addEventListener('fullscreenchange',()=>{ fsIcon(); sizeGL(); });
@@ -2182,7 +2182,7 @@ function miniAsk(on){ $('miniConfirm').hidden=!on; $('miniActs').hidden=on; (on?
 $('miniBtn').onclick=()=>{ renderMini(); $('miniConfirm').hidden=true; $('miniActs').hidden=false; $('miniReset').disabled=!placed().length; $('mini').hidden=false; $('miniClose').focus(); };
 $('miniReset').onclick=()=>{ if(busy||!placed().length) return; miniAsk(true); };
 $('cfNo').onclick=()=>miniAsk(false);
-$('cfYes').onclick=()=>{ if(busy) return; state.students.forEach(unseat); selected=null; save(); render(); renderMini(); miniAsk(false); $('miniReset').disabled=true; $('miniClose').focus(); toast('자리를 모두 비웠어요'); };
+$('cfYes').onclick=()=>{ if(busy) return; state.students.forEach(unseat); selected=null; save(); render(); renderMini(); miniAsk(false); $('miniReset').disabled=true; $('miniClose').focus(); toast('모든 자리 비움'); };
 $('miniClose').onclick=()=>{ $('mini').hidden=true; $('miniBtn').focus(); };
 $('miniOpen').onclick=()=>{ $('mini').hidden=true; openSheet(); };
 $('mini').addEventListener('click',e=>{ if(e.target===$('mini')) $('mini').hidden=true; });
@@ -2209,7 +2209,7 @@ async function roulette(cand,target){
 async function draw(){
   if(busy) return;
   audio();
-  const W=waiting(); if(!W.length){ toast(state.students.length?'모두 자리를 받았어요':'명단을 먼저 등록해 주세요'); return; }
+  const W=waiting(); if(!W.length){ toast(state.students.length?'배치 완료':'명단 없음'); return; }
   const pickId=$('pick').value;
   let st, cand;
   if(pickId){
@@ -2217,7 +2217,7 @@ async function draw(){
     cand=candidates(st);
     if(!cand.length){
       const g=st.gender==='M'?'남학생':'여학생';
-      toast(st.vision===1?`앞 두 줄에 남은 ${g} 자리가 없어요`:st.vision===2?`앞 세 줄에 남은 ${g} 자리가 없어요`:`남은 ${g} 자리가 없어요`);
+      toast(st.vision===1?`앞 두 줄에 남은 ${g} 자리 없음`:st.vision===2?`앞 세 줄에 남은 ${g} 자리 없음`:`남은 ${g} 자리 없음`);
       return;
     }
   } else {
@@ -2259,9 +2259,9 @@ function onSeat(i){
   const a=occ(selected);
   if(!s){
     if(!validFor(a,i)){ toast(`${a.name}은(는) 그 자리에 앉을 수 없어요 (성별·시력 규칙)`); }
-    else { a.seat=i; save(); toast(`${a.name} 자리를 옮겼어요`); }
+    else { a.seat=i; save(); toast(`${a.name} 자리 이동됨`); }
   } else {
-    if(validFor(a,i) && validFor(s,selected)){ const t=a.seat; a.seat=s.seat; s.seat=t; save(); toast(`${a.name} ↔ ${s.name} 바꿨어요`); }
+    if(validFor(a,i) && validFor(s,selected)){ const t=a.seat; a.seat=s.seat; s.seat=t; save(); toast(`${a.name} ↔ ${s.name} 변경됨`); }
     else { toast('규칙에 맞지 않아 바꿀 수 없어요 (같은 성별, 시력 배려석 확인)'); }
   }
   selected=null; render();
@@ -2315,8 +2315,8 @@ async function saveImage(){
     const d=new Date(), fn=`자리배치_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.png`;
     const dl=await dlP;
     if(dl){
-      try{ await dl.save({filename:fn,data:blob}); toast('이미지를 저장했어요'); }
-      catch(e){ if(e&&e.code==='declined') toast('저장을 취소했어요'); else showModal(cv); }
+      try{ await dl.save({filename:fn,data:blob}); toast('이미지 저장됨'); }
+      catch(e){ if(e&&e.code==='declined') toast('저장 취소됨'); else showModal(cv); }
     } else showModal(cv);
   } finally { btn.disabled=false; }
 }
@@ -2424,15 +2424,15 @@ async function walkInAll(done){
 }
 $('allBtn').onclick=async()=>{
   if(busy) return; const b=$('allBtn'), W=waiting();
-  if(!W.length){ toast('남은 학생이 없어요'); return; }
-  if(!allArm){ allArm=setTimeout(()=>{ allArm=0; b.classList.remove('armed'); b.textContent='전부 한 번에'; },3000); b.classList.add('armed'); b.textContent=`한 번 더 누르면 ${W.length}명 모두 뽑아요`; return; }
+  if(!W.length){ toast('남은 학생 없음'); return; }
+  if(!allArm){ allArm=setTimeout(()=>{ allArm=0; b.classList.remove('armed'); b.textContent='전부 한 번에'; },3000); b.classList.add('armed'); b.textContent=`한 번 더 눌러 ${W.length}명 모두 뽑기`; return; }
   clearTimeout(allArm); allArm=0; b.classList.remove('armed'); b.textContent='전부 한 번에';
   audio(); busy=true; render();
   const done=assignAll(); save();
   openSheet(); render();
   if(done.length) await walkInAll(done);
   busy=false; render(); fanfare();
-  const left=waiting().length; toast(left?`${done.length}명 자리를 정했어요 · ${left}명은 규칙에 맞는 자리가 없어 남았어요`:`${done.length}명 모두 자리를 정했어요`);
+  const left=waiting().length; toast(left?`${done.length}명 배치 · ${left}명 미배치`:`${done.length}명 배치 완료`);
 };
 document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{ state.view=r.value; save(); render(); });
 document.querySelectorAll('input[name=first]').forEach(r=>r.onchange=()=>changeRules(()=>{ state.first=r.value; }));
@@ -2452,14 +2452,14 @@ document.querySelectorAll('input[name=excl]').forEach(r=>r.onchange=()=>changeRu
 document.querySelectorAll('input[name=snd]').forEach(r=>r.onchange=()=>{ state.sound=r.value==='on'; save(); });
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{ state.mode=r.value; save(); });
 document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{ if(busy){ render(); return; } state.theme=r.value; state.students.forEach(s=>avOf(s)); save(); render();
-  if(E){ E.applyTheme(); clearPreview(); applySeats(-1); } toast(isPeng()?'블록 펭귄으로 바꿨어요':'블록 공룡으로 바꿨어요'); });
+  if(E){ E.applyTheme(); clearPreview(); applySeats(-1); } toast(isPeng()?'블록 펭귄':'블록 공룡'); });
 const clampN=(v,max)=>Math.max(0,Math.min(max,parseInt(v,10)||0));
-$('undoBtn').onclick=()=>{ const P=placed(); if(busy||!P.length) return; const s=P[P.length-1]; unseat(s); selected=null; save(); render(); toast(`${s.name} 뽑기를 취소했어요`); };
+$('undoBtn').onclick=()=>{ const P=placed(); if(busy||!P.length) return; const s=P[P.length-1]; unseat(s); selected=null; save(); render(); toast(`${s.name} 뽑기 취소됨`); };
 $('addForm').addEventListener('submit',e=>{ e.preventDefault(); if(busy) return;
   const name=$('addName').value, g=document.querySelector('input[name=addG]:checked').value, v=+document.querySelector('input[name=addV]:checked').value;
   const r=addStudent(name,g,v);
-  if(r==='empty'){ toast('이름을 적어 주세요'); $('addName').focus(); return; }
-  if(r==='dup'){ toast(`${name.trim()}은(는) 이미 명단에 있어요`); return; }
+  if(r==='empty'){ toast('이름 입력'); $('addName').focus(); return; }
+  if(r==='dup'){ toast(`${name.trim()} 이미 있음`); return; }
   save(); $('addName').value=''; $('a0').checked=true; render(); $('addName').focus(); });
 $('bulkBtn').onclick=()=>{ if(busy) return;
   let ok=0, skip=[];
@@ -2468,31 +2468,31 @@ $('bulkBtn').onclick=()=>{ if(busy) return;
     const r=addStudent(p.name,p.gender,p.vision); if(r==='ok') ok++; else skip.push(`${p.name}(중복)`); });
   save(); render();
   if(ok && !skip.length) $('bulkIn').value='';
-  toast(ok||skip.length ? `${ok}명 추가했어요${skip.length?` · 건너뜀: ${skip.slice(0,4).join(', ')}${skip.length>4?' 외':''}`:''}` : '붙여넣은 명단이 없어요'); };
+  toast(ok||skip.length ? `${ok}명 추가했어요${skip.length?` · 건너뜀: ${skip.slice(0,4).join(', ')}${skip.length>4?' 외':''}`:''}` : '명단 없음'); };
 let rArmed=0;
 $('rosterClear').onclick=()=>{ if(busy) return; const b=$('rosterClear');
-  if(!rArmed){ rArmed=setTimeout(()=>{ rArmed=0; b.textContent='명단 전체 삭제'; },3000); b.textContent='한 번 더 누르면 명단과 자리가 모두 지워져요'; return; }
-  clearTimeout(rArmed); rArmed=0; b.textContent='명단 전체 삭제'; state.students=[]; selected=null; save(); render(); toast('명단을 모두 지웠어요'); };
+  if(!rArmed){ rArmed=setTimeout(()=>{ rArmed=0; b.textContent='명단 전체 삭제'; },3000); b.textContent='한 번 더 눌러 전체 삭제'; return; }
+  clearTimeout(rArmed); rArmed=0; b.textContent='명단 전체 삭제'; state.students=[]; selected=null; save(); render(); toast('명단 삭제됨'); };
 /* 파일로 저장·불러오기·복사 */
 function rosterText(){ return state.students.map(s=>[s.name,s.gender==='M'?'남':'여',s.vision===1?'앞2':s.vision===2?'앞3':''].filter(Boolean).join(' ')).join('\n'); }
 $('exportBtn').onclick=async()=>{
-  if(!state.students.length){ toast('저장할 명단이 없어요'); return; }
+  if(!state.students.length){ toast('명단 없음'); return; }
   const d=new Date(), fn=`우리반명단_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   const blob=new Blob([JSON.stringify({app:'water-slide-seats',v:1,...state},null,1)],{type:'application/json'});
   const dl=await dlP;
-  if(dl){ try{ await dl.save({filename:fn,data:blob}); toast('명단 파일을 저장했어요'); return; }catch(e){ if(e&&e.code==='declined'){ toast('저장을 취소했어요'); return; } } }
-  toast('여기서는 파일을 받을 수 없어요. 명단 복사를 써 주세요');
+  if(dl){ try{ await dl.save({filename:fn,data:blob}); toast('명단 파일 저장됨'); return; }catch(e){ if(e&&e.code==='declined'){ toast('저장 취소됨'); return; } } }
+  toast('파일 저장 미지원');
 };
 $('copyBtn').onclick=async()=>{
-  if(!state.students.length){ toast('복사할 명단이 없어요'); return; }
-  try{ await navigator.clipboard.writeText(rosterText()); toast('명단을 복사했어요. 붙여넣기 칸에 그대로 넣으면 다시 불러와져요'); }
-  catch(e){ const t=$('bulkIn'); t.closest('details').open=true; t.value=rosterText(); t.focus(); t.select(); toast('복사 권한이 없어 붙여넣기 칸에 띄웠어요. 직접 복사해 주세요'); }
+  if(!state.students.length){ toast('명단 없음'); return; }
+  try{ await navigator.clipboard.writeText(rosterText()); toast('명단 복사됨'); }
+  catch(e){ const t=$('bulkIn'); t.closest('details').open=true; t.value=rosterText(); t.focus(); t.select(); toast('복사 실패'); }
 };
 let importing=null;
 $('importBtn').onclick=()=>{ if(!busy) $('importIn').click(); };
 $('importIn').onchange=async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
-  let text=''; try{ text=await f.text(); }catch(err){ toast('파일을 읽지 못했어요'); return; }
+  let text=''; try{ text=await f.text(); }catch(err){ toast('파일을 읽을 수 없습니다'); return; }
   let next=null;
   try{ const o=JSON.parse(text); if(o&&Array.isArray(o.students)) next=cleanState(o); }catch(err){}
   if(!next){ // 줄마다 "이름 성별 조건" 형식의 글 파일
@@ -2500,13 +2500,13 @@ $('importIn').onchange=async e=>{
     text.split(/\r?\n/).forEach(line=>{ const p=parseLine(line); if(p&&p.gender&&!tmp.students.some(s=>s.name===p.name)) tmp.students.push({id:++id,name:p.name.slice(0,10),gender:p.gender,vision:p.vision,seat:-1}); });
     if(tmp.students.length){ tmp.seq=id; next=cleanState(tmp); }
   }
-  if(!next||!next.students.length){ toast('불러올 명단을 찾지 못했어요'); return; }
+  if(!next||!next.students.length){ toast('명단 없음'); return; }
   importing=next; $('imT').textContent=`${next.students.length}명 명단을 불러올까요?`; $('importAsk').hidden=false; $('imNo').focus();
 };
 $('imNo').onclick=()=>{ importing=null; $('importAsk').hidden=true; };
 $('imYes').onclick=()=>{ if(!importing||busy) return; const keep={sound:state.sound,mode:state.mode}; useState(importing); Object.assign(state,keep);
-  importing=null; $('importAsk').hidden=true; selected=null; save(); render(); toast(`${state.students.length}명 명단을 불러왔어요`); };
-$('rebalBtn').onclick=()=>{ if(busy||!state.students.length) return; rebalanceTheme(); save(); render(); if(E&&$('ride').dataset.mode==='home') applySeats(-1); toast(`반 전체 ${themeWord()}을 겹치지 않게 새로 나눴어요`); };
+  importing=null; $('importAsk').hidden=true; selected=null; save(); render(); toast(`${state.students.length}명 불러옴`); };
+$('rebalBtn').onclick=()=>{ if(busy||!state.students.length) return; rebalanceTheme(); save(); render(); if(E&&$('ride').dataset.mode==='home') applySeats(-1); toast(`${themeWord()} 새로 나눔`); };
 /* ---------- 비밀 설정 (화석 아이콘) ---------- */
 const seatLabel=i=>{ const [r,c]=rc(i); return `${r+1}째 줄 ${c+1}번`; };
 function opt(sel,list,keep){ sel.innerHTML=''; list.forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); }); if(list.some(([v])=>v===keep)) sel.value=keep; }
@@ -2519,30 +2519,30 @@ function renderSecret(){
   opt($('fxSeat'),seatOpts,$('fxSeat').value); $('fxAdd').disabled=!st||!seatOpts.length;
   const fl=$('fxList'); fl.innerHTML=''; L.filter(s=>s.fixed!=null).forEach(s=>{ const it=document.createElement('span'); it.className='sec-item'; it.textContent=`${s.name} → ${seatLabel(s.fixed)}`;
     const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label',`${s.name} 고정석 해제`); x.onclick=()=>{ delete s.fixed; save(); renderSecret(); }; it.appendChild(x); fl.appendChild(it); });
-  if(!fl.children.length){ const e=document.createElement('span'); e.className='empty-note'; e.textContent='정해 둔 고정석이 없어요.'; fl.appendChild(e); }
+  if(!fl.children.length){ const e=document.createElement('span'); e.className='empty-note'; e.textContent='고정석 없음'; fl.appendChild(e); }
   opt($('foeA'),stuOpts,$('foeA').value); opt($('foeB'),stuOpts,$('foeB').value);
   if($('foeA').value===$('foeB').value&&stuOpts.length>1) $('foeB').value=stuOpts.find(([v])=>v!==$('foeA').value)[0];
   const ol=$('foeList'); ol.innerHTML=''; state.foes.forEach(p=>{ const a=L.find(s=>s.id===p[0]), b=L.find(s=>s.id===p[1]); if(!a||!b) return;
     const it=document.createElement('span'); it.className='sec-item'; it.textContent=`${a.name} ↔ ${b.name}`;
     const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label','앙숙 해제'); x.onclick=()=>{ state.foes=state.foes.filter(q=>q!==p); save(); renderSecret(); }; it.appendChild(x); ol.appendChild(it); });
-  if(!ol.children.length){ const e=document.createElement('span'); e.className='empty-note'; e.textContent='정해 둔 앙숙이 없어요.'; ol.appendChild(e); }
+  if(!ol.children.length){ const e=document.createElement('span'); e.className='empty-note'; e.textContent='앙숙 없음'; ol.appendChild(e); }
 }
-$('fossilBtn').onclick=()=>{ if(!state.students.length){ toast('명단을 먼저 등록해 주세요'); return; } renderSecret(); $('secret').hidden=false; $('secClose').focus(); };
+$('fossilBtn').onclick=()=>{ if(!state.students.length){ toast('명단 없음'); return; } renderSecret(); $('secret').hidden=false; $('secClose').focus(); };
 $('secClose').onclick=()=>{ $('secret').hidden=true; };
 $('secret').addEventListener('click',e=>{ if(e.target===$('secret')) $('secret').hidden=true; });
 $('fxStu').onchange=renderSecret;
 $('fxAdd').onclick=()=>{ const st=state.students.find(s=>String(s.id)===$('fxStu').value), seat=+$('fxSeat').value; if(!st||!Number.isInteger(seat)) return;
-  st.fixed=seat; if(st.seat>=0&&st.seat!==seat){ const o=occ(seat); if(!o){ st.seat=seat; } } save(); render(); renderSecret(); toast('저장했어요'); };
-$('foeAdd').onclick=()=>{ const a=+$('foeA').value, b=+$('foeB').value; if(!a||!b||a===b){ toast('서로 다른 두 학생을 골라 주세요'); return; }
-  if(state.foes.some(p=>p.includes(a)&&p.includes(b))){ toast('이미 있어요'); return; } state.foes.push([a,b]); save(); renderSecret(); toast('저장했어요'); };
+  st.fixed=seat; if(st.seat>=0&&st.seat!==seat){ const o=occ(seat); if(!o){ st.seat=seat; } } save(); render(); renderSecret(); toast('저장됨'); };
+$('foeAdd').onclick=()=>{ const a=+$('foeA').value, b=+$('foeB').value; if(!a||!b||a===b){ toast('서로 다른 두 학생 선택'); return; }
+  if(state.foes.some(p=>p.includes(a)&&p.includes(b))){ toast('이미 있음'); return; } state.foes.push([a,b]); save(); renderSecret(); toast('저장됨'); };
 $('goRoster').onclick=()=>{ openSheet(); if(!state.students.length){ $('rosterCard').scrollIntoView({block:'start'}); try{ $('addName').focus({preventScroll:true}); }catch(e){} } };
 let armed=0;
 $('resetBtn').onclick=()=>{
   if(busy) return;
   const b=$('resetBtn');
-  if(!armed){ armed=setTimeout(()=>{armed=0; b.textContent='자리 모두 비우기';},3000); b.textContent='한 번 더 누르면 지워져요'; return; }
+  if(!armed){ armed=setTimeout(()=>{armed=0; b.textContent='자리 모두 비우기';},3000); b.textContent='한 번 더 눌러 삭제'; return; }
   clearTimeout(armed); armed=0; b.textContent='자리 모두 비우기';
-  state.students.forEach(unseat); selected=null; save(); render(); toast('모든 자리를 비웠어요');
+  state.students.forEach(unseat); selected=null; save(); render(); toast('모든 자리 비움');
 };
 $('saveBtn').onclick=saveImage;
 render(); setMode('home');
