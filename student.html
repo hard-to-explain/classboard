@@ -69,7 +69,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .row .d{font:700 16px var(--hd);color:var(--muted);width:48px;flex:none}
 .row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .row .s{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
-.row .k{font:800 17px var(--hd);flex:none}
+.row .k{font:800 17px var(--hd);flex:none;display:flex;gap:6px;align-items:center}
+.sy{font-family:var(--fb);font-weight:700;display:inline-grid;place-items:center;min-width:1.2em}
 .row .m{font:800 18px var(--hd);width:24px;text-align:center;flex:none}
 .m1,.m2,.m3{color:var(--ink)}.m0{color:color-mix(in srgb,var(--ink) 25%,var(--card))}
 .row .ck{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 25%,var(--card)) inset;flex:none;display:grid;place-items:center;color:#fff}
@@ -94,6 +95,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=[['abs','결석'],['late','지각'],['early','조퇴'],['part','결과']],KN=Object.fromEntries(K);
 const MARK=['·','○','△','✕'];
+const SYM={abs:{질병:'♡',미인정:'♥',기타:'▲',인정:'△'},late:{질병:'#',미인정:'X',기타:'≠',인정:'◁'},early:{질병:'@',미인정:'◎',기타:'∽',인정:'▷'},part:{질병:'☆',미인정:'◇',기타:'=',인정:'▽'}};
+const WL={질병:'질병',미인정:'미인정',기타:'기타',인정:'출석인정'};
+const sym=v=>v&&v.w&&SYM[v.k]?SYM[v.k][v.w]||'':'';
+const full=v=>(v.w?WL[v.w]||v.w:'')+KN[v.k];
+
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const md=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)}`:'';
 const IC={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
@@ -140,7 +146,7 @@ function drawMain(B,r,L){const n=r.name,[y0,y1,yy]=schoolYear();
         ${miss.length>8?`<button class="more" data-more="hw" type="button">${showAllHw?'접기':'전체 '+miss.length+'개'}</button>`:''}
       </section>
       <section class="card"><h3>출결 <small>${yy}학년도</small></h3>
-        <div class="rows">${recs.slice(0,8).map(x=>`<div class="row"><span class="d">${md(x.d)}</span><span class="k">${KN[x.k]}</span><span class="t" style="font-weight:500;color:var(--muted)">${esc([x.w,x.m].filter(Boolean).join(' · '))}</span></div>`).join('')||'<div class="empty">기록 없음</div>'}</div>
+        <div class="rows">${recs.slice(0,8).map(x=>`<div class="row"><span class="d">${md(x.d)}</span><span class="k"><span class="sy">${sym(x)}</span>${full(x)}</span><span class="t" style="font-weight:500;color:var(--muted)">${esc(x.m||'')}</span></div>`).join('')||'<div class="empty">기록 없음</div>'}</div>
       </section>
     </div>
   </div>`;

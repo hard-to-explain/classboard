@@ -519,6 +519,7 @@ body:not(.k-in-checklist) #fab{display:none}
 /* 캘린더 꾸미기 */
 .k-mcal.k-ck{--ck-today:var(--hl);--ck-ev:var(--hl);--ck-sun:#e5484d;--ck-sat:#3b82f6;--ck-sz:1;font-family:var(--ck-font,inherit)}
 .k-ck .k-mcalh,.k-ck .k-mcalg .k-d{font-family:var(--ck-font,var(--fb))}
+.k-mcalg [data-cd]{cursor:pointer}.k-mcalg [data-cd]:hover{box-shadow:0 0 0 2px var(--line) inset}
 .k-ck .k-mcalg .k-d{font-size:calc(max(14px,min(1.8cqw,2.6cqh))*var(--ck-sz))}
 .k-ck .k-mcalg em{font-size:calc(max(12px,min(1.4cqw,2.2cqh))*var(--ck-sz));background:color-mix(in srgb,var(--ck-ev) 20%,transparent)}
 .k-ck .k-mcalg .k-now .k-d{background:var(--ck-today)}
@@ -5759,13 +5760,13 @@ function openEmbedApp(id){
   const n=document.createElement('button');n.className='k-appn';n.textContent='새 탭';n.onclick=()=>window.open(url,'_blank','noopener');w.appendChild(n);
   const f=document.createElement('iframe');f.dataset.app=id;f.src=url;f.title=appName(id);f.allow='fullscreen; autoplay';f.setAttribute('allowfullscreen','');f.referrerPolicy='no-referrer-when-downgrade';w.appendChild(f);w.hidden=false;document.body.classList.add('k-inapp');
 }
-function openLocalApp(id){
+function openLocalApp(id,hs){
   setLib(false);let w=q('#k-appf');
   if(!w){w=document.createElement('div');w.id='k-appf';w.innerHTML=`<button class="k-appx" data-k="appclose" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>`;document.body.appendChild(w)}
   w.querySelectorAll('iframe,.k-appn').forEach(f=>f.remove());
   const app=LOCAL_KEY[id]||'role';
   let rc=w.querySelector('.k-rchip');if(!rc){rc=document.createElement('div');rc.className='k-rchip';w.appendChild(rc)}rc.dataset.app=app;renderRChip(app);
-  const f=document.createElement('iframe');f.dataset.app=app;f.src=LOCAL_APPS[id];f.title=appName(id);f.allow='fullscreen; autoplay';f.setAttribute('allowfullscreen','');w.appendChild(f);w.hidden=false;document.body.classList.add('k-inapp');
+  const f=document.createElement('iframe');f.dataset.app=app;f.src=LOCAL_APPS[id]+(hs||'');f.title=appName(id);f.allow='fullscreen; autoplay';f.setAttribute('allowfullscreen','');w.appendChild(f);w.hidden=false;document.body.classList.add('k-inapp');
   f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});
 }
 function renderRChip(app){const rc=q('#k-appf .k-rchip');if(!rc||!ensureRosters())return;const R=rosterOf(app);
@@ -5913,6 +5914,7 @@ new ResizeObserver(fitAll).observe(home);
 let armed='',armT;
 document.addEventListener('click',e=>{
   if(CAL.emo){const c=e.target.closest('.k-cemo [data-cd]');if(c){openEmoPick(c.dataset.cd);return}}
+  {const c=e.target.closest('.k-mcal [data-cd]');if(c&&!editing){openLocalApp('a-att','#d='+c.dataset.cd);return}}
   const a=e.target.closest('[data-k]');
   if(a){
     if(a.dataset.again){const k=a.dataset.k+(a.dataset.id||'')+(a.dataset.m2||'');
