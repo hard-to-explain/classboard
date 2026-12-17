@@ -5125,7 +5125,7 @@ function act(k,el){
     case 'wxloc':openWxLoc();break;
     case 'wxfind':wxFind();break;
     case 'kmasave':{const v=(q('#k-kmaK').value||'').trim();S.kmaKey=v||undefined;if(!v)delete S.kmaKey;save();dlgSnap=JSON.stringify(S);WX.kmaErr='';set('#k-kmaE',v?'확인 중…':'');
-      wxWeb(true).then(()=>{if(q('#k-dlg').hidden)return;set('#k-kmaE',!v?'':WX.src==='kma'?'연결됨':'기상청 연결 안 됨: '+(WX.kmaErr||''))});break}
+      wxWeb(true).then(()=>{if(q('#k-dlg').hidden)return;const ok=WX.src==='kma';set('#k-kmaE',!v?'':ok?'연결됨':'기상청 연결 안 됨: '+(WX.kmaErr||''));const e=q('#k-kmaE');if(e)e.style.color=ok?'var(--muted)':''});break}
     case 'wxpickw':S.wloc={key:el.dataset.lat+','+el.dataset.lon,lat:+el.dataset.lat,lon:+el.dataset.lon,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWeb(true);break;
     case 'wxhere':if(!navigator.geolocation){toast('위치 정보 미지원');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치 권한 필요'),{maximumAge:36e5,timeout:10000});break;
     case 'mealschool':openMealSchool();break;
