@@ -4191,8 +4191,16 @@ function placeW(o,cell){
   const snap=JSON.stringify({layout:S.layout,wd:S.wd}),rows0=gridRows();
   let x=o.x;
   if(!x){const nid=o.m[0]+Date.now().toString(36);S.wd[nid]=instDef(o.m);x={id:nid,m:o.m,w:o.w,r:o.r,h:false};S.layout.push(x)}
-  x.h=false;if(cell){x.c=cell.c;x.y=cell.y}else{x.c=0;x.y=0}packLayout(cell?x.id:undefined);
-  if(gridRows()>Math.max(rows0,S.rows||3)){const b=JSON.parse(snap);S.layout=b.layout;S.wd=b.wd;layoutHome();toast('빈자리가 없어요. 다른 위젯을 빼거나 줄인 다음 넣어 주세요');return}
+  x.h=false;
+  /* 예전 크기가 안 들어가면 기본 크기 → 더 작은 크기 순서로 들어가는 크기를 찾음 */
+  const lim=Math.max(rows0,S.rows||3),W0=x.w||1,R0=x.r||1,d=NEW_SZ[x.m]||[1,1],tries=[[W0,R0]];
+  tries.push([Math.min(d[0],S.cols||4),d[1]]);
+  const sm=[];for(let w=W0;w>=1;w--)for(let r=R0;r>=1;r--)sm.push([w,r]);sm.sort((a,b)=>b[0]*b[1]-a[0]*a[1]);tries.push(...sm);
+  const base=JSON.stringify(S.layout);let ok=false;
+  for(const [w,r] of tries){for(const useCell of cell?[true,false]:[false]){
+    S.layout=JSON.parse(base);const y=S.layout.find(z=>z.id===x.id);y.h=false;y.w=w;y.r=r;if(useCell){y.c=cell.c;y.y=cell.y}else{y.c=0;y.y=0}
+    packLayout(useCell?y.id:undefined);if(gridRows()<=lim){ok=true;break}}if(ok)break}
+  if(!ok){const b=JSON.parse(snap);S.layout=b.layout;S.wd=b.wd;layoutHome();toast('빈자리가 없어요. 다른 위젯을 빼거나 줄인 다음 넣어 주세요');return}
   save();layoutHome();
 }
 document.addEventListener('pointerup',()=>gdEnd(false));document.addEventListener('pointercancel',()=>gdEnd(true));
