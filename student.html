@@ -6,10 +6,9 @@
 @font-face{font-family:'Pretendard Variable';src:url(PretendardVariable.woff2) format('woff2-variations'),url(PretendardVariable.woff2) format('woff2');font-weight:45 920;font-display:swap}
 @font-face{font-family:'Wanted Sans Variable';src:url(WantedSansVariable.woff2) format('woff2-variations'),url(WantedSansVariable.woff2) format('woff2');font-weight:400 1000;font-display:swap}
 :root{--bg:#eceae6;--card:#fbfaf8;--ink:#3b2a24;--muted:#9a8a82;--line:#e4dfda;--acc:#ef7d62;--acc-on:#fff;
-  --abs:#d2462f;--late:#e08a00;--early:#2f7de1;--part:#7a6f99;--ok:#1f9d63;
+  --abs:var(--ink);--late:var(--ink);--early:var(--ink);--part:var(--ink);--ok:var(--ink);
   --fb:'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--hd:'Wanted Sans Variable','Pretendard Variable',sans-serif;
   --soft:color-mix(in srgb,var(--ink) 6%,var(--card));--soft2:color-mix(in srgb,var(--ink) 11%,var(--card));--sub:color-mix(in srgb,var(--ink) 62%,var(--card))}
-.dark{--early:#6aa8ff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{word-break:keep-all;overflow-wrap:anywhere;margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.45 var(--fb);-webkit-tap-highlight-color:transparent;overflow:hidden;letter-spacing:-.01em}
@@ -59,9 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .note .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:color-mix(in srgb,var(--ink) 28%,var(--card));flex:none;margin-top:-4px}
 .note .ic:hover{background:var(--soft2);color:var(--sub)}
 .note .ic svg{width:20px;height:20px}
-.note.pin{background:color-mix(in srgb,var(--late) 10%,var(--card));border-radius:14px;border-top-color:transparent;padding-left:12px;padding-right:8px}
+.note.pin{background:var(--soft);border-radius:14px;border-top-color:transparent;padding-left:12px;padding-right:8px}
 .note.pin+.note{border-top-color:transparent}
-.note.pin .pi{color:var(--late)}
+.note.pin .pi{color:var(--ink)}
 .note.pin .pi svg{fill:currentColor}
 
 /* 목록 */
@@ -72,9 +71,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .row .s{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .row .k{font:800 17px var(--hd);flex:none}
 .row .m{font:800 18px var(--hd);width:24px;text-align:center;flex:none}
-.m1{color:var(--ok)}.m2{color:var(--late)}.m3{color:var(--abs)}.m0{color:color-mix(in srgb,var(--ink) 25%,var(--card))}
+.m1,.m2,.m3{color:var(--ink)}.m0{color:color-mix(in srgb,var(--ink) 25%,var(--card))}
 .row .ck{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 25%,var(--card)) inset;flex:none;display:grid;place-items:center;color:#fff}
-.row.done .t{color:var(--muted);text-decoration:line-through;font-weight:500}.row.done .ck{background:var(--ok);box-shadow:none}
+.row.done .t{color:var(--muted);text-decoration:line-through;font-weight:500}.row.done .ck{background:var(--ink);color:var(--card);box-shadow:none}
 .row .ck svg{width:16px;height:16px}
 .empty{color:var(--muted);font-size:17px;padding:6px 2px}
 .more{align-self:flex-start;font-size:16px;font-weight:700;color:var(--acc);padding:4px 2px}
@@ -125,7 +124,7 @@ function drawMain(B,r,L){const n=r.name,[y0,y1,yy]=schoolYear();
   const nShown=showAllNotes?notes:notes.slice(0,10),mShown=showAllHw?miss:miss.slice(0,8);
   const stat=(v,lab,col)=>`<div><b class="${v?'':'z'}" ${v&&col?`style="color:${col}"`:''}>${v}</b><span>${lab}</span></div>`;
   $('main').innerHTML=`<div class="head"><div class="who">${r.num?`<span class="no">${r.num}</span>`:''}<h2>${esc(n)}</h2></div>
-    <div class="stats">${K.map(([k,nm])=>stat(c[k]||0,nm,`var(--${k})`)).join('')}${hw.length?stat(`${hc[1]}<small style="font-size:.55em;color:var(--muted)">/${hw.length}</small>`,'숙제 완료',''):''}</div></div>
+    <div class="stats">${K.map(([k,nm])=>stat(c[k]||0,nm,'')).join('')}${hw.length?stat(`${hc[1]}<small style="font-size:.55em;color:var(--muted)">/${hw.length}</small>`,'숙제 완료',''):''}</div></div>
   <div class="cols">
     <section class="card"><h3>메모 <small>${notes.length||''}</small></h3>
       <form class="add" id="addF"><textarea id="addT" maxlength="500" aria-label="메모"></textarea><button class="go" type="submit">추가</button></form>
@@ -141,7 +140,7 @@ function drawMain(B,r,L){const n=r.name,[y0,y1,yy]=schoolYear();
         ${miss.length>8?`<button class="more" data-more="hw" type="button">${showAllHw?'접기':'전체 '+miss.length+'개'}</button>`:''}
       </section>
       <section class="card"><h3>출결 <small>${yy}학년도</small></h3>
-        <div class="rows">${recs.slice(0,8).map(x=>`<div class="row"><span class="d">${md(x.d)}</span><span class="k" style="color:var(--${x.k})">${KN[x.k]}</span><span class="t" style="font-weight:500;color:var(--muted)">${esc([x.w,x.m].filter(Boolean).join(' · '))}</span></div>`).join('')||'<div class="empty">기록 없음</div>'}</div>
+        <div class="rows">${recs.slice(0,8).map(x=>`<div class="row"><span class="d">${md(x.d)}</span><span class="k">${KN[x.k]}</span><span class="t" style="font-weight:500;color:var(--muted)">${esc([x.w,x.m].filter(Boolean).join(' · '))}</span></div>`).join('')||'<div class="empty">기록 없음</div>'}</div>
       </section>
     </div>
   </div>`;

@@ -1,7 +1,7 @@
 /* 보드 안에서 열린 앱이 보드의 색·글씨체를 그대로 따라가게 */
 (function(){
   const seen=new Set();
-  const MAP={'--bg':'--bg','--surface':'--card','--ink':'--ink','--line':'--line','--muted':'--muted','--acc':'--acc','--acc-on':'--acc-on','--hd':'--hd','--warn':'--abs','--half':'--late','--off':'--part','--done':'--ok'};
+  const MAP={'--bg':'--bg','--surface':'--card','--ink':'--ink','--line':'--line','--muted':'--muted','--acc':'--acc','--acc-on':'--acc-on','--hd':'--hd'};
   const lum=c=>{const m=String(c).match(/\d+(\.\d+)?/g);if(!m||m.length<3)return 1;const v=m.slice(0,3).map(n=>{n/=255;return n<=.03928?n/12.92:((n+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   function pull(){
     let P=null;try{P=window.parent!==window?window.parent.document:null}catch(e){}
