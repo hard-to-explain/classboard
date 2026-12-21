@@ -31,10 +31,10 @@ window.FB_CONFIG={
   })());
   const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
   const ready=(CFG&&WANT)?(async()=>{
-    await loadFB();
+    await loadFB();try{performance.mark('firebase')}catch(e){};
     const auth=firebase.auth();
     const user=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u)})});
-    if(!user){state.st='signin';return null}
+    try{performance.mark('auth')}catch(e){};if(!user){state.st='signin';return null}
     const fs=firebase.firestore();
     state.st='on';state.email=user.email||'';
     return{fs,user};
@@ -496,7 +496,13 @@ body:not(.k-in-checklist) #fab{display:none}
 .sync{font-size:14px}
 .fab{font-family:var(--hd);border:0;box-shadow:0 6px 18px rgb(0 0 0/.18);padding:10px 22px}
 </style>
-</head>
+<script>/* 시작 시간 보기: 주소 뒤에 ?timing */
+if(/[?&]timing/.test(location.search)){addEventListener('load',()=>{const T={};const show=()=>{const nav=performance.getEntriesByType('navigation')[0]||{};
+const rows=[['HTML 받음',nav.responseEnd],['화면 처음 그림',(performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime],['보드 코드 시작',(performance.getEntriesByName('script')[0]||{}).startTime],['페이지 로드 끝',nav.loadEventStart],['글꼴',T.font],['파이어베이스 받음',(performance.getEntriesByName('firebase')[0]||{}).startTime],['로그인 확인',(performance.getEntriesByName('auth')[0]||{}).startTime],['계정 데이터 받음',(performance.getEntriesByName('cloud')[0]||{}).startTime]];
+let d=document.getElementById('k-timing');if(!d){d=document.createElement('pre');d.id='k-timing';d.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9999;background:#000c;color:#fff;font:14px/1.5 monospace;padding:12px 16px;border-radius:10px;margin:0';document.body.appendChild(d)}
+d.textContent=rows.map(([n,v])=>n.padEnd(12,' ')+(v==null?'-':(v/1000).toFixed(2)+'초')).join('\n')+'\n'+navigator.userAgent.split(') ').pop();};
+document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInterval(show,1000);setTimeout(()=>{},0)})}
+</script></head>
 <body>
 
 <style>
@@ -5985,7 +5991,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{const o=ori();if(o!==curOri){layStash();curOri=o;layLoad();fixLayout();packLayout();applyLook();layoutHome();renderBar()}fitTop();respan();fitCk()});
 
 /* ---------- 시작 ---------- */
-var CLOUD=!WEB||(function(){try{return localStorage.getItem('kb-sync')==='on'}catch(e){return false}})();
+try{performance.mark('script')}catch(e){};var CLOUD=!WEB||(function(){try{return localStorage.getItem('kb-sync')==='on'}catch(e){return false}})();
 function cacheW(){if(typeof CLOUD==="undefined"||!CLOUD)return;try{localStorage.setItem('kb-board-cache',JSON.stringify(S))}catch(e){}}
 let cacheHit=false;if(CLOUD){try{const v=JSON.parse(localStorage.getItem('kb-board-cache')||'null');if(v){adoptData(v);cacheHit=true}}catch(e){}}else loadLocal();
 if(CLOUD&&!cacheHit){document.documentElement.classList.add('k-boot');setTimeout(()=>document.documentElement.classList.remove('k-boot'),6000)}
@@ -5996,7 +6002,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   if(!uid){document.documentElement.classList.remove('k-boot');mode='local';saveLocal();return}
   bdoc=d.doc('data/users/'+uid+'/app/config/board');mode='db';
   let first=true;
-  bdoc.onSnapshot(s=>{gotSnap=true;document.documentElement.classList.remove('k-boot');
+  bdoc.onSnapshot(s=>{if(!gotSnap)try{performance.mark('cloud')}catch(e){};gotSnap=true;document.documentElement.classList.remove('k-boot');
     const v=s.exists&&s.data();
     if(v&&v.json){
       if(!first&&(Date.now()-lastEdit<2500||saveT))return;   /* 방금 고친 내용이 덮이지 않게 */
