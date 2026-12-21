@@ -1249,6 +1249,7 @@ body.k-inapp{overflow:hidden}
 #timer .twheel{--ih:min(21vh,15vw);--pad:calc(var(--ih)*1.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;justify-content:center;gap:clamp(8px,3vw,48px);height:calc(var(--ih)*3.4);width:min(1100px,94vw);
   -webkit-mask:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
 #timer.tw-on .twheel{display:flex}
+#timer .tctl,#timer .tset{position:relative;z-index:5}
 #timer.tw-on .tdisp{visibility:hidden}
 #timer.tw-on .tbar{visibility:hidden}
 #timer .tw-band{position:absolute;left:0;right:0;top:var(--pad);height:var(--ih);border-radius:calc(var(--ih)*.28);background:color-mix(in srgb,var(--sky-ink) 11%,transparent);pointer-events:none}
@@ -3972,7 +3973,7 @@ const twMod=(g,n)=>((g%n)+n)%n;
     sc.addEventListener('pointermove',e=>{ if(!act) return; const dy=e.clientY-y0; moved=Math.max(moved,Math.abs(dy)); W.p=p0-dy/twH(W); twDraw(W); wScrollAt=Date.now();
       const t=performance.now(); smp.push([t,e.clientY]); while(smp.length>2&&t-smp[0][0]>100) smp.shift(); });
     const end=e=>{ if(!act) return; act=false; sc.classList.remove('tw-drag'); wScrollAt=Date.now(); const h=twH(W);
-      if(moved<5&&e&&e.type==='pointerup'){ const r=sc.getBoundingClientRect(), off=Math.round((e.clientY-(r.top+r.height/2))/h); twGo(W,Math.round(W.p)+off,110); return; }
+      if(moved<5&&e&&e.type==='pointerup'){ const r=sc.getBoundingClientRect(), off=Math.round((e.clientY-(r.top+r.height/2))/h); if(Math.abs(off)===1) twGo(W,Math.round(W.p)+off,110); else twGo(W,Math.round(W.p),110); return; }
       const t=performance.now(), a=smp[0], b=smp[smp.length-1]; let v=0; if(a&&b&&b[0]>a[0]&&t-b[0]<90) v=-(b[1]-a[1])/(b[0]-a[0])/h;
       v=Math.max(-.09,Math.min(.09,v));
       if(Math.abs(v)>.0015) twGo(W,Math.round(W.p+v*325),325); else twGo(W,Math.round(W.p),110); };
