@@ -534,7 +534,7 @@ document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInter
 .k-crad-s .k-mcalg>div:not(.k-dw){border-radius:5px}.k-crad-n .k-mcalg>div:not(.k-dw){border-radius:0}.k-crad-n .k-mcalg{gap:0}
 .k-cbd .k-mcalg>div:not(.k-dw):not(.k-blank){box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
 .k-mcalg>div{position:relative}
-.k-cem{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:calc(max(18px,min(2.6cqw,4cqh))*var(--ck-sz,1));line-height:1;pointer-events:none}
+.k-cem{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:calc(max(24px,min(4.6cqw,6.4cqh))*var(--ck-sz,1));line-height:1;pointer-events:none}
 .k-cban{height:22%;min-height:70px;flex:none;border-radius:14px;background:center/cover no-repeat}
 .k-cph-bg{position:relative;isolation:isolate}
 .k-cph-bg::before{content:'';position:absolute;inset:-6px;z-index:-1;border-radius:16px;background:var(--cbg) center/cover no-repeat;opacity:.9}
@@ -545,8 +545,13 @@ document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInter
 .k-ckc{width:40px;height:40px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 15%,transparent);position:relative;overflow:hidden;cursor:pointer;display:inline-block}
 .k-ckc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .k-ckph{width:84px;height:52px;object-fit:cover;border-radius:8px}
-.k-ckemo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.k-ckemo button{font-size:26px;aspect-ratio:1;border:0;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);cursor:pointer}
+.k-ckemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.k-emoh{gap:8px;flex-wrap:nowrap}.k-emoh .k-in{flex:1;width:auto}
+.k-emot{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.k-emot .k-b{font-size:16px;padding:.5em .8em}.k-emot[hidden]{display:none}
+.k-emol{height:min(52vh,520px);overflow-y:auto;overscroll-behavior:contain}
+.k-emol section{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.k-emol h4{margin:0;padding:12px 2px 8px;font:700 17px var(--fb)}
+.k-ckemo button{font-size:30px;line-height:1;padding:0;aspect-ratio:1;border:0;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);cursor:pointer}
 .k-ckemo button.k-on{box-shadow:inset 0 0 0 2px var(--hl)}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
@@ -564,10 +569,12 @@ document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInter
 .k-vbd h3{margin:0 0 8px;font:700 clamp(18px,1.6vw,24px) var(--hd);color:var(--acc)}
 .k-vbd section>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;font:clamp(17px,1.5vw,22px) var(--fb);border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}
 .k-vbd section>div.k-on{color:var(--acc);font-weight:700}.k-vbd em{font-style:normal;opacity:.6}
-.k-vmeal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:clamp(16px,3vw,40px);height:100%;box-sizing:border-box}
-.k-vmeal label{display:grid;grid-template-rows:auto 1fr;gap:8px;font:600 clamp(16px,1.4vw,21px) var(--fb);min-height:0}
-.k-vmeal label.k-on span{color:var(--acc)}
-.k-vmeal textarea{resize:none;font:clamp(16px,1.35vw,21px)/1.5 var(--fb);min-height:200px;height:100%}
+.k-vmeal{display:grid;grid-template-columns:var(--cols);gap:clamp(6px,.8vw,14px);padding:0;height:100%;box-sizing:border-box}
+.k-vmeal label{display:grid;grid-template-rows:auto 1fr;gap:8px;font:700 max(18px,min(2.3cqw,5cqh))/1.2 var(--hd);text-align:center;min-height:0}
+.k-vmeal label.k-on span{color:var(--acc);font-size:1.25em}
+.k-vmeal label.k-on textarea{border-color:var(--acc);font-size:max(20px,min(calc(24cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))}
+.k-vmeal textarea{resize:none;font:600 max(18px,min(calc(16.2cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))/1.75 var(--hd);padding:.4em .2em;text-align:center;word-break:keep-all;min-height:200px;height:100%}
+@media(max-width:700px){.k-vmeal{grid-template-columns:1fr;height:auto}.k-vmeal textarea{font-size:22px;min-height:9em}}
 @media(max-width:900px){.k-vmeal{grid-template-columns:1fr 1fr}}
 #k-tray .k-bi svg{width:22px;height:22px}
 /* 통합 설정 창 */
@@ -889,6 +896,79 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-libb button{font:13px var(--fb);font-variation-settings:'wght' 600;border:0;border-radius:999px;padding:6px 8px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);min-height:32px}
 .k-deco .k-dockwrap,.k-edit .k-dockwrap{opacity:.5;pointer-events:none}
 </style>
+<style>
+/* ---------- 나란히 보기: 제목 줄을 줄이고 내용을 화면 가득 크게 ---------- */
+.k-dual:not(.k-dtools) .k-mbar{display:none}
+.k-dual .k-mbar{padding-right:72px}
+.k-dual .k-panes{--g2:clamp(8px,1vw,18px);gap:var(--g2);padding:0 var(--g2) var(--g2)}
+.k-dual:not(.k-dtools) .k-panes{padding-top:var(--g2)}
+.k-dual .k-phead{min-height:0;padding:clamp(6px,1vh,12px) clamp(10px,1vw,20px);gap:6px 14px;border-bottom:0}
+.k-dual .k-phead select{border:0;padding:0 .1em 0 0;max-width:100%;font-family:var(--hd);font-weight:700;font-size:clamp(22px,min(2.3vw,4.4vh),46px)}
+.k-dual .k-phead #sList{max-width:44%;font-weight:600;text-overflow:ellipsis}
+.k-dual #sCount{font:700 clamp(20px,min(2vw,4vh),40px)/1 var(--hd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.k-dual:not(.k-dtools) .k-ptools{display:none}
+.k-dbtn{display:flex;gap:6px;margin-left:auto}
+.k-dual.k-dtools .k-dbtn{margin-left:0}
+.k-dual .k-pbody{padding:clamp(6px,.8vw,14px)}
+.k-dual #sGrid{height:100%}
+@media(max-aspect-ratio:10/9){.k-dual .k-panes{flex-direction:column}}
+
+.k-dual:not(.k-dtools) .k-ttb{height:100%;border-spacing:clamp(4px,.6cqw,8px)}
+.k-dual:not(.k-dtools) .k-ttb:has(+.k-ttxl){height:86%}
+.k-dual:not(.k-dtools) .k-ttb th,.k-dual:not(.k-dtools) .k-ttb td{padding:0 .1em;font-size:max(16px,min(calc(14.5cqw/var(--w,2)),calc(48cqh/(var(--n,6) + 1))));font-weight:600;overflow-wrap:normal;word-break:keep-all}
+.k-dual:not(.k-dtools) .k-ttb thead tr{height:10%}
+.k-dual:not(.k-dtools) .k-ttb thead th{font-size:max(16px,min(5cqw,6.5cqh))}
+.k-dual:not(.k-dtools) .k-ttb th.k-pl{font-size:max(15px,min(4.2cqw,5.6cqh))}
+.k-dual:not(.k-dtools) .k-ttb th.k-pl small{font-size:max(12px,min(1.9cqw,3cqh));margin-top:.2em;font-family:var(--fb);white-space:nowrap}
+.k-dual .k-ttxl{margin-top:8px}.k-dual .k-ttxi{font-size:max(16px,min(2.4cqw,3.4cqh))}
+
+.k-dual .k-ptm{font-size:min(calc(168cqw/var(--w,5)),46cqh);font-weight:600}
+.k-dual .k-vtm .k-b{font-size:max(17px,min(3.3cqw,4.8cqh))}
+.k-dual .k-vdate{font-size:max(20px,min(7cqw,9cqh));color:var(--ink)}
+.k-dual .k-vtime{font-weight:600}
+.k-dual .k-vstat{font-size:max(20px,min(6cqw,8cqh));font-weight:600}
+.k-dual .k-strip span{font-size:max(16px,min(3.6cqw,5cqh))}
+
+.k-dual .k-mcalh{font-size:max(26px,min(6cqw,7cqh))}
+.k-dual .k-mcalg{grid-template-rows:auto}
+.k-dual .k-mcalg .k-dw{font-size:max(16px,min(3cqw,3.8cqh));font-weight:600;opacity:.85}
+.k-dual .k-mcal .k-mcalg .k-d{font-size:calc(max(18px,min(3.4cqw,4.2cqh))*var(--ck-sz,1));font-weight:600;opacity:1}
+.k-dual .k-mcal .k-mcalg em{font-size:calc(max(15px,min(2.4cqw,3cqh))*var(--ck-sz,1));font-weight:600;white-space:normal;word-break:break-all;flex:none;max-height:2.55em}
+.k-dual:not(.k-dtools) .k-calst{display:none}
+
+.k-dual:not(.k-dtools) .k-ddadd,.k-dual:not(.k-dtools) .k-ddi .k-x{display:none}
+.k-dual .k-ddname{font-size:max(24px,min(8cqw,9cqh))}.k-dual .k-dddate{font-size:max(18px,min(4.4cqw,5.2cqh))}
+.k-dual .k-ddbig{font-size:min(24cqw,32cqh);font-weight:700}
+.k-dual .k-ddlist{grid-template-columns:repeat(auto-fill,minmax(max(200px,42cqw),1fr))}
+.k-dual .k-ddi{padding:.5em .8em;font-size:max(18px,min(4cqw,5cqh));grid-template-columns:1fr auto;align-items:baseline}
+.k-dual.k-dtools .k-ddi{padding-right:50px}
+.k-dual .k-ddi span,.k-dual .k-ddi b{font-size:1em;font-weight:600}.k-dual .k-ddi b{font-size:1.25em}.k-dual .k-ddi small{font-size:.65em}
+
+.k-dmeal{height:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;text-align:center}
+.k-dmeal h3{margin:0;font:600 max(20px,min(5.4cqw,7cqh))/1.2 var(--hd);color:var(--hl)}
+.k-dmeal p{margin:0;font:700 max(18px,min(9.5cqw,calc(88cqw/var(--w)),calc(68cqh/var(--n))))/1.15 var(--hd);word-break:keep-all}
+.k-dmeal .k-ph{color:var(--muted)}
+
+.k-dual .k-vwx{padding:2cqw;align-content:space-evenly;gap:3cqh}
+.k-dual .k-vwx .k-now{gap:4cqw;justify-content:center}
+.k-dual .k-vwx .k-now svg{width:min(24cqw,30cqh);flex:none}
+.k-dual .k-vwx .k-tmp{font-size:min(22cqw,30cqh)}
+.k-dual .k-vwx .k-ph{font-size:max(22px,min(5cqw,6cqh))}.k-dual .k-vwx .k-dt{font-size:max(17px,min(3cqw,3.8cqh));color:var(--ink)}
+.k-dual .k-vwx .k-chips span{font-size:max(17px,min(3.2cqw,4cqh))}
+.k-dual .k-whrs{grid-auto-columns:calc((100% - 5*8px)/6)}
+.k-dual .k-whrs>div{font-size:max(18px,min(4.4cqw,4.8cqh));padding:.35em .1em}
+.k-dual .k-wdays{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:6px}
+.k-dual .k-wdays>div{font-size:max(14px,min(2.5cqw,3.4cqh));padding:.5em .3em;gap:.2em}.k-dual .k-wdays svg{width:2.2em;height:2.2em}
+
+.k-dual .k-vbd>.k-ph{font-size:max(20px,min(5cqw,6cqh))}
+.k-dual .k-vbd{padding:1cqw 2cqw;grid-template-columns:repeat(auto-fill,minmax(max(230px,44cqw),1fr))}
+.k-dual .k-vbd h3{font-size:max(22px,min(5cqw,6cqh))}.k-dual .k-vbd section>div{font-size:max(20px,min(4.4cqw,5.4cqh));font-weight:600}
+.k-dual:not(.k-dtools) .k-thumbs{display:none}
+.k-dual .k-vmemo{border-width:6px;padding:clamp(12px,2.4cqw,30px)}
+.k-dual .k-dbtn .k-b{font-size:clamp(15px,min(1.2vw,2.4vh),24px)}
+.k-dual .k-pbody.k-sky{padding-top:0}.k-dual .k-pane:has(.k-sky){background:var(--sky);color:var(--sky-ink)}
+@supports(field-sizing:content){.k-dual .k-phead select{field-sizing:content}}
+</style>
 <div id="k-mod" class="k-mod" hidden>
   <div class="k-mbar"><button class="k-b" data-k="back">← 홈</button><h2 id="k-mTitle"></h2><div id="k-mTools"></div></div>
   <div class="k-panes" id="k-panes"></div>
@@ -981,6 +1061,9 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex:1;min-height:0;text-align:center;font:max(12px,min(4.4cqw,6.4cqmin))/1 var(--fb);font-variation-settings:'wght' 560;margin-top:.4em}
 .k-calg span{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
 .k-calg span i{font-style:normal;display:grid;place-items:center;width:2em;height:2em;border-radius:50%}
+.k-calg u{text-decoration:none;font-size:.85em;line-height:1.05;pointer-events:none}
+.k-calg span:has(u){flex-direction:column}.k-calg span:has(u) i{font-size:.58em;width:1.8em;height:1.45em;border-radius:1em}
+.k-calg .k-ev:has(u) i::after{left:auto;right:-3px;bottom:50%}
 .k-calg .k-dw{opacity:.5;font-size:.85em}
 .k-calg .k-sun{color:#e5484d}
 .k-calg .k-now i{background:var(--acc);color:var(--acc-on)}
@@ -1195,8 +1278,13 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-vwx .k-now svg{width:clamp(90px,14vw,200px);height:auto;color:var(--acc)}
 .k-vwx .k-tmp{font:clamp(80px,14vw,200px)/.9 var(--hd);font-variation-settings:'wght' 640;font-variant-numeric:tabular-nums}
 .k-vwx .k-ph{font:600 clamp(22px,2.6vw,40px)/1.2 var(--hd)}.k-vwx .k-dt{font:clamp(16px,1.6vw,24px)/1.5 var(--fb);color:var(--muted)}
+.k-whrs{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 11*8px)/12);gap:8px;overflow-x:auto;scrollbar-width:thin;border-radius:16px}
+.k-whrs>div{display:grid;justify-items:center;align-content:center;gap:.25em;padding:.6em .2em;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);font:700 clamp(18px,1.7vw,32px)/1.15 var(--hd);white-space:nowrap}
+.k-whrs>div.k-on{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.k-whrs svg{width:1.9em;height:1.9em;color:var(--acc)}.k-whrs small{font:600 .72em/1.2 var(--fb)}.k-whrs .k-wp{color:#2f7fd6;min-height:1.2em}
+@media(max-width:900px){.k-whrs{grid-auto-columns:max(72px,calc((100% - 5*8px)/6))}}
 .k-wdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.k-wdays>div{display:grid;justify-items:center;gap:6px;padding:14px 8px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);font:clamp(15px,1.4vw,22px)/1.2 var(--fb)}
+.k-wdays>div{display:grid;justify-items:center;gap:6px;padding:14px 8px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);font:clamp(17px,1.55vw,28px)/1.2 var(--fb)}
 .k-wdays svg{width:48px;height:48px;color:var(--acc)}.k-wdays b{font:700 1.15em var(--hd)}.k-wdays small{color:var(--muted)}
 #k-appf{position:fixed;inset:0;z-index:60;background:#000}
 #k-appf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
@@ -1594,7 +1682,7 @@ function renderCur(){
   $('dockBtn2').onclick=openDuo; $('memoAllBtn').onclick=()=>openMemoAll(l);
   $('saveBtn').onclick=()=>saveImage(l);
 }
-function renderAll(){ showCls(); renderLists(); renderCur(); renderDuo(); }
+function renderAll(){ showCls(); renderLists(); renderCur(); renderDuo(); renderSide(); }
 /* ---------- 학생별 할 일 메모 (틀린 것 고치기, 익힘책 재검사 …) ---------- */
 
 let TM={view:null,l:null,n:null,scope:'this',showDone:false,back:false};
@@ -1867,7 +1955,7 @@ const DGW=new Map();
 function digitEm(el){ const cs=getComputedStyle(el), key=cs.fontWeight+' '+cs.fontFamily; if(DGW.has(key)) return DGW.get(key);
   const c=document.createElement('canvas').getContext('2d'); c.font=`${cs.fontWeight} 100px ${cs.fontFamily}`; let m=0; for(let i=0;i<10;i++) m=Math.max(m,c.measureText(String(i)).width);
   const v=Math.max(.45,m/100+.02); if(!document.fonts||document.fonts.status==='loaded') DGW.set(key,v); return v; }
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ DGW.clear(); ['tDisp','uDisp'].forEach(id=>{ const el=$(id); if(el) delete el.dataset.t; }); tRender(); fitDuo(); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ const sg=$('sGrid'); if(sg) fitKids(sg); DGW.clear(); ['tDisp','uDisp'].forEach(id=>{ const el=$(id); if(el) delete el.dataset.t; }); tRender(); fitDuo(); });
 function tRender(){
   const left=tLeft(), d=$('tDisp');
   setDigits(d,T.ended?'땡!':fmtT(left));
@@ -1943,29 +2031,29 @@ function openDuo(){
   $('uGo').focus();
 }
 function closeDuo(){ const du=$('duo'); du.hidden=true; du.classList.remove('flash'); carry(document.body); if(du._fs!==false) exitFull(); if(window.__duoClosed) window.__duoClosed(); if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
-function fitDuo(){
-  const du=$('duo'); if(du.hidden) return;
-  du.classList.toggle('tall', innerHeight>innerWidth*0.9);
-  const g=$('uGrid'), W=g.clientWidth, H=g.clientHeight, n=Math.max(1,names.length);
-  if(!W||!H) return;
+function fitKids(g){
+  const W=g.clientWidth, H=g.clientHeight, n=Math.max(1,names.length); if(!W||!H) return;
   const gap=Math.max(6,Math.min(W,H)*0.014);
   let best=null;
   for(let c=1;c<=10;c++){ const r=Math.ceil(n/c), w=(W-gap*(c-1))/c, h=(H-gap*(r-1))/r; const fs=Math.min(w/3.7,h/2.2); if(!best||fs>best.fs) best={c,r,fs}; }
   g.style.setProperty('--cols',best.c); g.style.setProperty('--rows',best.r); g.style.setProperty('--gap',gap+'px'); g.style.setProperty('--fs',Math.max(12,best.fs)+'px');
+  // 이름표: 실제로 그려진 이름 폭을 재서 칸보다 크면 모두 같이 줄임
+  let over=0; g.querySelectorAll('.ukid').forEach(b=>{ const nm=b.querySelector('.nm'); if(nm&&b.clientWidth) over=Math.max(over,nm.scrollWidth/(b.clientWidth-14)); });
+  if(over>1) g.style.setProperty('--fs',Math.max(12,best.fs/over)+'px');
+}
+function fitDuo(){
+  const du=$('duo'); if(du.hidden) return;
+  du.classList.toggle('tall', innerHeight>innerWidth*0.9);
+  const g=$('uGrid'); if(!g.clientWidth||!g.clientHeight) return;
+  fitKids(g);
   const m=$('uMid'), ud=$('uDisp'), txt=ud.dataset.t||ud.textContent||'00:00', nd=(txt.match(/\d/g)||[]).length||4, nc=(txt.match(/:/g)||[]).length;
   const emW=/^\d+:\d\d$/.test(txt)?nd*digitEm(ud)+nc*.34:Math.max(2.4,txt.length*.75);
   const fsD=Math.max(30,Math.min(m.clientWidth*.93/emW, m.clientHeight*0.7)); ud.style.fontSize=fsD+'px'; ud._n=txt.length;
-  // 2) 이름표: 실제로 그려진 이름 폭을 재서 칸보다 크면 모두 같이 줄임
-  let over=0; g.querySelectorAll('.ukid').forEach(b=>{ const nm=b.querySelector('.nm'); if(nm&&b.clientWidth) over=Math.max(over,nm.scrollWidth/(b.clientWidth-14)); });
-  if(over>1) g.style.setProperty('--fs',Math.max(12,best.fs/over)+'px');
   // 3) 아래 "○ 0 / 24명 · 남은 친구" 줄: 넘치면 글씨를 줄임
   const uc=$('uCount'); uc.style.fontSize=''; if(uc.scrollWidth>uc.clientWidth+1) uc.style.fontSize=(parseFloat(getComputedStyle(uc).fontSize)*uc.clientWidth/uc.scrollWidth*.97)+'px';
 }
-function renderDuo(){
-  const du=$('duo'); if(du.hidden) return;
-  const l=lists.find(x=>x.id===curId); if(!l){ closeDuo(); return; }
-  $('uTitle').textContent=l.title;
-  const g=$('uGrid'); g.innerHTML='';
+function paintKids(g,l){
+  g.innerHTML='';
   names.forEach((n,i)=>{ const s=l.marks[n]||0; const b=document.createElement('button'); b.type='button'; b.className='ukid s'+s;
     b.innerHTML='<span class="no"></span><span class="mk"></span><span class="nm"></span>';
     b.querySelector('.no').textContent=no(n,i); b.querySelector('.mk').textContent=MARK[s]; b.querySelector('.nm').textContent=n;
@@ -1973,6 +2061,23 @@ function renderDuo(){
     { const tc=openTodos(l,n); if(tc){ const t=document.createElement('span'); t.className='todo'; t.textContent=String(tc); b.appendChild(t); } }
     popApply(l,n,b);
     b.onclick=()=>{ if(uMemoMode) openMemoEditor(l,n); else uTap(l,n,i); }; g.appendChild(b); });
+}
+/* 나란히 보기의 체크리스트 칸: 이름표만 크게 */
+let sideRO=null;
+function renderSide(){
+  if(window.__sideSync&&window.__sideSync()) return;
+  const g=$('sGrid'); if(!g) return;
+  const l=lists.find(x=>x.id===curId)||lists[0]; if(!l) return;
+  paintKids(g,l); const c=stats(l); $('sCount').textContent=`${c[1]} / ${names.length-c[3]}명`;
+  const sel=$('sList'); if(document.activeElement!==sel){ sel.innerHTML=''; lists.forEach(x=>{ const o=document.createElement('option'); o.value=x.id; o.textContent=x.title; o.selected=x===l; sel.append(o); }); }
+  fitKids(g);
+  if(g!==renderSide.g){ renderSide.g=g; if(sideRO) sideRO.disconnect(); if(window.ResizeObserver){ sideRO=new ResizeObserver(()=>fitKids(g)); sideRO.observe(g); } }
+}
+function renderDuo(){
+  const du=$('duo'); if(du.hidden) return;
+  const l=lists.find(x=>x.id===curId); if(!l){ closeDuo(); return; }
+  $('uTitle').textContent=l.title;
+  paintKids($('uGrid'),l);
   const c=stats(l), left=c[0]+c[2];
   $('uCount').textContent=`○ ${c[1]} / ${names.length-c[3]}명`+(left?` · 남은 친구 ${left}명`:' · 모두 완료!');
   fitDuo();
@@ -1982,7 +2087,7 @@ function uTap(l,n,i){
   if(ns) l.marks[n]=ns; else delete l.marks[n];
   if(l.auto) delete l.auto[n];
   popMark(l,n); writeList(l); renderAll();
-  const el=$('uGrid').children[i];
+  const el=($('sGrid')||$('uGrid')).children[i];
   if(el) tapFx(el,ns);
   if(ns===1){ tone(880,.1,'square',.04); tone(1320,.14,'square',.035,.06); } else if(ns) tone(520,.1,'triangle',.05); else tone(300,.08,'triangle',.04);
   if(!was && isFull(l)) setTimeout(()=>celebrate(l),300);
@@ -4009,7 +4114,7 @@ function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) r
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
-window.__CL={openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
+window.__CL={openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },side:()=>renderSide(),pick:id=>{ curId=id; renderAll(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
 })();
 </script>
 
@@ -4517,7 +4622,7 @@ function tmTile(){if(panes.includes('remote'))rmTick();
   set('#k-hTm',s.txt);set('#k-hTmS',s.st);set('#k-hTmGo',s.go);q('#k-hTmBar').style.width=s.pct+'%';
   if(!s.up&&s.T.ended&&!wasEnded){const t=q('#k-tmrTile');t.classList.remove('k-ring');void t.offsetWidth;t.classList.add('k-ring')}
   wasEnded=s.T.ended;
-  if(q('#k-pTm')){set('#k-pTm',s.txt);set('#k-pTmS',s.st);set('#k-pGo',s.go);q('#k-pTmBar').style.width=s.pct+'%';q('#k-pTm').classList.toggle('k-hurry',!s.up&&!!s.T.endAt&&s.left<=10000);const pr=q('#k-pPre');if(pr)pr.hidden=!!s.up;document.querySelectorAll('[data-k=tmode]').forEach(b=>b.classList.toggle('k-on',(b.dataset.v==='up')===!!s.up))}
+  if(q('#k-pTm')){set('#k-pTm',s.txt);q('#k-pTm').style.setProperty('--w',Math.max(5,String(s.txt).length));set('#k-pTmS',s.st);set('#k-pGo',s.go);q('#k-pTmBar').style.width=s.pct+'%';q('#k-pTm').classList.toggle('k-hurry',!s.up&&!!s.T.endAt&&s.left<=10000);const pr=q('#k-pPre');if(pr)pr.hidden=!!s.up;document.querySelectorAll('[data-k=tmode]').forEach(b=>b.classList.toggle('k-on',(b.dataset.v==='up')===!!s.up))}
 }
 /* 사진·글 위젯 */
 function renderInsts(){
@@ -4616,8 +4721,8 @@ function wxIcon(c){c=+c||0;
 }
 /* 날씨는 버튼 없이 알아서: 마지막 날씨를 기기에 보관해 바로 보여주고, 감시가 6초 안에 안 오면 직접 한 번 부르고, 실패하면 1분·5분·15분 뒤 다시 시도 */
 let wxTry=0,wxTm=0;
-function wxStore(){try{if(S.wloc&&WX.cur)localStorage.setItem('kb-wx',JSON.stringify({key:String(S.wloc.key),cur:WX.cur,day:WX.day,at:WX.at||Date.now()}))}catch(e){}}
-function wxCache(){try{const c=JSON.parse(localStorage.getItem('kb-wx')||'null');if(c&&S.wloc&&c.key===String(S.wloc.key)&&Date.now()-c.at<12*36e5){WX.cur=WX.cur||c.cur;WX.day=WX.day||c.day;WX.at=WX.at||c.at;if(WX.cur)WX.st='ok'}}catch(e){}}
+function wxStore(){try{if(S.wloc&&WX.cur)localStorage.setItem('kb-wx',JSON.stringify({key:String(S.wloc.key),cur:WX.cur,day:WX.day,hr:WX.hr,at:WX.at||Date.now()}))}catch(e){}}
+function wxCache(){try{const c=JSON.parse(localStorage.getItem('kb-wx')||'null');if(c&&S.wloc&&c.key===String(S.wloc.key)&&Date.now()-c.at<12*36e5){WX.cur=WX.cur||c.cur;WX.day=WX.day||c.day;WX.hr=WX.hr||c.hr;WX.at=WX.at||c.at;if(WX.cur)WX.st='ok'}}catch(e){}}
 /* ---------- 웹앱: 무료 날씨(Open-Meteo, 키 없음) ---------- */
 const WMO_KO={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',56:'어는 비',57:'어는 비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈 소나기',86:'눈 소나기',95:'뇌우',96:'우박',99:'우박'};
 const wmoIcon=(w,day)=>{w=+w;if(w===0)return day?1:33;if(w===1)return day?2:34;if(w===2)return day?3:35;if(w===3)return 7;if(w===45||w===48)return 11;if(w>=51&&w<=57||w>=80&&w<=82)return 12;if(w>=61&&w<=67)return 18;if(w>=71&&w<=77||w===85||w===86)return 22;if(w>=95)return 15;return 7};
@@ -4678,13 +4783,17 @@ async function wxKma(L){
       return{shortDayOfWeek:WD[dt.getDay()],shortDisplayDate:(dt.getMonth()+1)+'/'+dt.getDate(),
         day:{icon:kmaIcon(ds.length?pick(ds):4,dp.length?pick(dp):0,1),displayTemperature:Math.round(hi)+'°',rainProbabilityValue:rp,snowProbabilityValue:ptys.some(v=>v===2||v===3||v===6||v===7)?Math.max(rp,50):0},
         night:{displayTemperature:Math.round(lo)+'°',rainProbabilityValue:0}}}).filter(Boolean)};
+  /* 시간별: 6시간까지는 초단기예보, 그 뒤는 단기예보 */
+  const UH={};uf.forEach(x=>{const k=x.fcstDate+x.fcstTime.slice(0,2);(UH[k]=UH[k]||{})[x.category]=x.fcstValue});
+  WX.hr=Object.keys(F).sort().flatMap(d=>Object.keys(F[d]).sort().map(t=>{const v=F[d][t],u=UH[d+t.slice(0,2)]||{},h=+t.slice(0,2),tp=u.T1H??v.TMP;if(tp==null)return null;
+    return{k:d+t.slice(0,2),t:Math.round(tp),i:kmaIcon(u.SKY??v.SKY,u.PTY??v.PTY,h>=6&&h<19,+u.LGT>0),p:v.POP==null?null:+v.POP}})).filter(x=>x&&x.k>=td+String(hr).padStart(2,'0')).slice(0,48);
   WX.kmaBase=vb[1].slice(0,2)+'시';WX.kmaErr='';
 }
 async function wxWeb(force){const L=S.wloc;if(!L||L.lat==null){WX.st='noloc';renderWx();return}
-  if(!force&&WX.cur&&Date.now()-WX.at<25*6e4){renderWx();return}
+  if(!force&&WX.cur&&WX.hr&&Date.now()-WX.at<25*6e4){renderWx();if(panes.includes('weather'))renderPane('weather');return}
   if(S.kmaKey){try{await wxKma(L);WX.src='kma';WX.st='ok';WX.at=Date.now();wxStore();renderWx();if(panes.includes('weather'))renderPane('weather');return}catch(e){WX.kmaErr=String(e&&e.message||e)}}
   try{const ll=`latitude=${(+L.lat).toFixed(3)}&longitude=${(+L.lon).toFixed(3)}`;
-    const [r,a]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?${ll}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,uv_index_max&timezone=Asia%2FSeoul&wind_speed_unit=ms&forecast_days=7`).then(x=>{if(!x.ok)throw 0;return x.json()}),
+    const [r,a]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?${ll}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,uv_index_max&hourly=temperature_2m,precipitation_probability,weather_code,is_day&timezone=Asia%2FSeoul&wind_speed_unit=ms&forecast_days=7`).then(x=>{if(!x.ok)throw 0;return x.json()}),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${ll}&current=pm10,pm2_5&timezone=Asia%2FSeoul`).then(x=>x.ok?x.json():null).catch(()=>null)]);
     const c=r.current,d=r.daily;
     WX.cur={currentConditions:{temperatureValue:c.temperature_2m,phrase:WMO_KO[c.weather_code]||'',iconCode:wmoIcon(c.weather_code,c.is_day),realFeelValue:c.apparent_temperature,realFeel:Math.round(c.apparent_temperature)+'°',extended:{humidity:Math.round(c.relative_humidity_2m)+'%',wind:(+c.wind_speed_10m).toFixed(1)+'m/s',uv:d.uv_index_max&&d.uv_index_max[0]!=null?{category:uvKo(d.uv_index_max[0])}:null}},
@@ -4692,6 +4801,8 @@ async function wxWeb(force){const L=S.wloc;if(!L||L.lat==null){WX.st='noloc';ren
     WX.day={dailyForecast:d.time.map((t,i)=>{const dt=new Date(t+'T00:00'),rp=d.precipitation_probability_max[i]??0;return{shortDayOfWeek:WD[dt.getDay()],shortDisplayDate:(dt.getMonth()+1)+'/'+dt.getDate(),
       day:{icon:wmoIcon(d.weather_code[i],1),displayTemperature:Math.round(d.temperature_2m_max[i])+'°',rainProbabilityValue:rp,snowProbabilityValue:(d.snowfall_sum[i]||0)>0?Math.max(rp,50):0},
       night:{displayTemperature:Math.round(d.temperature_2m_min[i])+'°',rainProbabilityValue:0}}})};
+    const H=r.hourly,k0=kst(Date.now()),kk=k0.d+String(k0.h).padStart(2,'0');
+    WX.hr=H?H.time.map((t,i)=>({k:t.slice(0,13).replace(/[-T]/g,''),t:Math.round(H.temperature_2m[i]),i:wmoIcon(H.weather_code[i],H.is_day[i]),p:H.precipitation_probability[i]})).filter(x=>x.k>=kk).slice(0,48):null;
     WX.src='om';WX.st='ok';WX.at=Date.now();wxStore()}
   catch(e){if(!WX.cur)WX.st='err'}
   renderWx();if(panes.includes('weather'))renderPane('weather')}
@@ -4711,6 +4822,9 @@ function wxWant(){
   try{WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-current-claude',{queryParams:q2},on('cur'),opt));WX.unw.push(CAL.mcp.watchTool(WXS,'widgets-daily-claude',{queryParams:q2},on('day'),opt))}catch(e){WX.st='err'}
 }
 async function wxLoadOnce(){if(WEB){wxWeb(true);return}if(!CAL.mcp){toast('claude.ai에서만 지원');return}if(!S.wloc)return;WX.st='wait';renderWx();try{const q2={queryParams:{locationKey:String(S.wloc.key),unit:'metric',lang:'ko'}};const[a,b]=await Promise.all([CAL.mcp.callTool(WXS,'widgets-current-claude',q2),CAL.mcp.callTool(WXS,'widgets-daily-claude',q2)]);WX.cur=a.payload;WX.day=b.payload;WX.st='ok';WX.at=Date.now();wxStore();wxWant()}catch(e){WX.st=(e&&e.code)||'err';toast('날씨: '+((e&&(e.code||e.message))||'오류'))}renderWx()}
+/* 지금부터 24시간, 날짜가 바뀌는 칸에는 '내일' */
+function wxHours(){const n=kst(Date.now()),kk=n.d+String(n.h).padStart(2,'0'),L=(WX.hr||[]).filter(x=>x.k>=kk).slice(0,24);if(!L.length)return'';
+  return`<div class="k-whrs" tabindex="0" aria-label="시간별 날씨">${L.map((x,i)=>{const h=+x.k.slice(8),c=x.k===kk&&WX.cur&&WX.cur.currentConditions;if(c)x={...x,t:Math.round(c.temperatureValue),i:c.iconCode};return`<div class="${i?'':'k-on'}"><small>${x.k===kk?'지금':h===0?'내일 0시':h+'시'}</small>${wxIcon(x.i)}<b>${x.t}°</b><small class="k-wp">${x.p==null?'':x.p+'%'}</small></div>`}).join('')}</div>`}
 const wxTip=()=>{const c=WX.cur&&WX.cur.currentConditions,d=WX.day&&WX.day.dailyForecast&&WX.day.dailyForecast[0],aq=WX.cur&&WX.cur.currentAirQuality,out=[];
   const rp=d?Math.max(d.day.rainProbabilityValue||0,d.night&&new Date().getHours()>=15?d.night.rainProbabilityValue||0:0):0,sp=d?(d.day.snowProbabilityValue||0):0;
   if(sp>=50)out.push('눈 소식');else if(rp>=50)out.push('우산 챙기기');
@@ -4893,18 +5007,21 @@ function monthGrid(y,m,cellFn,dwFn){
 }
 let calHtml='';
 function renderCalTile(){
-  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=ymd(now);
-  const g=monthGrid(y,m,d=>{if(!d)return'<span></span>';const ev=dayEvents(d).length;return`<span class="${ymd(d)===today?'k-now':''} ${ev?'k-ev':''} ${d.getDay()===0?'k-sun':''}"><i>${d.getDate()}</i></span>`},i=>`<span class="k-dw ${i===0?'k-sun':''}">${WD[i]}</span>`);
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=ymd(now),EM=ck().em||{};
+  const g=monthGrid(y,m,d=>{if(!d)return'<span></span>';const ev=dayEvents(d).length;return`<span class="${ymd(d)===today?'k-now':''} ${ev?'k-ev':''} ${d.getDay()===0?'k-sun':''}"><i>${d.getDate()}</i>${EM[ymd(d)]?`<u>${esc(EM[ymd(d)])}</u>`:''}</span>`},i=>`<span class="k-dw ${i===0?'k-sun':''}">${WD[i]}</span>`);
   const up=upcoming(4);
   const st=calStatusText();
   const td=dayEvents(now),nx=td[0]||up[0];
-  const h=`<div class="k-calday"><b>${now.getDate()}</b><span><em>${m+1}월 ${WD[now.getDay()]}요일</em>${nx?`<small>${esc(nx.title)}</small>`:''}</span></div><div class="k-h"><span class="k-ha">${m+1}월</span><span class="k-hm">${WD[now.getDay()]}요일</span></div>
+  const h=`<div class="k-calday"><b>${now.getDate()}</b><span><em>${m+1}월 ${WD[now.getDay()]}요일${EM[today]?' '+esc(EM[today]):''}</em>${nx?`<small>${esc(nx.title)}</small>`:''}</span></div><div class="k-h"><span class="k-ha">${m+1}월</span><span class="k-hm">${WD[now.getDay()]}요일</span></div>
     <div class="k-calbody"><div class="k-calg">${g}</div><ul class="k-calup">${up.length?up.map(e=>`<li>${esc(e.title)}<small>${esc(whenTxt(e))}</small></li>`).join(''):'<li>다가오는 일정 없음</li>'}</ul></div>${st&&CAL.st!=='ok'?`<div class="k-calnote">${esc(st)}</div>`:''}`;
   if(h!==calHtml){calHtml=h;q('#k-hCal').innerHTML=h}
 }
 
 /* ---------- 크게 보기 · 나란히 보기 ---------- */
-let panes=[],ttEdit=false;
+let panes=[],ttEdit=false,dTools=false;
+const sideOn=()=>{const C=CL();return panes.length===2&&panes.includes('checklist')&&!dTools&&!!(C&&C.lists.length)};
+/* 체크리스트가 새로 생기거나 다 없어지면 칸을 바꿔 그림 */
+window.__sideSync=()=>{if(panes.length!==2||dTools||!panes.includes('checklist')||sideOn()===!!document.getElementById('sGrid'))return false;showPanes();return true};
 const hashOf=p=>p.join('-');
 const validId=id=>(BUILTIN.includes(id)&&PANE_OK(id))||APPONLY.includes(id)||S.layout.some(x=>x.id===id&&INST.includes(x.m));
 function route(){
@@ -4913,6 +5030,7 @@ function route(){
   if(uniq.length===1&&uniq[0]==='timer'){panes=[];showPanes();openTimer();history.replaceState(null,'',location.pathname+location.search);return}
   /* 체크리스트 + 타이머 나란히: 체크리스트 앱의 '같이 보기' 화면(왼쪽 타이머 · 오른쪽 명단) */
   if(uniq.length===2&&uniq.includes('checklist')&&uniq.includes('timer')){const C=CL();if(C&&C.openDuo&&C.lists.length){panes=[];showPanes();C.openDuo();history.replaceState(null,'',location.pathname+location.search);return}}
+  if(uniq.length!==2)dTools=false;
   panes=uniq;ttEdit=false;
   if(panes.includes('calendar')&&!CAL.view){const n=new Date();CAL.view={y:n.getFullYear(),m:n.getMonth()}}
   showPanes();calWant();
@@ -4921,27 +5039,28 @@ function openTimer(){const C=CL();if(C)C.openTimer()}
 function showPanes(){
   const m=q('#k-mod'),box=q('#k-panes'),ck=q('#k-v-checklist');
   q('#k-ckHold').appendChild(ck);
-  document.body.classList.toggle('k-in-checklist',panes.includes('checklist'));
+  const side=sideOn();document.body.classList.toggle('k-in-checklist',panes.includes('checklist')&&!side);
   if(!panes.length){m.hidden=true;box.innerHTML='';renderHome();return}
   m.hidden=false;
-  const dual=panes.length===2;
+  const dual=panes.length===2;m.classList.toggle('k-dual',dual);m.classList.toggle('k-dtools',dual&&dTools);
   q('#k-mTitle').textContent=dual?'나란히 보기':nameOf(panes[0]);
   q('#k-mTools').innerHTML=dual?`<span class="k-seg" role="group" aria-label="왼쪽 화면 비율">${[[40,'4 : 6'],[50,'5 : 5'],[60,'6 : 4']].map(([r,n])=>`<button class="${S.ratio==r?'k-on':''}" data-k="ratio" data-r="${r}">${n}</button>`).join('')}</span><button class="k-b" data-k="swap">좌우 바꾸기</button><button class="k-b" data-k="single">한 화면으로</button>`
     :`<button class="k-b" data-k="dual">나란히 보기</button>`;
   const opts=[...BUILTIN.filter(PANE_OK),...S.layout.filter(x=>INST.includes(x.m)).map(x=>x.id)];
   box.innerHTML=panes.map((p,i)=>{const c=MODS[typeOf(p)][1];
     return`<section class="k-pane" style="--mc:var(--c${c});--mon:var(--on${c});flex:${dual?(i?100-S.ratio:S.ratio):100} 1 0">
-      <div class="k-phead">${dual?`<select data-pane="${i}" aria-label="${i?'오른쪽':'왼쪽'} 화면">${opts.map(k=>`<option value="${k}" ${k===p?'selected':''} ${panes.includes(k)&&k!==p?'disabled':''}>${esc(nameOf(k))}</option>`).join('')}</select>`:''}<div class="k-ptools" id="k-pt-${p}"></div></div>
-      <div class="k-pbody ${p==='checklist'?'k-free':''} ${p==='timer'?'k-sky':''}" id="k-pb-${p}"></div></section>`}).join('');
+      <div class="k-phead">${dual?`<select data-pane="${i}" aria-label="${i?'오른쪽':'왼쪽'} 화면">${opts.map(k=>`<option value="${k}" ${k===p?'selected':''} ${panes.includes(k)&&k!==p?'disabled':''}>${esc(nameOf(k))}</option>`).join('')}</select>`:''}${side&&p==='checklist'?'<select id="sList" aria-label="체크리스트 고르기"></select><span id="sCount"></span>':''}<div class="k-ptools" id="k-pt-${p}"></div>${dual&&!i?`<span class="k-dbtn"><button class="k-b ${dTools?'k-on':''}" data-k="dtools">${dTools?'완료':'편집'}</button><button class="k-b" data-k="back">닫기</button></span>`:''}</div>
+      <div class="k-pbody ${p==='checklist'&&!side?'k-free':''} ${p==='timer'?'k-sky':''}" id="k-pb-${p}"></div></section>`}).join('');
   panes.forEach(renderPane);
   if(!dual){const pt=q('#k-pt-'+panes[0]);pt.parentElement.hidden=!pt.innerHTML.trim()}
-  if(panes.includes('checklist'))q('#k-pb-checklist').appendChild(ck);
+  if(side){q('#k-pb-checklist').innerHTML='<div class="duo-g" id="sGrid" aria-label="학생 이름표"></div>';CL().side()}
+  else if(panes.includes('checklist'))q('#k-pb-checklist').appendChild(ck);
   fitCk();
   tick(true);
 }
 function fitCk(){   /* 체크리스트(원래 앱)는 화면 너비에 맞춰 통째로 키움 */
   const w=q('#k-v-checklist .wrap'),pb=q('#k-pb-checklist');if(!w)return;
-  if(!pb){w.style.zoom='';return}
+  if(!pb||sideOn()){w.style.zoom='';return}
   w.style.zoom=String(Math.max(.8,Math.min(2,(pb.clientWidth-24)/1290)));
 }
 function renderPane(p){
@@ -4978,7 +5097,10 @@ function renderPane(p){
   if(ty==='meal'){
     tools=`<button class="k-b" data-k="mealw" data-d="-1" aria-label="이전 주">◀</button><button class="k-b" data-k="mealw" data-d="0">이번 주</button><button class="k-b" data-k="mealw" data-d="1" aria-label="다음 주">▶</button>${WEB?`<button class="k-b" data-k="mealschool">${S.msch?esc(S.msch.n):'학교 정하기'}</button>${S.msch?'<button class="k-b k-pri" data-k="mealsync">새로 불러오기</button>':''}`:`<button class="k-b k-pri" data-k="mealphoto">${MEALBUSY?'읽는 중':'메뉴표 사진 넣기'}</button>`}`;
     const mon=mealMon(),td=ymd(now),M=S.meal||{};
-    body=`<div class="k-vmeal">${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);return`<label class="${k===td?'k-on':''}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><textarea class="k-in" data-meal="${k}" spellcheck="false">${esc((M[k]||[]).join('\n'))}</textarea></label>`}).join('')}</div>`;
+    if(panes.length===2&&!dTools){const d=now.getDay()%6?now:mon,L=(M[ymd(d)]||[]).filter(x=>String(x).trim());
+      pt.innerHTML='';pb.innerHTML=`<div class="k-dmeal" style="--n:${Math.max(4,L.length)};--w:${Math.max(6,...L.map(x=>String(x).length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):'<p class="k-ph">급식 없음</p>'}</div>`;return}
+    const mw=Math.min(7,Math.max(5,...[0,1,2,3,4].flatMap(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return(M[ymd(d)]||[]).map(x=>String(x).length)}))),mn=Math.max(6,...[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return(M[ymd(d)]||[]).reduce((a,x)=>a+Math.ceil(String(x).length/9),0)}));
+    body=`<div class="k-vmeal" style="--w:${mw};--n:${mn};--cols:${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return ymd(d)===td?'minmax(0,1.45fr)':'minmax(0,1fr)'}).join(' ')}">${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);return`<label class="${k===td?'k-on':''}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><textarea class="k-in" data-meal="${k}" spellcheck="false">${esc((M[k]||[]).join('\n'))}</textarea></label>`}).join('')}</div>`;
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='weather'){
@@ -4990,12 +5112,12 @@ function renderPane(p){
       body=`<div class="k-vwx"><div class="k-now">${wxIcon(c.iconCode)}<div class="k-tmp">${Math.round(c.temperatureValue)}°</div><div><div class="k-ph">${esc(S.wloc.name)} · ${esc(c.phrase||'')}</div>
         <div class="k-dt">체감 ${esc(c.realFeel||'')} · 습도 ${esc(x.humidity||'')} · 바람 ${esc(x.wind||'')}${aq?` · 미세먼지 ${esc(aq.category)}`:''}${x.uv?` · 자외선 ${esc(x.uv.category)}`:''}</div>
         ${tips.length?`<div class="k-chips" style="margin-top:10px">${tips.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>
-        <div class="k-wdays">${D.slice(0,7).map(d=>`<div><small>${esc(d.shortDayOfWeek||'')} ${esc(d.shortDisplayDate||'')}</small>${wxIcon(d.day.icon)}<b>${esc(d.day.displayTemperature)} / ${esc(d.night.displayTemperature)}</b><small>비 ${d.day.rainProbabilityValue}%</small></div>`).join('')}</div>${WX.src==='kma'?`<div class="k-dt">기상청 단기예보${WX.kmaBase?' · '+esc(WX.kmaBase)+' 발표':''}</div>`:''}</div>`}
+        ${wxHours()}<div class="k-wdays">${D.slice(0,7).map(d=>`<div><small>${esc(d.shortDayOfWeek||'')} ${esc(d.shortDisplayDate||'')}</small>${wxIcon(d.day.icon)}<b>${esc(d.day.displayTemperature)} / ${esc(d.night.displayTemperature)}</b><small>비 ${d.day.rainProbabilityValue}%</small></div>`).join('')}</div>${WX.src==='kma'?`<div class="k-dt">기상청 단기예보${WX.kmaBase?' · '+esc(WX.kmaBase)+' 발표':''}</div>`:''}</div>`}
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='calendar'){
     const v=CAL.view||{y:now.getFullYear(),m:now.getMonth()},today=ymd(now);
-    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>${CAL.emo?'<button class="k-b k-pri" data-k="ckemodone">완료</button>':'<button class="k-b" data-k="calk">꾸미기</button>'}`;
+    tools=`<button class="k-b" data-k="calm" data-d="-1" aria-label="이전 달">◀</button><button class="k-b" data-k="calm" data-d="0">오늘</button><button class="k-b" data-k="calm" data-d="1" aria-label="다음 달">▶</button><button class="k-b" data-k="calref">새로고침</button>${CAL.emo?'<button class="k-b k-pri" data-k="ckemodone">완료</button>':'<button class="k-b" data-k="ckemo">이모지</button><button class="k-b" data-k="calk">꾸미기</button>'}`;
     const g=monthGrid(v.y,v.m,d=>{if(!d)return'<div class="k-blank"></div>';const ev=dayEvents(d);
       const K=ck(),em=(K.em||{})[ymd(d)];
       return`<div class="${ymd(d)===today?'k-now':''}" data-cd="${ymd(d)}"><span class="k-d ${d.getDay()===0?'k-sun':d.getDay()===6?'k-sat':''}">${d.getDate()}</span>${em?`<i class="k-cem">${esc(em)}</i>`:''}${ev.slice(0,3).map(e=>`<em class="${e.dd?'k-ddv':''}" title="${esc(e.title)}">${e.all?'':esc(hm(e.s).replace('오전 ','').replace('오후 ',''))+' '}${esc(e.title)}</em>`).join('')}${ev.length>3?`<em>+${ev.length-3}</em>`:''}</div>`},
@@ -5017,7 +5139,8 @@ function renderPane(p){
     tools=`<button class="k-b" data-k="ttx">날짜별 변경</button><button class="k-b ${ttEdit?'k-on':''}" data-k="ttedit">${ttEdit?'편집 끝':'편집'}</button>`;
     const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7)+(now.getDay()===6||now.getDay()===0?7:0));
     const WX=[0,1,2,3,4].map(d=>{const x=new Date(mon);x.setDate(mon.getDate()+d);return ttxOf(x)});
-    body=`<table class="k-ttb"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}">${d}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}">${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}">${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+    const ttW=Math.max(2,...S.tt.d.flat().map(x=>String(x||'').length),...WX.flatMap(X=>X?[...(X.t==='swap'?(X.d||[]):[])].map(x=>String(x||'').length):[]));
+    body=`<table class="k-ttb" style="--w:${Math.min(5,ttW)};--n:${S.tt.p.length}"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}">${d}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}">${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}">${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
     ${ttEdit?`<div class="k-row" style="margin-top:10px"><button class="k-b" data-k="ttadd">+ 교시</button><button class="k-b" data-k="ttdel">− 마지막 교시</button></div>`:''}${ttxList()}`;
   }
   if(ty==='memo'){
@@ -5195,8 +5318,8 @@ function act(k,el){
     case 'wxfind':wxFind();break;
     case 'kmasave':{const v=(q('#k-kmaK').value||'').trim();S.kmaKey=v||undefined;if(!v)delete S.kmaKey;save();dlgSnap=JSON.stringify(S);WX.kmaErr='';set('#k-kmaE',v?'확인 중…':'');
       wxWeb(true).then(()=>{if(q('#k-dlg').hidden)return;const ok=WX.src==='kma';set('#k-kmaE',!v?'':ok?'연결됨':'기상청 연결 안 됨: '+(WX.kmaErr||''));const e=q('#k-kmaE');if(e)e.style.color=ok?'var(--muted)':''});break}
-    case 'wxpickw':S.wloc={key:el.dataset.lat+','+el.dataset.lon,lat:+el.dataset.lat,lon:+el.dataset.lon,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWeb(true);break;
-    case 'wxhere':if(!navigator.geolocation){toast('위치 정보 미지원');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치 권한 필요'),{maximumAge:36e5,timeout:10000});break;
+    case 'wxpickw':S.wloc={key:el.dataset.lat+','+el.dataset.lon,lat:+el.dataset.lat,lon:+el.dataset.lon,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=WX.hr=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWeb(true);break;
+    case 'wxhere':if(!navigator.geolocation){toast('위치 정보 미지원');break}set('#k-wxE','위치 찾는 중…');navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);S.wloc={key:la+','+lo,lat:la,lon:lo,name:'지금 있는 곳'};WX.cur=WX.day=WX.hr=null;save();q('#k-dlg').hidden=true;wxWeb(true)},()=>set('#k-wxE','위치 권한 필요'),{maximumAge:36e5,timeout:10000});break;
     case 'mealschool':openMealSchool();break;
     case 'mschfind':mealSchFind();break;
     case 'mschpick':S.msch={a:el.dataset.a,s:el.dataset.s,n:el.dataset.n};save();q('#k-dlg').hidden=true;mealSync(true);break;
@@ -5209,7 +5332,7 @@ function act(k,el){
     case 'bkout':bkExport();break;
     case 'bkin':pickFiles('backup');break;
     case 'wxload':wxLoadOnce();break;
-    case 'wxpick':S.wloc={key:el.dataset.key,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWant();renderWx();break;
+    case 'wxpick':S.wloc={key:el.dataset.key,name:el.dataset.n.slice(0,16)};WX.cur=WX.day=WX.hr=null;WX.st='wait';save();q('#k-dlg').hidden=true;wxWant();renderWx();break;
     case 'appclose':closeLocalApp();break;
     case 'roster':openRoster();break;
     case 'rsel':rDraft();save();openRoster(el.dataset.id);break;
@@ -5262,6 +5385,7 @@ function act(k,el){
     case 'wreset':S.layout=DEF_LAYOUT();S.wd={};save();layoutHome();break;
     /* 나란히 보기 */
     case 'dual':openPick();break;
+    case 'dtools':{const sl=q('#sList');if(sl&&sl.value&&CL().curId!==sl.value)CL().pick(sl.value)}dTools=!dTools;ttEdit=false;showPanes();break;
     case 'pick':q('#k-dlg').hidden=true;location.hash=hashOf([panes[0],el.dataset.m2]);break;
     case 'single':location.hash=panes[0];break;
     case 'swap':location.hash=hashOf([panes[1],panes[0]]);break;
@@ -5288,7 +5412,7 @@ function act(k,el){
     case 'ckphx':{const K=ckW(),v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()};K.ph=K.ph||{};delete K.ph[v.y+'-'+String(v.m+1).padStart(2,'0')];save();ckRefresh();openCalk();break}
     case 'ckemo':q('#k-dlg').hidden=true;dlgSnap=null;CAL.emo=true;ckRefresh();break;
     case 'ckemodone':CAL.emo=false;ckRefresh();break;
-    case 'ckemoset':case 'ckemoin':{const v=el.dataset.k==='ckemoin'?(q('#k-ckE').value||'').trim():el.dataset.v;const K=ckW();K.em=K.em||{};if(v)K.em[el.dataset.d]=v;else delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
+    case 'ckemoset':{const v=el.dataset.v;emoUse(v);const K=ckW();K.em=K.em||{};if(v)K.em[el.dataset.d]=v;else delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
     case 'ckemox':{const K=ckW();K.em=K.em||{};delete K.em[el.dataset.d];save();q('#k-dlg').hidden=true;dlgSnap=null;ckRefresh();break}
     case 'calref':if(CAL.mcp){CAL.mcp.invalidate('Notion','notion-calendar-list-events').catch(()=>{});toast('Notion 캘린더 새로고침')}else toast(calStatusText());break;
     case 'calload':calLoadOnce();break;
@@ -5480,7 +5604,7 @@ const CK_COL=[['today','오늘'],['ev','일정'],['sun','일요일'],['sat','토
 function ck2css(K){let o='';const c=K.c||{};if(c.today)o+=`--ck-today:${c.today};`;if(c.ev)o+=`--ck-ev:${c.ev};`;if(c.sun)o+=`--ck-sun:${c.sun};`;if(c.sat)o+=`--ck-sat:${c.sat};`;
   if(K.f!=null&&K.f>=0){const f=allFonts()[K.f];if(f)o+=`--ck-font:${famOf(f).replace(/"/g,"'")};`}if(K.sz)o+=`--ck-sz:${K.sz};`;return o}
 function ck2cls(K){return['k-ck',K.rad?'k-crad-'+K.rad:'',K.bd?'k-cbd':''].join(' ')}
-function ckRefresh(){if(panes.includes('calendar'))renderPane('calendar')}
+function ckRefresh(){if(panes.includes('calendar'))renderPane('calendar');renderCalTile()}
 function openCalk(){
   const K=ck(),c=K.c||{},v=CAL.view||{y:new Date().getFullYear(),m:new Date().getMonth()},ym=v.y+'-'+String(v.m+1).padStart(2,'0'),ph=(K.ph||{})[ym];
   const row=(lab,html)=>`<div class="k-prow"><span class="k-plab">${lab}</span>${html}</div>`;
@@ -5499,11 +5623,25 @@ function openCalk(){
   dlg('캘린더 꾸미기','닫기','ckok',false);
 }
 const CK_EMO=['🎂','🎉','🎄','🎃','🌸','☀️','🍂','❄️','⭐','❤️','📚','✏️','🏃','⚽','🎨','🎵','🚌','🏫','📝','🧪','🍱','🎁','🏖️','✅'];
+/* 이모지 전체 목록(이름은 한국어, emojibase-data · MIT)은 고르기 창을 처음 열 때만 받음 */
+let EMO=null;
+const emoLoad=async()=>EMO||(EMO=await fetch('emoji-ko.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
+const emoRec=()=>{try{const a=JSON.parse(localStorage.getItem('kb-emorec')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const emoUse=v=>{try{localStorage.setItem('kb-emorec',JSON.stringify([v,...emoRec().filter(x=>x!==v)].slice(0,16)))}catch(e){}};
 function openEmoPick(d){
-  const cur=(ck().em||{})[d];
-  q('#k-dBody').innerHTML=`<div class="k-ckemo">${CK_EMO.map(e=>`<button data-k="ckemoset" data-v="${e}" data-d="${d}" class="${cur===e?'k-on':''}">${e}</button>`).join('')}</div>
-    <div class="k-row" style="margin-top:12px;gap:8px"><input class="k-in" id="k-ckE" maxlength="4" style="flex:1;width:auto" value="${cur?esc(cur):''}"><button class="k-b" data-k="ckemoin" data-d="${d}">적용</button>${cur?`<button class="k-b" data-k="ckemox" data-d="${d}">삭제</button>`:''}</div>`;
-  const [y,m,dd]=d.split('-');dlg(`${+m}월 ${+dd}일`,'닫기','ckok',false);
+  const cur=(ck().em||{})[d],[y,m,dd]=d.split('-'),bt=(e,t)=>`<button data-k="ckemoset" data-v="${esc(e)}" data-d="${d}" title="${esc(t||'')}" aria-label="${esc(t||e)}" class="${cur===e?'k-on':''}">${esc(e)}</button>`;
+  q('#k-dBody').innerHTML=`<div class="k-row k-emoh"><input class="k-in" id="k-emoQ" type="search" placeholder="검색" aria-label="이모지 검색" autocomplete="off">${cur?`<button class="k-b" data-k="ckemox" data-d="${d}">${esc(cur)} 삭제</button>`:''}</div><div class="k-emot" id="k-emoT"></div><div class="k-emol" id="k-emoL"></div>`;
+  dlg(`${+m}월 ${+dd}일`,'닫기','ckok',false);
+  const L=q('#k-emoL'),T=q('#k-emoT'),Q=q('#k-emoQ'),sec=(n,a)=>a.length?`<section><h4>${n}</h4><div class="k-ckemo">${a.map(x=>bt(x[0],x[1])).join('')}</div></section>`:'';
+  const draw=()=>{const v=Q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),r=emoRec().map(e=>[e,'']);
+    if(!EMO){L.innerHTML=sec('자주 쓰는 이모지',CK_EMO.map(e=>[e,'']));return}
+    T.hidden=!!v.length;
+    if(v.length){const f=EMO.flatMap(g=>g[1].filter(x=>v.every(w=>x[1].toLowerCase().includes(w))));L.innerHTML=f.length?sec('검색 결과',f):'<p class="k-note">검색 결과 없음</p>'}
+    else L.innerHTML=sec('최근 사용',r)+EMO.map(g=>sec(g[0],g[1])).join('');
+    L.scrollTop=0};
+  T.onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=[...L.querySelectorAll('h4')].find(x=>x.textContent===b.textContent);if(h)L.scrollTop+=h.getBoundingClientRect().top-L.getBoundingClientRect().top};
+  Q.oninput=draw;draw();
+  emoLoad().then(()=>{if(q('#k-emoL')!==L)return;T.innerHTML=EMO.map(g=>`<button class="k-b" type="button">${g[0]}</button>`).join('');draw()}).catch(()=>{});
 }
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
 function openSetup(){
@@ -5573,7 +5711,7 @@ function tick(force){
   if(q('#k-vTime')){set('#k-vAp',ap);set('#k-vTime',hmv);set('#k-vSec',pad(now.getSeconds()));set('#k-vK',st.k);set('#k-vT',st.t?' · '+st.t:'');set('#k-vTo',sub);set('#k-vDate',fmtToday(now))}
   S.layout.forEach(x=>{if(x.m==='photo'&&!x.h){const t=tileOf(x.id);if(t)photoTick(t,S.wd[x.id]||instDef('photo'),false)}});
   const mi=h*60+now.getMinutes();
-  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(now.getHours()===0&&now.getMinutes()===0)calWant()}
+  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);if(now.getHours()===0&&now.getMinutes()===0)calWant()}
 }
 
 /* ---------- 다꾸: 스티커 붙이기 ---------- */
@@ -5983,7 +6121,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.m==='apps')setLib(true);else if(t.dataset.m==='timer')openTimer();else location.hash=t.dataset.m;
 });
 document.addEventListener('change',e=>{
-  const s=e.target;if(!s.dataset||s.dataset.pane==null)return;
+  const s=e.target;if(s.id==='sList'){s.blur();CL().pick(s.value);return}
+  if(!s.dataset||s.dataset.pane==null)return;
   const p=[...panes];p[+s.dataset.pane]=s.value;location.hash=hashOf(p);
 });
 document.addEventListener('submit',e=>{
