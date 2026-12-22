@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>급식</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="급식">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>
+/* 아이폰은 홈 화면에 추가할 때 지금 주소(학교 포함)를 그대로 쓰도록 manifest를 뺌 */
+if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}
+</script>
+<style>
+@font-face{font-family:Pretendard;src:local("Pretendard Variable"),url(../PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root{--bg:#fff;--ink:#1b1d1f;--sub:#666c72;--line:#e3e5e8;--soft:#f3f4f5;--ac:#b4472e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--ink:#f0f1f2;--sub:#a0a6ac;--line:#303438;--soft:#222528;--ac:#f08a6c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{min-height:100vh;min-height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header button,footer button{min-height:44px}
+#school{font-weight:600;font-size:15px;color:var(--sub);text-align:left}
+#now{font-size:15px;font-weight:600;color:var(--ac)}
+nav{display:flex;align-items:center;margin:8px -8px 0}
+nav>button{width:40px;height:64px;display:grid;place-items:center;color:var(--sub);flex:none}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#days{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#days button{height:64px;border-radius:12px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#days b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#days .today,#days .today b{color:var(--ac)}
+#days .on{background:var(--soft)}
+#days .none b{opacity:.35}
+#view{flex:1;display:flex;flex-direction:column}
+main{flex:1;padding:28px 0 20px;touch-action:pan-y}
+.col h2{margin:0 0 16px;font-size:17px;font-weight:600;color:var(--sub)}
+.col.today h2{color:var(--ac)}
+ul{list-style:none;margin:0;padding:0}
+li{font-size:clamp(25px,7.2vw,32px);font-weight:650;line-height:1.3;padding:5px 0;letter-spacing:-.01em}
+li small{display:block;font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0;line-height:1.45}
+.cal{margin:18px 0 0;font-size:14px;color:var(--sub)}
+.msg{font-size:20px;font-weight:600;color:var(--sub);margin:0}
+footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var(--sub)}
+#alg{display:flex;align-items:center;gap:8px}
+#alg i{width:36px;height:22px;border-radius:11px;background:var(--line);position:relative}
+#alg i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+#alg[aria-checked=true] i{background:var(--ac)}#alg[aria-checked=true] i:after{left:17px}
+#pick h1{font-size:24px;margin:24px 0 16px}
+#pick form{display:flex;gap:8px}
+#pick select{height:50px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;font:inherit;font-size:16px;padding:0 8px}
+#pick input{flex:1;min-width:0;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px;font-size:17px}
+#pick form button{height:50px;padding:0 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600}
+#res button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
+#res small{display:block;font-size:14px;font-weight:400;color:var(--sub);margin-top:2px}
+#perr{color:var(--sub);font-size:15px}
+/* 넓은 화면: 한 주를 한꺼번에 */
+@media(min-width:900px){
+  #app{max-width:1500px;padding-left:40px;padding-right:40px}
+  #pick{max-width:560px;margin:0 auto;width:100%}
+  #days{display:none}nav{justify-content:flex-end;margin:0;gap:4px}nav>button{height:44px}
+  main{display:grid;grid-template-columns:repeat(5,1fr);padding-top:16px}
+  .col{padding:20px 18px;border-left:1px solid var(--line)}.col:first-child{border-left:0}
+  .col.today{background:var(--soft);border-radius:14px;border-color:transparent}.col.today+.col{border-color:transparent}
+  li{font-size:clamp(19px,1.7vw,27px)}.msg{font-size:18px;font-weight:500}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="pick" hidden>
+    <h1>학교 선택</h1>
+    <form id="f"><select id="rg" aria-label="지역"></select><input id="q" type="search" aria-label="학교 이름" placeholder="학교 이름" autocomplete="off" enterkeyhint="search"><button>검색</button></form>
+    <p id="perr" role="status"></p><div id="res"></div>
+  </section>
+  <section id="view" hidden>
+    <header><button id="school" aria-label="학교 변경"></button><button id="now">오늘</button></header>
+    <nav><button id="prev" aria-label="이전 주"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="days"></div><button id="next" aria-label="다음 주"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+    <main id="m" aria-live="polite"></main>
+    <footer><button id="alg" role="switch"><i></i>알레르기 표시</button><span id="st" role="status"></span></footer>
+  </section>
+</div>
+<script>
+const $=s=>document.getElementById(s),API='https://open.neis.go.kr/hub/';
+const AL=['','난류','우유','메밀','땅콩','대두','밀','고등어','게','새우','돼지고기','복숭아','토마토','아황산류','호두','닭고기','쇠고기','오징어','조개류','잣'];
+const WD='일월화수목금토';
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+/* 주말이면 다음 월요일 */
+const base=()=>{const t=day(new Date()),w=t.getDay();return w===6?day(t,2):w===0?day(t,1):t};
+const mon=d=>day(d,1-d.getDay());
+
+let sch=null,sel=base(),alg=!!LS.get('meal-alg'),cache={},state={},opened=key(new Date());
+
+async function neis(path,p){
+  const r=await fetch(API+path+'?'+new URLSearchParams({Type:'json',pIndex:1,pSize:5,...p}),{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  const j=await r.json();if(j[path])return{n:j[path][0].head[0].list_total_count,row:j[path][1].row};
+  if(j.RESULT&&j.RESULT.CODE==='INFO-200')return{n:0,row:[]};throw new Error('neis')}
+
+function parse(r){return{c:String(r.CAL_INFO||'').replace(/\s*kcal/i,''),i:String(r.DDISH_NM||'').split(/<br\s*\/?>/i).map(x=>{
+  let a=[];
+  x=x.replace(/\(\s*\d[\d.,\s]*\)/g,m=>{a.push(...m.match(/\d+/g));return''}).replace(/((?:\d{1,2}\.)+\d{0,2})\s*$/,m=>{a.push(...m.match(/\d+/g));return''});
+  return[x.replace(/\(초\)|\*/g,'').replace(/\s+/g,' ').trim(),[...new Set(a)].map(n=>AL[+n]).filter(Boolean)]}).filter(x=>x[0])}}
+
+async function load(m){const w=key(m),s=sch;if(state[w]==='busy')return;state[w]='busy';render();
+  try{const {row}=await neis('mealServiceDietInfo',{ATPT_OFCDC_SC_CODE:s.a,SD_SCHUL_CODE:s.s,MMEAL_SC_CODE:2,MLSV_FROM_YMD:w,MLSV_TO_YMD:key(day(m,4))});
+    if(s!==sch)return;const o={};row.forEach(r=>o[r.MLSV_YMD]=parse(r));cache[w]=o;state[w]='ok';
+    const ks=Object.keys(cache).sort().slice(-8);cache=Object.fromEntries(ks.concat(w).map(k=>[k,cache[k]]));LS.set('meal-cache',{s:s.s,d:cache})}
+  catch(e){if(s!==sch)return;state[w]='err'}
+  render()}
+
+function body(d,W,w){const x=W&&W[key(d)];
+  if(x)return`<ul>${x.i.map(([n,a])=>`<li>${esc(n)}${alg&&a.length?`<small>${a.join(', ')}</small>`:''}</li>`).join('')}</ul>${x.c?`<p class="cal">${esc(x.c)} kcal</p>`:''}`;
+  return`<p class="msg">${W?'급식 없음':state[w]==='err'?'불러오기 실패':'불러오는 중'}</p>`}
+
+const wide=matchMedia('(min-width:900px)');
+function render(){if(!sch)return;const m=mon(sel),w=key(m),W=cache[w],t=key(new Date());
+  $('school').textContent=sch.n;$('alg').setAttribute('aria-checked',alg);
+  $('now').hidden=wide.matches?w===key(mon(base())):key(sel)===key(base());
+  const D=[0,1,2,3,4].map(i=>day(m,i));
+  $('days').innerHTML=D.map((d,i)=>`<button data-i="${i}" ${key(d)===key(sel)?'aria-current="date"':''} class="${key(d)===key(sel)?'on ':''}${key(d)===t?'today ':''}${W&&!W[key(d)]?'none':''}">${WD[d.getDay()]}<b>${d.getDate()}</b></button>`).join('');
+  $('m').innerHTML=(wide.matches?D:[sel]).map(d=>`<div class="col${key(d)===t?' today':''}"><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2>${body(d,W,w)}</div>`).join('');
+  $('st').innerHTML=state[w]==='err'?'<button id="re">다시 시도</button>':''}
+function go(d){sel=d;const m=mon(d);if(state[key(m)]!=='ok')load(m);else render()}
+const step=n=>{let d=day(sel,n);if(d.getDay()===6)d=day(d,2);if(d.getDay()===0)d=day(d,-2);go(d)};
+
+function setSch(s){sch=s;state={};const c=LS.get('meal-cache');cache=c&&c.s===s.s?c.d:{};LS.set('meal-school',s);
+  history.replaceState(null,'','?'+new URLSearchParams(s));$('pick').hidden=true;$('view').hidden=false;sel=base();go(sel)}
+function openPick(){$('view').hidden=true;$('pick').hidden=false;$('q').value='';$('res').innerHTML='';$('perr').textContent='';$('q').focus()}
+const RG='T10제주 B10서울 C10부산 D10대구 E10인천 F10광주 G10대전 H10울산 I10세종 J10경기 K10강원 M10충북 N10충남 P10전북 Q10전남 R10경북 S10경남'.split(' ');
+$('rg').innerHTML=RG.map(x=>`<option value="${x.slice(0,3)}">${x.slice(3)}</option>`).join('');
+$('f').onsubmit=async e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;$('res').innerHTML='';$('perr').textContent='검색 중';
+  try{const {n,row}=await neis('schoolInfo',{SCHUL_NM:v,ATPT_OFCDC_SC_CODE:$('rg').value});$('perr').textContent=!n?'검색 결과 없음':n>row.length?`${n}곳 중 ${row.length}곳 표시 · 학교 이름을 더 길게 입력`:'';
+    row.forEach(r=>{const b=document.createElement('button');b.innerHTML=esc(r.SCHUL_NM)+`<small>${esc(r.ORG_RDNMA||r.LCTN_SC_NM||'')}</small>`;b.onclick=()=>setSch({a:r.ATPT_OFCDC_SC_CODE,s:r.SD_SCHUL_CODE,n:r.SCHUL_NM});$('res').append(b)})}
+  catch(e){$('perr').textContent='나이스 연결 실패'}};
+
+$('school').onclick=openPick;$('now').onclick=()=>go(base());
+$('prev').onclick=()=>go(day(sel,-7));$('next').onclick=()=>go(day(sel,7));
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)go(day(mon(sel),+b.dataset.i))};
+$('alg').onclick=()=>{alg=!alg;LS.set('meal-alg',alg);render()};
+$('st').onclick=()=>load(mon(sel));wide.onchange=render;
+let tx=null,ty=0;$('m').addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+$('m').addEventListener('touchend',e=>{if(tx===null||wide.matches)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))step(x<0?1:-1)},{passive:true});
+/* 다시 열거나 날이 바뀌면 새로 확인 */
+function wake(){if(document.hidden||!sch||$('view').hidden)return;const t=key(new Date());if(t!==opened){opened=t;sel=base()}state={};load(mon(sel))}
+document.addEventListener('visibilitychange',wake);setInterval(()=>{if(key(new Date())!==opened)wake()},60000);
+
+/* 학교: 주소 → 전에 고른 학교 → 같은 기기의 우리 반 보드 */
+const u=new URLSearchParams(location.search),bd=LS.get('kb-board-cache')||{},bl=LS.get('class-board-v1')||{};
+const s0=u.get('a')&&u.get('s')?{a:u.get('a'),s:u.get('s'),n:u.get('n')||'급식'}:LS.get('meal-school')||bd.msch||bl.msch;
+if(s0&&s0.a&&s0.s)setSch({a:s0.a,s:s0.s,n:s0.n});else openPick();
+</script>
+</body>
+</html>
