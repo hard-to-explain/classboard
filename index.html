@@ -571,13 +571,16 @@ document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInter
 .k-vbd h3{margin:0 0 8px;font:700 clamp(18px,1.6vw,24px) var(--hd);color:var(--acc)}
 .k-vbd section>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;font:clamp(17px,1.5vw,22px) var(--fb);border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}
 .k-vbd section>div.k-on{color:var(--acc);font-weight:700}.k-vbd em{font-style:normal;opacity:.6}
-.k-vmeal{display:grid;grid-template-columns:var(--cols);gap:clamp(6px,.8vw,14px);padding:0;height:100%;box-sizing:border-box}
-.k-vmeal label{display:grid;grid-template-rows:auto 1fr;gap:8px;font:700 max(18px,min(2.3cqw,5cqh))/1.2 var(--hd);text-align:center;min-height:0}
-.k-vmeal label.k-on span{color:var(--acc);font-size:1.25em}
-.k-vmeal label.k-on textarea{border-color:var(--acc);font-size:max(20px,min(calc(24cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))}
-.k-vmeal textarea{resize:none;font:600 max(18px,min(calc(16.2cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))/1.75 var(--hd);padding:.4em .2em;text-align:center;word-break:keep-all;min-height:200px;height:100%}
-@media(max-width:700px){.k-vmeal{grid-template-columns:1fr;height:auto}.k-vmeal textarea{font-size:22px;min-height:9em}}
+.k-vmeal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.8vw,14px);padding:0;height:100%;box-sizing:border-box}
+.k-vmeal label,.k-mday{display:grid;grid-template-rows:auto 1fr;gap:8px;font:700 max(18px,min(2.3cqw,5cqh))/1.2 var(--hd);text-align:center;min-height:0}
+.k-vmeal .k-on>span{color:var(--acc)}
+.k-mday{border:0;padding:0;background:none;color:inherit;cursor:pointer;min-width:0}
+.k-mday>div{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:.4em .2em;font:600 max(18px,min(calc(17.6cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))/1.75 var(--hd);word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;min-height:0}
+.k-mday:hover>div{border-color:var(--acc)}
+.k-dmeal[data-k]{cursor:pointer}
+.k-vmeal textarea{resize:none;font:600 max(18px,min(calc(17.6cqw/var(--w,7)),calc(80cqh/var(--n,7)/1.75)))/1.75 var(--hd);padding:.4em .2em;text-align:center;word-break:keep-all;min-height:200px;height:100%}
 @media(max-width:900px){.k-vmeal{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.k-vmeal{grid-template-columns:1fr;height:auto}.k-vmeal textarea,.k-mday>div{font-size:22px;min-height:9em}}
 #k-tray .k-bi svg{width:22px;height:22px}
 /* 통합 설정 창 */
 .k-pan .k-box{width:min(680px,100%);height:min(760px,90vh);align-content:start}
@@ -4856,7 +4859,7 @@ function renderBd(){const el=q('#k-hBd');if(!el)return;const L=bdList();let h;
     else{const up=L.slice(0,4);h=`<div class="k-h"><span class="k-ha">다가오는 생일</span></div><div class="k-mid k-end"><div class="k-big k-bdn">${esc(up[0].name)}</div><div class="k-sub">${up[0].d.getMonth()+1}월 ${up[0].d.getDate()}일 · D-${up[0].n}</div></div>${up.length>1?`<ul>${up.slice(1).map(x=>`<li><span>${esc(x.name)}</span><b>${x.d.getMonth()+1}/${x.d.getDate()}</b></li>`).join('')}</ul>`:''}`}}
   el.innerHTML=h}
 /* ---------- 급식: 메뉴표 사진을 Claude가 읽어서 날짜별로 저장 ---------- */
-let MEALW=0,MEALBUSY=false;
+let MEALW=0,MEALBUSY=false,mealDay='',mealEd=false;
 function mealMon(){const d=new Date();d.setHours(0,0,0,0);const w=d.getDay();d.setDate(d.getDate()-(w===0?6:w-1)+(w===6||w===0?7:0)+MEALW*7);return d}
 function mealPick(){const M=S.meal||{},now=new Date(),t=new Date(now);t.setHours(0,0,0,0);const late=now.getHours()*60+now.getMinutes()>=13*60+30;
   for(let i=late?1:0;i<15;i++){const d=new Date(t);d.setDate(d.getDate()+i);const k=ymd(d);if(M[k]&&M[k].length)return{d,k,i}}return null}
@@ -5045,7 +5048,7 @@ function route(){
   /* 체크리스트 + 타이머 나란히: 체크리스트 앱의 '같이 보기' 화면(왼쪽 타이머 · 오른쪽 명단) */
   if(uniq.length===2&&uniq.includes('checklist')&&uniq.includes('timer')){const C=CL();if(C&&C.openDuo&&C.lists.length){panes=[];showPanes();C.openDuo();history.replaceState(null,'',location.pathname+location.search);return}}
   if(uniq.length!==2)dTools=false;
-  panes=uniq;ttEdit=false;
+  panes=uniq;ttEdit=false;mealDay='';mealEd=false;
   if(panes.includes('calendar')&&!CAL.view){const n=new Date();CAL.view={y:n.getFullYear(),m:n.getMonth()}}
   showPanes();calWant();
 }
@@ -5111,10 +5114,13 @@ function renderPane(p){
   if(ty==='meal'){
     tools=`<button class="k-b" data-k="mealw" data-d="-1" aria-label="이전 주">◀</button><button class="k-b" data-k="mealw" data-d="0">이번 주</button><button class="k-b" data-k="mealw" data-d="1" aria-label="다음 주">▶</button>${WEB?`<button class="k-b" data-k="mealschool">${S.msch?esc(S.msch.n):'학교 정하기'}</button>${S.msch?'<button class="k-b k-pri" data-k="mealsync">새로 불러오기</button>':''}`:`<button class="k-b k-pri" data-k="mealphoto">${MEALBUSY?'읽는 중':'메뉴표 사진 넣기'}</button>`}`;
     const mon=mealMon(),td=ymd(now),M=S.meal||{};
-    if(panes.length===2&&!dTools){const d=now.getDay()%6?now:mon,L=(M[ymd(d)]||[]).filter(x=>String(x).trim());
-      pt.innerHTML='';pb.innerHTML=`<div class="k-dmeal" style="--n:${Math.max(4,L.length)};--w:${Math.max(6,...L.map(x=>String(x).length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):'<p class="k-ph">급식 없음</p>'}</div>`;return}
+    const dual=panes.length===2,big=(d,act)=>{const L=(M[ymd(d)]||[]).filter(x=>String(x).trim());return`<div class="k-dmeal" ${act} style="--n:${Math.max(4,L.length)};--w:${Math.max(6,...L.map(x=>String(x).length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):'<p class="k-ph">급식 없음</p>'}</div>`};
+    if(dual&&!dTools){pt.innerHTML='';pb.innerHTML=big(now.getDay()%6?now:mon,'');return}
+    /* 날짜를 누르면 그날만 크게, 다시 누르면 한 주 */
+    if(!dual&&mealDay){pt.innerHTML='<button class="k-b" data-k="mealday" data-d="">한 주 보기</button>';pb.innerHTML=big(new Date(mealDay+'T00:00'),'data-k="mealday" data-d=""');return}
+    const edit=dual||mealEd;if(!dual)tools+=`<button class="k-b ${mealEd?'k-on':''}" data-k="mealed">${mealEd?'편집 끝':'편집'}</button>`;
     const mw=Math.min(7,Math.max(5,...[0,1,2,3,4].flatMap(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return(M[ymd(d)]||[]).map(x=>String(x).length)}))),mn=Math.max(6,...[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return(M[ymd(d)]||[]).reduce((a,x)=>a+Math.ceil(String(x).length/9),0)}));
-    body=`<div class="k-vmeal" style="--w:${mw};--n:${mn};--cols:${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return ymd(d)===td?'minmax(0,1.45fr)':'minmax(0,1fr)'}).join(' ')}">${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);return`<label class="${k===td?'k-on':''}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><textarea class="k-in" data-meal="${k}" spellcheck="false">${esc((M[k]||[]).join('\n'))}</textarea></label>`}).join('')}</div>`;
+    body=`<div class="k-vmeal" style="--w:${mw};--n:${mn}">${[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);if(!edit)return`<button class="k-mday ${k===td?'k-on':''}" data-k="mealday" data-d="${k}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><div>${(M[k]||[]).map(x=>esc(x)).join('<br>')}</div></button>`;return`<label class="${k===td?'k-on':''}"><span>${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</span><textarea class="k-in" data-meal="${k}" spellcheck="false">${esc((M[k]||[]).join('\n'))}</textarea></label>`}).join('')}</div>`;
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='weather'){
@@ -5306,6 +5312,8 @@ function act(k,el){
     case 'set':openLook('lay');break;
     case 'ptab':openLook(el.dataset.v);break;
     case 'bdroster':{const R=rosterOf('checklist');openRoster(R&&R.id);break}
+    case 'mealday':mealDay=el.dataset.d||'';renderPane('meal');break;
+    case 'mealed':mealEd=!mealEd;renderPane('meal');break;
     case 'mealw':MEALW=+el.dataset.d===0?0:MEALW+(+el.dataset.d);renderPanes();break;
     case 'mealphoto':if(!MEALBUSY)pickFiles('meal',null,true);break;
     case 'capsv':S.caps=el.dataset.v==='1';save();applyLook();openLook();break;
@@ -6164,7 +6172,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zy]$/i.test(e.key)){const a=document.activeElement,tag=a&&a.tagName;
     if((a&&a.id==='k-memoE')||(tag!=='INPUT'&&tag!=='TEXTAREA'&&!(a&&a.isContentEditable)&&!oldOpen())){e.preventDefault();if(e.key.toLowerCase()==='y'||e.shiftKey)hRedo();else hUndo();return}}
   if(oldOpen())return;
-  if(e.key==='Escape'){if(!q('#k-dlg').hidden)dlgCancel();else if(libOpen)setLib(false);else if(panes.length)location.hash='';else if(deco)setDeco(false);else if(editing){editing=false;layoutHome()}return}
+  if(e.key==='Escape'){if(!q('#k-dlg').hidden)dlgCancel();else if(libOpen)setLib(false);else if(mealDay&&panes.length===1){mealDay='';renderPane('meal')}else if(panes.length)location.hash='';else if(deco)setDeco(false);else if(editing){editing=false;layoutHome()}return}
   const ae=document.activeElement;
   if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   if(deco&&selSk&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();S.stk=S.stk.filter(x=>x.id!==selSk);selSk=null;save();renderStickers();renderDecoTray();return}
