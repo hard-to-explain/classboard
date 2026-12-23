@@ -1070,9 +1070,9 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex:1;min-height:0;text-align:center;font:max(12px,min(4.4cqw,6.4cqmin))/1 var(--fb);font-variation-settings:'wght' 560;margin-top:.4em}
 .k-calg span{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
 .k-calg span i{font-style:normal;display:grid;place-items:center;width:2em;height:2em;border-radius:50%}
-.k-calg u{text-decoration:none;font-size:.85em;line-height:1.05;pointer-events:none}
-.k-calg span:has(u){flex-direction:column}.k-calg span:has(u) i{font-size:.58em;width:1.8em;height:1.45em;border-radius:1em}
-.k-calg .k-ev:has(u) i::after{left:auto;right:-3px;bottom:50%}
+/* 이모지는 숫자 크기·자리를 건드리지 않고 숫자 바로 위에 작게 */
+.k-calg u{position:absolute;left:50%;bottom:calc(50% + .76em);transform:translateX(-50%);z-index:1;text-decoration:none;font-size:.62em;line-height:1;white-space:nowrap;pointer-events:none}
+.k-calg .k-now u{bottom:calc(50% + 1.05em)}
 .k-calg .k-dw{opacity:.5;font-size:.85em}
 .k-calg .k-sun{color:#e5484d}
 .k-calg .k-now i{background:var(--acc);color:var(--acc-on)}
@@ -6095,7 +6095,7 @@ function tileOver(t){
     if(r.bottom>R.bottom-3||r.right>R.right-3||r.top<R.top+2||r.left<R.left+2)return true;
   }
   /* 큰 덩어리끼리 겹치면 넘친 것으로 봄 (시계 숫자와 옆 글씨 등) */
-  const parts=[...t.querySelectorAll('*')].filter(e=>!e.closest('.k-fithide,.k-ed')&&(e.matches('.k-big,.k-hbar,.k-go')||(!e.closest('.k-big')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())))&&e.getClientRects().length);
+  const parts=[...t.querySelectorAll('*')].filter(e=>!e.closest('.k-fithide,.k-ed,.k-calg u')&&(e.matches('.k-big,.k-hbar,.k-go')||(!e.closest('.k-big')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())))&&e.getClientRects().length);
   for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=parts[i],b=parts[j];if(a.contains(b)||b.contains(a))continue;
     const p=ext(a),q2=ext(b);if(!p.width||!q2.width)continue;
     const tv=Math.max(3,.18*Math.min(p.height,q2.height));if(p.left<q2.right+10&&q2.left<p.right+10&&p.top<q2.bottom-tv&&q2.top<p.bottom-tv)return true}
