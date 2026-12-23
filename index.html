@@ -2284,17 +2284,19 @@ function civTL(){
   if(T.ended){ CIV.S=null; return {ph:'done',cycle:CIV.cycle||2,lv:5,p:1,k:1}; }
   if(!run && (!CIV.S || T.remain>=T.dur)){ CIV.S=null; return {ph:'idle'}; }
   const now=performance.now(), rem=Math.max(0,tLeft()), dur=Math.max(T.dur||1,rem);
-  const Da=Math.min(40000,Math.max(6000,dur*.15)), Dt=Math.min(40000,Math.max(7000,dur*.17)), Hm=Math.min(12000,Math.max(4000,dur*.08)), E=Math.min(14000,Math.max(8000,dur*.12));
+  const Da=Math.min(40000,Math.max(6000,dur*.15)), Dt=Math.min(40000,Math.max(7000,dur*.17)), Hm=Math.min(12000,Math.max(4000,dur*.08)), E=Math.min(14000,Math.max(8000,dur*.12)), Dq=Math.min(12000,Math.max(6000,dur*.06)), Dn=Da*.9;   // Dq: 축구하다 화면에 부딪히는 앞부분
   let S=CIV.S; if(!S){ civReset(); S=CIV.S={u:0,st:'pre',k:0,last:now,long:(T.dur||0)>=180000}; }
   const dt=run?Math.max(0,Math.min(250,now-S.last)):0; S.last=now;
   // 문명이 커 가는 구간은 남은 시간에 맞춰 늘었다 줄었다 하고, 깨달음·탈출 시도 장면은 늘 제 속도로 흘러감 (시간을 더해도 느려지거나 멈추지 않음)
   if(dt>0){
-    if(S.st==='pre'){ const left=rem-(Da+Dt+Hm+E); if(left<=0||S.u>=.9999){ S.st='aware'; S.k=0; } else S.u=Math.min(.9999,S.u+dt*(1-S.u)/left); }
+    if(S.st==='pre'){ const left=rem-(Dq+Dn+Dt+Hm+E); if(left<=0||S.u>=.9999){ S.st='kick'; S.k=0; } else S.u=Math.min(.9999,S.u+dt*(1-S.u)/left); }
+    else if(S.st==='kick'){ S.k+=dt/Dq*Math.max(1,(Dq*(1-S.k)+Dn+Dt+Hm*.5+E)/Math.max(1,rem)); if(S.k>=1){ S.st='aware'; S.k=.1; } }
     else if(S.st==='aware'){ S.k+=dt/Da*Math.max(1,(Da*(1-S.k)+Dt+Hm*.5+E)/Math.max(1,rem)); if(S.k>=1){ S.st='try'; S.k=0; } }
     else if(S.st==='try'){ S.k+=dt/Dt*Math.max(1,(Dt*(1-S.k)+Hm*.5+E)/Math.max(1,rem)); if(S.k>=1){ S.st='hack'; S.k=0; } }
     else if(S.st==='hack'){ const left=rem-E; if(left<=0){ S.st='esc'; S.k=0; } else { if(S.k>.45&&left>(1-S.k)*Hm*2.5+3000){ S.k=.2+Math.random()*.1; S.fail=now; } S.k=Math.min(1,S.k+dt*(1-S.k)/left); S.kMax=Math.max(S.kMax||0,S.k); } }
     else if(S.st==='esc') S.k=Math.min(1,S.k+dt*(1-S.k)/Math.max(1,rem)); }
   const FC=S.long?3:2;
+  if(S.st==='kick') return {ph:'aware',cycle:FC,lv:5,p:1,k:0,q:Math.min(1,S.k)};
   if(S.st==='aware') return {ph:'aware',cycle:FC,lv:5,p:1,k:Math.min(1,S.k)};
   if(S.st==='try') return {ph:'try',cycle:FC,lv:5,p:1,k:Math.min(1,S.k)};
   if(S.st==='hack') return {ph:'hack',cycle:FC,lv:5,p:1,k:S.k};
@@ -2336,7 +2338,7 @@ const SOL=new Map(); const S1=col=>{ let v=SOL.get(col); if(!v){ v={all:solid(co
 function drawMan(c,sx,sy,pu,o){ const cam=camFor(sx,sy,pu,7), eye=cam.eye, L=[], oo=OUT[o.lv||0], sd=o.seed||0, robot=!!o.robot;
   const sh=robot?'#9aa3ad':(o.shirt||oo.sh[sd%oo.sh.length]), pa=robot?'#7d8794':oo.pa[sd%oo.pa.length];
   const ape=!!o.ape&&!robot, tx=manTex(robot?'#c7d0dc':ape?['#4a3324','#3a2a1e','#5a3c28'][sd%3]:SKINS[sd%4],HAIRS[(sd>>2)%5],sh,pa,robot,ape);
-  const root=mchain(M3.ry(o.yaw||0),M3.tr(0,o.y||0,0)), sw=Math.sin(o.ph||0)*(o.walk||0);
+  const root=mchain(M3.ry(o.yaw||0),M3.tr(0,o.y||0,0),M3.rx(o.pitch||0)), sw=Math.sin(o.ph||0)*(o.walk||0);
   if(o.sit) [-1,1].forEach(d=>{ addBox(L,mchain(root,M3.tr(d*1.1,1.4,1.4)),1.8,1.8,4.2,tx.pants,eye); });
   else [-1,1].forEach(d=>addBox(L,mchain(root,M3.tr(d*1.1,5,0),M3.rx(d*sw*.8+(d>0&&o.kick?o.kick:0)),M3.tr(0,-2.5,0)),1.8,5,1.8,tx.pants,eye));
   const T0=mchain(root,M3.tr(0,o.sit?-3.2:0,0),M3.rx((o.lean||0)+(ape?.22:0)));
@@ -2462,7 +2464,7 @@ function civLife(Wd,t,now,dt){ const {W,s}=Wd, lv=CIV.lv;
     if(b.leave){ const out=b.x<W/2?-80*s:W+80*s; b.dir=Math.sign(out-b.x); b.x+=b.dir*50*s*dt; b.ph+=dt*7; b.mv=1; if(Math.abs(out-b.x)<10*s) b.gone=1; return; }
     else if(b.kind==='cow'){ if(now>b.wait){ b.tx=W*(.08+Math.random()*.84); b.wait=now+5000+Math.random()*5000; } const dx=b.tx-b.x; b.mv=Math.abs(dx)>2*s?1:0; if(b.mv){ b.x+=Math.sign(dx)*Math.min(Math.abs(dx),12*s*dt); b.dir=Math.sign(dx); b.ph+=dt*5; } } });
   const rising=CIV.slots.filter(sl=>{ const f=slotF(sl,t); return f>0&&f<1; });
-  CIV.people.forEach((p,i)=>{ if(p.gone) return; const o=p.pose={}; let tx=p.tx, tz=p.z, sp=30*s, face=null;
+  CIV.people.forEach((p,i)=>{ if(p.gone||(t.q!=null&&CIV.story&&CIV.story.kick.includes(p))) return; const o=p.pose={}; let tx=p.tx, tz=p.z, sp=30*s, face=null;
     if(p.nextJob && (t.ph!=='build'||t.p>=p.swapAt)){ p.job=p.nextJob; p.nextJob=null; p.lvShown=CIV.lv; p.robot=p.job==='robot'; p.state=0; p.wait=0; p.y=0; p.ride=false; p.cart=false; const [X,Y]=wpt(Wd.g,p.x,6*s,p.z); for(let q=0;q<6;q++) CIV.parts.push({x:X+(Math.random()-.5)*12*s,y:Y-Math.random()*20*s,vx:0,vy:-12*s,life:0,max:500,col:'rgba(255,255,255,.8)',sz:2.5*s}); }
     if(t.ph==='hack'){ p.ride=false; p.cart=false; p.y=0; civMove(p,W*.36+((p.seed%9)-4)*15*s+(p.seed%2?8*s:0),(2+p.seed%3*3)*s,40*s,dt,Math.PI+((p.seed%3)-1)*.3,now); if(!p.moving){ o.aL=-.3; o.hx=Math.sin(now/300+p.seed)*.15; } return; }
     if(t.ph==='try'){ p.ride=false; p.cart=false; p.y=0; if(!p.wx) p.wx=W*(.1+.8*hsh(p.seed,1,2)); civMove(p,p.wx,(2+p.seed%3*3)*s,40*s,dt,0,now); if(!p.moving){ o.hx=-.15; o.tilt=Math.sin(now/700+p.seed)*.2; } return; }
@@ -2558,7 +2560,7 @@ function drawCivStage(S,now,bc,fc,W,H,sr){
   }
   else CIV.flashed=0;
   if(first){
-    if(t.ph==='build'||t.ph==='try'||t.ph==='hack') civLife(Wd,t,now,dt);
+    if(t.ph==='build'||t.ph==='try'||t.ph==='hack'||t.q!=null) civLife(Wd,t,now,dt);
     if(t.ph==='build'||t.ph==='try'||t.ph==='hack'||t.ph==='aware') civVeh(Wd,t,now,dt);
     if(t.ph==='attack'){ // 공포에 질려 도망
       CIV.people.forEach(p=>{ if(p.gone) return; p.pose={aL:-2.8,aR:-2.8,hx:-.4}; p.ride=false; p.cart=false; p.y=0;
@@ -2601,6 +2603,7 @@ function drawCivStage(S,now,bc,fc,W,H,sr){
   CIV.beasts.forEach(b=>items.push({z:b.z,fn:()=>{ const [X,Y]=wpt(g,b.x,0,b.z); drawBeast(c,X,Y,Wd.pu*(b.kind==='mammoth'?1.25:1),b.dir>0?Math.PI/2:-Math.PI/2,b.kind,b.ph,b.kind==='mammoth'?1:(b.mv||0),b.kind==='cow'&&!b.mv); }}));
   CIV.blocks.forEach(bl=>items.push({z:bl.z+.1,fn:()=>vbox(c,g,bl.x-7*s,0,bl.z,14*s,12*s,12*s,'#d8c08a')}));
   if(CIV.ball){ const B=CIV.ball, k=clamp01((now-B.t0)/1000), A=B.fp, Bp=B.tp; if(A&&Bp){ const x=A.x+(Bp.x-A.x)*k, z=A.z+(Bp.z-A.z)*k, y=Math.sin(k*Math.PI)*30*s; items.push({z:z-.1,fn:()=>{ const [X,Y]=wpt(g,x,y,z); c.fillStyle='#ffffff'; c.fillRect(X-3*s,Y-6*s,6*s,6*s); c.fillStyle='#222'; c.fillRect(X-1*s,Y-4*s,2*s,2*s); }}); } }
+  if(CIV.kb&&t.q!=null){ const B=CIV.kb; items.push({z:B.z-.1,fn:()=>{ const [X,Y]=wpt(g,B.x,B.y,B.z); drawSoccer(c,X,Y-4.4*s,4.4*s,B.rot); }}); }
   // 탈것
   (CIV.veh||[]).forEach(v=>items.push({z:v.z,fn:()=>{ const x=v.x, dir=v.dir;
     if(v.kind==='train'){ for(let i=0;i<4;i++) vbox(c,g,x-dir*i*50*s-(dir<0?46*s:0)*0,0,v.z,46*s,i?22*s:26*s,16*s,i?'#7a3a2a':'#2a2a2a'); vbox(c,g,x+(dir>0?30:10)*s,26*s,v.z+3*s,6*s,12*s,6*s,'#2a2a2a'); if(first&&Math.random()<.35){ const [X,Y]=wpt(g,x+(dir>0?33:13)*s,40*s,v.z+3*s); CIV.parts.push({x:X,y:Y,vx:-dir*30*s,vy:-30*s,life:0,max:1800,col:'rgba(220,220,220,.6)',sz:7*s,grow:1}); } }
@@ -2625,7 +2628,7 @@ function drawCivStage(S,now,bc,fc,W,H,sr){
     F.globalAlpha=fade*Math.max(0,1-k); F.fillStyle=q.col; if(q.rot!=null){ F.save(); F.translate(q.x,q.y); F.rotate(q.rot); F.fillRect(-q.sz/2,-q.sz/2,q.sz,q.sz*.7); F.restore(); } else F.fillRect(q.x-q.sz/2,q.y-q.sz/2,q.sz,q.sz); F.globalAlpha=fade; });
   if(CIV.flash>0){ F.fillStyle=`rgba(255,255,255,${CIV.flash})`; F.fillRect(0,0,W,H); if(first) CIV.flash=Math.max(0,CIV.flash-dt*2.5); }
   // 시대 이름
-  if(t.ph!=='done'&&W>=700){ const lab=(CIV.S&&CIV.S.long?(t.cycle===2?'유인원 문명 · ':t.cycle===3?'세 번째 문명 · ':''):(t.cycle===2?'두 번째 문명 · ':''))+ERA[lv]+' 시대'+(t.ph==='attack'?' · 침공':t.ph==='aware'?' · 이상한 벽':t.ph==='try'?' · 탈출 시도':t.ph==='hack'?' · 해킹':t.ph==='escape'?' · 탈출':'');
+  if(t.ph!=='done'&&W>=700){ const lab=(CIV.S&&CIV.S.long?(t.cycle===2?'유인원 문명 · ':t.cycle===3?'세 번째 문명 · ':''):(t.cycle===2?'두 번째 문명 · ':''))+ERA[lv]+' 시대'+(t.ph==='attack'?' · 침공':t.ph==='aware'?(t.q<.6?'':' · 이상한 벽'):t.ph==='try'?' · 탈출 시도':t.ph==='hack'?' · 해킹':t.ph==='escape'?' · 탈출':'');
     F.font=`${Math.max(12,7*s)}px "Gowun Dodum",sans-serif`; F.textAlign='left'; F.textBaseline='alphabetic'; const tw=F.measureText(lab).width; F.fillStyle='rgba(11,42,68,.5)'; F.fillRect(10,10,tw+14,Math.max(18,10*s)); F.fillStyle='#ffffff'; F.fillText(lab,17,10+Math.max(13,7.2*s)); }
   F.restore();
 }
@@ -2646,13 +2649,66 @@ const LAUGH=(now,sd,kind,face)=>{ const b=Math.abs(Math.sin(now/85+sd)), r=Math.
   if(kind===2) return {lean:.5+b*.15,hx:.3,aR:-.2+Math.sin(now/70+sd)*.55,aL:-.75,zL:.8,y:b*.3};                 // 무릎 치며
   if(kind===3) return {sit:true,lean:-.55-r*.2,hx:-.3,hy:r*.4,aL:-.9,aR:-.9,zL:.8,zR:-.8};                        // 바닥에 나뒹굴며
   return {lean:-.3-b*.15,hx:-.6,aL:-.6,aR:-.6,zL:.75,zR:-.75,y:b*.6}; };                                          // 고개 젖히고 깔깔
+/* 이야기 시작: 셋이 축구하다가 공이 앞으로 날아옴 → 주우러 뛰어옴 → 화면에 쿵, 뒤로 넘어짐 → 일어나서 두드려 봄 (t.q: 0→1) */
+function drawSoccer(c,x,y,r,rot){ c.save(); c.translate(x,y); c.fillStyle='#f7f7f4'; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.clip(); c.fillStyle='#23252b';
+  const pent=(px,py,pr,a)=>{ c.beginPath(); for(let i=0;i<5;i++){ const b=a+i/5*Math.PI*2; c.lineTo(px+Math.cos(b)*pr,py+Math.sin(b)*pr); } c.closePath(); c.fill(); };
+  c.save(); c.rotate(rot); pent(0,0,r*.36,0); c.strokeStyle='#23252b'; c.lineWidth=Math.max(.5,r*.05); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; pent(Math.cos(a)*r*.95,Math.sin(a)*r*.95,r*.36,a+Math.PI); if(r>8){ c.beginPath(); c.moveTo(Math.cos(a)*r*.36,Math.sin(a)*r*.36); c.lineTo(Math.cos(a)*r*.6,Math.sin(a)*r*.6); c.stroke(); } } c.restore();
+  c.fillStyle='rgba(20,30,50,.16)'; c.beginPath(); c.arc(0,0,r*1.02,0,7); c.arc(-r*.22,-r*.25,r*.95,0,7,true); c.fill(); c.restore(); }
+function civKick(Wd,t,now,first,S,ST,puTD){ const {W,H,s}=Wd, q=t.q, ds=BUD.ds||0, D=ST.D, [M1,M2]=ST.mates, lin=(a,b)=>clamp01((q-a)/(b-a)), z=5*s;
+  const RUN=.42, BONK=.585, face=(p,o)=>Math.atan2(o.x-p.x,(o.z-p.z)*1.4);
+  // 주고받기: 발견자 → 왼쪽 → 발견자 → 오른쪽 → (오른쪽이 세게 뻥)
+  const PS=[[D,M1],[M1,D],[D,M2]], P0=.075, PL=.075, pi=Math.floor((q-P0)/PL), pass=pi>=0&&pi<3?PS[pi]:null, pk=(q-P0)/PL-pi, FLY=P0+PL*3+.015;
+  if(first){ CIV.people.forEach(p=>{ if(!p.gone&&!ST.kick.includes(p)&&Math.abs(p.x-W*.5)<105*s&&p.z<13*s) p.z=Math.min(13*s,p.z+16*s*ds); });   // 다른 사람들은 공 차는 뒤쪽으로 비켜 다님
+    const kicker=pass?pass[0]:q>=P0+PL*3?M2:null, since=pass?pk*PL:q-(P0+PL*3);
+    const put=(p,x,zz)=>{ p.pose={}; p.y=0; p.alpha=1; p.ride=false; p.cart=false; civMove(p,x,zz,(q<P0?150:60)*s,ds,q<FLY?(p===D?face(p,pass&&pass[0]!==D?pass[0]:pass?pass[1]:M2):face(p,D)):0,now);
+      if(p===kicker&&since<.03) p.pose={kick:-1.3*(1-since/.03),aL:.5,aR:-.7,lean:-.12};
+      else if(!p.moving&&q<FLY) p.pose={aL:-.35,aR:-.35,lean:.08,y:Math.abs(Math.sin(now/170+p.seed))*.5}; };
+    put(M1,W*.5-58*s,z); put(M2,W*.5+58*s,z+2*s); if(q<RUN) put(D,W*.5,z);
+    if(q>=FLY){ if(q<RUN) D.pose=q<FLY+.05?{hx:-.35,aL:-.5,aR:-.5}:{hx:-.2,aR:-2.3,zR:.35,aL:-.2};   // 날아가는 공을 올려다봄
+      if(q>FLY+.03) M2.pose={aL:-2.75,aR:-2.75,zL:-1.05,zR:1.05,hx:q<BONK?-.1:.1};
+      M1.pose=q<BONK?{aR:-2.5+Math.sin(now/130)*.35,zR:.3}:q<.8?{aL:-2.2,aR:-2.2,zL:-.9,zR:.9,hx:-.1}:{tilt:Math.sin(now/600)*.2}; }
+    // 작게 주고받는 공
+    CIV.kb=null; if(q<FLY){ let x,zz=z,y=0; if(pass){ const [A,B]=pass, e=Math.min(1,pk*1.08), xa=A.x+Math.sign(B.x-A.x)*7*s, xb=B.x+Math.sign(A.x-B.x)*7*s; x=xa+(xb-xa)*e; zz=A.z+(B.z-A.z)*e; y=Math.sin(e*Math.PI)*9*s; ST.rot=(ST.rot||0)+Math.sign(B.x-A.x)*ds*14; }
+      else { const o=q<P0?D:M2, side=q<P0?-1:-1; x=o.x+side*7*s; zz=o.z; } CIV.kb={x,z:zz,y,rot:ST.rot||0}; ST.from={x,z:zz}; }
+    if(q>=BONK&&!ST.bonk) ST.bonk=now; }
+  // 앞으로 나온 발견자
+  const run=lin(RUN,BONK), a=q<BONK?Math.pow(run,1.15):q<.63?1-.2*ease(lin(BONK,.63)):q<.86?.8:.8+.2*ease(lin(.86,.93));
+  const out=q>=RUN, lift=2.2*Math.min(ease(lin(BONK+.01,.65)),1-ease(lin(.825,.93))), turn=1.12*Math.min(ease(lin(BONK+.012,.64)),1-.6*ease(lin(.725,.765))-.4*ease(lin(.8,.855)));   // 옆으로 비스듬히 넘어져야 누운 게 보임
+  if(first&&out) D.ph+=ds*(q<BONK?15:q>.86&&q<.93?8:0);
+  return {has:p=>p===D&&out,draw:F=>{
+    // 공: 붕 떠서 앞으로 → 통, 통 → 데굴데굴 → 넘어지면서 발에 차여 옆으로 굴러 나감
+    const ball=()=>{ if(q<FLY||!ST.from) return; const f=lin(FLY,.52), fx=W*.5+puTD*3.6; let b,h;
+      if(f<.6){ b=f/.6*.78; h=Math.sin(f/.6*Math.PI)*H*.42; } else if(f<.83){ const e=(f-.6)/.23; b=.78+e*.15; h=Math.sin(e*Math.PI)*H*.1; } else { const e=(f-.83)/.17; b=.93+.07*(1-(1-e)*(1-e)); h=Math.sin(Math.min(1,e*1.6)*Math.PI)*H*.025; }
+      const B=approach(Wd,ST.from,b,fx,puTD), r=(1.3+.25*b)*B.pu, g2=q>BONK?Math.pow(lin(BONK,.76),.8):0, off=g2*(W*.5+r*2); if(g2>=1) return;
+      if(h>2&&b>.3){ F.fillStyle='rgba(0,0,0,.16)'; F.beginPath(); F.ellipse(B.x,Math.min(B.y,H*.985),r*(1-.4*h/(H*.42)),r*.2,0,0,7); F.fill(); }
+      drawSoccer(F,B.x+off,B.y-r*1.15-h,r,f*17+off/r); };
+    if(!out){ ball(); return; }
+    const A=approach(Wd,D,a,W*.5,puTD), o={lv:D.lvShown??CIV.lv,seed:D.seed,yaw:0,ph:D.ph,walk:0};
+    if(q<BONK){ const lo=ease(lin(.52,BONK)); Object.assign(o,{walk:1.15,lean:.12+.3*lo,hx:.12+.3*lo,hy:.32*lo}); if(lo>0){ o.aR=-.5-.55*lo; o.aL=-.4*lo; } }   // 공만 보고 뜀
+    else if(q<.655){ o.yaw=turn; const e=lin(BONK,.655), hitP=clamp01(e/.12), fl=clamp01((e-.12)/.6), bn=clamp01((e-.72)/.28);      // 쿵! 고개가 젖혀지며 벌러덩
+      o.pitch=-(fl*fl)*1.42+Math.sin(bn*Math.PI)*.13; o.lean=.42*(1-hitP)-.1*Math.sin(fl*Math.PI); o.hx=.3-hitP*.8+fl*.45; o.aL=o.aR=-.6-1.3*Math.sin(Math.min(1,fl*1.2)*Math.PI*.6); o.zL=-.6*fl; o.zR=.6*fl; o.kick=-.9*Math.sin(fl*Math.PI); }
+    else if(q<.725){ const e=lin(.655,.725); Object.assign(o,{yaw:turn,pitch:-1.42,hx:-.05,hy:Math.sin(e*Math.PI*3)*.45,aL:-.6,aR:-.6,zL:-1.15,zR:1.15}); }                       // 누워서 어질어질
+    else if(q<.765){ const e=ease(lin(.725,.765)); Object.assign(o,{yaw:turn,pitch:-1.42*(1-e),lean:.25*e,hx:.2*e,aL:-.6+.9*e,aR:-.6+.9*e,sit:e>.45}); }                         // 상체 일으키기
+    else if(q<.825) Object.assign(o,{yaw:turn,sit:true,lean:.08,hx:.2,hy:Math.sin(now/95)*.3,aR:-2.45+Math.sin(now/110)*.12,zR:-.75,aL:.35,zL:-.3});                             // 앉아서 이마 문지르기
+    else if(q<.86){ const e=ease(lin(.825,.86)); Object.assign(o,{yaw:turn,lean:.3*(1-e),hx:-.1*(1-e),aL:-.5*(1-e),aR:-.5*(1-e),y:-1.9*(1-e)}); }                               // 일어나기
+    else if(q<.93) Object.assign(o,{walk:.6,hx:-.05,tilt:.28*lin(.86,.9),aR:-1.45*ease(lin(.88,.93)),zR:.15});                                                          // 갸웃하며 손 뻗기
+    else { const hit=((now%640)/640)<.18; Object.assign(o,{aR:hit?-1.72:-1.5,zR:.15,tilt:Math.sin(now/700)*.3});
+      if(first&&hit&&now-(D.lastTap||0)>450){ D.lastTap=now; const hx=A.x+3.4*A.pu, hy=A.y-11.4*A.pu; ST.taps.push({x:hx,y:hy,t:now}); CIV.smudge.push({x:hx,y:hy,r:A.pu*1.1,t:now}); const st=S.stage; st.style.transform='translate(0,2px)'; setTimeout(()=>{ st.style.transform=''; },60); } }
+    if(first&&q>=BONK&&!ST.hit){ ST.hit=1; const fx=A.x+.6*A.pu, fy=A.y-11.6*A.pu; ST.bonkAt=[fx,fy]; CIV.smudge.push({x:fx,y:fy,r:A.pu*1.7,t:now}); 
+      const st=S.stage; [[0,7],[0,-5],[0,3],[0,-1]].forEach((v,i)=>setTimeout(()=>{ st.style.transform=`translate(${v[0]}px,${v[1]}px)`; },i*45)); setTimeout(()=>{ st.style.transform=''; },190); }
+    if(q>=BONK&&q<.8){ drawMan(F,A.x,A.y-A.pu*lift,A.pu,o); ball(); } else { ball(); drawMan(F,A.x,A.y-A.pu*lift,A.pu,o); }
+    if(ST.bonkAt&&ST.bonk&&now-ST.bonk<600){ const k=(now-ST.bonk)/600; tapRing(F,ST.bonkAt[0],ST.bonkAt[1],s*(14+k*60),(1-k)*.9); tapRing(F,ST.bonkAt[0],ST.bonkAt[1],s*(6+k*34),(1-k)*.6); }
+    ST.taps=ST.taps.filter(tp=>now-tp.t<600); ST.taps.forEach(tp=>tapRing(F,tp.x,tp.y,s*(6+(now-tp.t)/600*26),(1-(now-tp.t)/600)*.7));
+  }};
+}
 function civStory(Wd,t,now,first,S){ if(t.ph!=='aware') { CIV.story=null; return null; }
   const {W,H,s}=Wd, k=t.k, ds=BUD.ds||0, ppl=CIV.people.filter(p=>!p.gone); if(ppl.length<3) return null;
-  if(!CIV.story){ const D=ppl.find(p=>!p.robot)||ppl[0], rest=ppl.filter(p=>p!==D); CIV.story={taps:[],D,fol:rest.filter(p=>!p.robot).concat(rest.filter(p=>p.robot)).slice(0,5)}; }
+  if(!CIV.story){ const near=ppl.slice().sort((a,b)=>(a.robot?1:0)-(b.robot?1:0)||Math.abs(a.x-W*.5)-Math.abs(b.x-W*.5)), D=near[0], mates=[near[1],near[2]].sort((a,b)=>a.x-b.x), rest=mates.concat(near.slice(3)); CIV.ball=null; CIV.story={taps:[],D,mates,kick:[D,...mates],fol:rest.filter(p=>!p.robot).concat(rest.filter(p=>p.robot)).slice(0,5)}; }
   const ST=CIV.story, D=ST.D, fol=ST.fol.filter(p=>!p.gone), others=ppl.filter(p=>p!==D), set=new Set(), pu0=Wd.pu;
   const lin=(a,b,x)=>clamp01((x-a)/(b-a)), FX=[-.17,.17,-.32,.32,-.45];
   const puTD=H*.6/14, puTF=H*.42/14, puMid=H*.27/14, lvl=(top)=>Math.log(puMid/pu0)/Math.log(top/pu0), mD=lvl(puTD), mF=lvl(puTF);
-  // 발견한 사람: 앞으로 → 화들짝 → 중간 거리까지 도망쳐 사람들 앞에서 호들갑 → 다 같이 앞으로 → 다 같이 도망
+  if(t.q!=null) return civKick(Wd,t,now,first,S,ST,puTD);
+  // 발견한 사람: 화들짝 → 중간 거리까지 도망쳐 사람들 앞에서 호들갑 → 다 같이 앞으로 → 다 같이 도망
   const LD=k<.10?ease(k/.10):k<.165?1:k<.25?1+(mD-1)*ease(lin(.165,.25,k)):k<.46?mD:k<.55?mD+(1-mD)*ease(lin(.46,.55,k)):k<.66?1:k<.78?1-ease(lin(.66,.78,k)):0;
   const LF=j=>k<.2?0:k<.28?mF*ease(lin(.2,.28,k)):k<.46+j*.01?mF:k<.55+j*.01?mF+(1-mF)*ease(lin(.46+j*.01,.55+j*.01,k)):k<.665+j*.006?1:k<.78?1-ease(lin(.665+j*.006,.78,k)):0;
   const inGroup=p=>fol.includes(p)&&k>=.2&&k<.78;
