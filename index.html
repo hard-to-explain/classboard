@@ -1259,6 +1259,10 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 <style>
 /* 넘치면 자동으로 숨기는 부분 */
 .k-fithide{display:none!important}
+.k-ha.k-lwrap,.k-calday small.k-lwrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.k-appsg .k-app{min-width:0;max-width:100%}
+.k-appsg[style*="--lfs"] .k-icn{font-size:var(--lfs);max-width:100%}
+.k-appsg.k-nolab .k-icn{display:none}
 .k-dauto .k-dockwrap{position:fixed;left:0;right:0;bottom:0;z-index:16;transform:translateY(calc(100% + 8px));transition:transform .2s cubic-bezier(.3,.7,.3,1);pointer-events:none}
 .k-dauto .k-dockwrap.k-peek{transform:none;pointer-events:auto}
 .k-dauto .k-dockwrap>*{pointer-events:auto}
@@ -4306,7 +4310,7 @@ const nameOf=id=>{const m=typeOf(id);return INST.includes(m)?((S.wd[id]&&S.wd[id
 /* 저장: 체크리스트와 같은 방식 — 로그인 계정 저장소(data/users/<id>/app/config/board), 안 되면 이 브라우저 */
 let mode='wait',bdoc=null,saveT=0,lastEdit=0;
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)adoptData(v)}catch(e){}}
-function saveLocal(){if(mode!=='local')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveLocal(){if(mode!=='local')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('이 기기 저장 공간 부족 · 저장 안 됨')}}
 /* 되돌리기: 저장될 때마다 바로 앞 상태를 쌓아 둠 (연달아 고친 건 한 번으로 묶음) */
 const H={u:[],r:[],base:null,t:0,bs:0,mute:false};
 const UNDO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -4636,7 +4640,8 @@ function tmState(){
 function rmTick(){const s=tmState();if(!s)return;const t=q('#k-rmTm'),g=q('#k-rmGo');if(t&&t.textContent!==s.txt)t.textContent=s.txt;if(g&&g.textContent!==s.go)g.textContent=s.go}
 function tmTile(){if(panes.includes('remote'))rmTick();
   const s=tmState();if(!s)return;
-  set('#k-hTm',s.txt);set('#k-hTmS',s.st);set('#k-hTmGo',s.go);q('#k-hTmBar').style.width=s.pct+'%';
+  set('#k-hTm',s.txt);set('#k-hTmS',s.st);set('#k-hTmGo',s.go);q('#k-hTmBar').style.width=s.pct+'%';refit(q('#k-tmrTile'),s.txt+'|'+s.st+'|'+s.go);
+  if(!s.T.ended&&wasEnded)q('#k-tmrTile').classList.remove('k-ring');
   if(!s.up&&s.T.ended&&!wasEnded){const t=q('#k-tmrTile');t.classList.remove('k-ring');void t.offsetWidth;t.classList.add('k-ring')}
   wasEnded=s.T.ended;
   if(q('#k-pTm')){set('#k-pTm',s.txt);q('#k-pTm').style.setProperty('--w',Math.max(5,String(s.txt).length));set('#k-pTmS',s.st);set('#k-pGo',s.go);q('#k-pTmBar').style.width=s.pct+'%';q('#k-pTm').classList.toggle('k-hurry',!s.up&&!!s.T.endAt&&s.left<=10000);const pr=q('#k-pPre');if(pr)pr.hidden=!!s.up;document.querySelectorAll('[data-k=tmode]').forEach(b=>b.classList.toggle('k-on',(b.dataset.v==='up')===!!s.up))}
@@ -4648,9 +4653,10 @@ function renderInsts(){
     if(x.m==='text'){
       t.classList.toggle('k-clear',d.look==='clear');t.classList.toggle('k-acc',d.look==='accent');
       const e=t.querySelector('.k-tx2'),z=TXT_SZ[d.size]||TXT_SZ[2];
-      e.textContent=d.text||(editing?'':'내용 없음');e.style.fontSize=`min(${z[0]}cqh,${z[1]}cqw)`;e.style.textAlign=d.align||'center';
+      e.textContent=d.text||(editing?'':'내용 없음');e._fb=e.style.fontSize=`min(${z[0]}cqh,${z[1]}cqw)`;e.style.textAlign=d.align||'center';
     }else photoTick(t,d,true);
   });
+  fitAll();
 }
 function photoIdx(d){const n=(d.photos||[]).length;return n?Math.floor(Date.now()/1000/Math.max(3,d.sec||10))%n:-1}
 function photoTick(t,d,force){
@@ -5325,7 +5331,7 @@ function act(k,el){
     case 'rok':saveRoster();break;
     case 'msgok':saveMsg();break;
     case 'renameok':{const d=S.wd[q('#k-rnIn').dataset.m2];if(d){d.name=q('#k-rnIn').value.trim()||instDef(typeOf(q('#k-rnIn').dataset.m2)).name}q('#k-dlg').hidden=true;save();layoutHome();showPanes();break}
-    case 'reset':{const keep={theme:S.theme,font:S.font,custom:S.custom,layout:S.layout,wd:S.wd,stk:S.stk,apps:S.apps,dock:S.dock,wall:S.wall,wlook:S.wlook,caps:S.caps,cols:S.cols};S=def();Object.assign(S,keep);save();applyLook();q('#k-dlg').hidden=true;location.hash='';route();break}
+    case 'reset':{const d=def();S.dday=d.dday;S.ddMain=d.ddMain;S.tt=d.tt;S.ttx={};S.memo=d.memo;S.msg=d.msg;save();applyLook();q('#k-dlg').hidden=true;dlgSnap=null;location.hash='';route();renderHome();break}   /* 출석·학생 메모·명단·급식 등은 건드리지 않음 */
     /* 위젯 편집 */
     case 'edit':galOpen=false;if(editing||deco){editing=false;if(deco)setDeco(false);else layoutHome()}else{editing=true;layoutHome()}break;
     case 'emode':if(el.dataset.v==='s'){if(!deco)setDeco(true)}else{if(deco)setDeco(false);editing=true;layoutHome()}break;
@@ -5674,18 +5680,21 @@ function openSetup(){
   const syncRow=WEB&&window.__SYNC&&window.__SYNC.st!=='on'?`<div class="k-plist" style="margin-bottom:14px"><button class="k-b k-pri" data-k="syncon" style="width:100%">구글 계정으로 불러오기</button><div id="k-syE" class="k-sub"></div></div>`:'';
   q('#k-dBody').innerHTML=syncRow+`<label>반 이름<input class="k-in" id="k-uT" maxlength="20" value="${esc(S.setup?S.title:'')}"></label>
   <label for="k-uR">학생 명단 <small>번호 이름 성별</small></label><textarea class="k-in" id="k-uR" rows="6" spellcheck="false">${C&&S.setup?esc(C.rosterText()):''}</textarea>
-  <label for="k-uS">시간표 <small>한 줄에 하루씩, 월요일부터</small></label><textarea class="k-in" id="k-uS" rows="5" spellcheck="false">${S.setup?esc(S.tt.d.map(a=>a.filter(Boolean).join(' ')).join('\n')):''}</textarea>
+  <label for="k-uS">시간표 <small>한 줄에 하루씩, 월요일부터</small></label><textarea class="k-in" id="k-uS" rows="5" spellcheck="false">${S.setup?esc(ttText()):''}</textarea>
   <label>색 조합</label><div class="k-rlist">${T.slice(0,THEMES.length).map((t,i)=>`<button class="k-b ${S.theme==i?'k-on':''}" data-k="utheme" data-i="${i}">${esc(t.n)}</button>`).join('')}</div>
   `;
   dlg('처음 설정','시작하기','uok',S.setup);
 }
+/* 과목 이름에 띄어쓰기가 있거나 중간에 빈 교시가 있으면 쉼표로 구분해 보여 줌 */
+function ttText(){const L=S.tt.d.map(a=>{const b=a.map(x=>String(x||'').trim());while(b.length&&!b[b.length-1])b.pop();return b}),cm=L.flat().some(x=>!x||/\s/.test(x));return L.map(a=>a.join(cm?', ':' ')).join('\n')}
 function saveSetup(){
-  const t=q('#k-uT').value.trim(),rs=q('#k-uR').value.trim(),ts=q('#k-uS').value.trim(),clr=q('#k-uClr');
+  const same=e=>e.value.trim()===e.defaultValue.trim(),eR=q('#k-uR'),eS=q('#k-uS');
+  const t=q('#k-uT').value.trim(),rs=same(eR)?'':eR.value.trim(),ts=same(eS)?'':eS.value.replace(/\s+$/,''),clr=q('#k-uClr');
   if(t){S.title=t;const st=(S.stk||[]).find(x=>x.ttl);if(st)st.text=t}
-  if(ts){const L=ts.split(/\n+/).map(l=>l.trim().split(/[\s,]+/).filter(Boolean)).slice(0,5);const n=Math.max(S.tt.p.length,...L.map(a=>a.length));while(S.tt.p.length<n){const l=S.tt.p[S.tt.p.length-1];S.tt.p.push([l[1],l[1]])}S.tt.d=[0,1,2,3,4].map(i=>(L[i]||[]).slice(0,n));fixTT()}
+  if(ts){const L=ts.split('\n').map(l=>l.includes(',')?l.split(',').map(x=>x.trim()):l.trim().split(/\s+/).filter(Boolean)).slice(0,5);const n=Math.max(S.tt.p.length,...L.map(a=>a.length));while(S.tt.p.length<n){const l=S.tt.p[S.tt.p.length-1];S.tt.p.push([l[1],l[1]])}S.tt.d=[0,1,2,3,4].map(i=>(L[i]||[]).slice(0,n));fixTT()}
   if(clr&&clr.checked){S.memo.text='';S.memo.html='';S.dday=[];S.ddMain=0}
   S.setup=true;q('#k-dlg').hidden=true;dlgSnap=null;save();applyLook();renderHome();renderStickers();
-  if(rs){const C=CL();if(C){C.setRoster(rs,t||C.cls||'우리 반');if(ensureRosters()){const R=rosterOf('checklist');R.rows=rosterRows(rs);if(t)R.n=t;save()}}}
+  if(rs){const C=CL();if(C){C.setRoster(rs,t||C.cls||'우리 반');if(ensureRosters()){const R=rosterOf('checklist'),ob={};R.rows.forEach(x=>{if(x.b)ob[x.name]=x.b});R.rows=rosterRows(rs).map(x=>!x.b&&ob[x.name]?{...x,b:ob[x.name]}:x);if(t)R.n=t;save()}}}
 }
 let gotSnap=false;
 setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}let seen=null;try{seen=localStorage.getItem('kb-setupseen')}catch(e){}if(seen)return;try{localStorage.setItem('kb-setupseen','1')}catch(e){}if(q('#k-dlg').hidden)openSetup()}},2500);
@@ -5734,7 +5743,7 @@ function tick(force){
   set('#k-hAp',ap);set('#k-hTime',hmv);set('#k-today',fmtToday(now));set('#k-hDate',fmtToday(now));
   const st=status(now),sub=st.sub||'';
   const kk=st.k+'|'+st.t+'|'+!!sub;if(kk!==tick.kk){tick.kk=kk;fitAll()}
-  set('#k-hK',st.k);set('#k-hT',st.t?' · '+st.t:'');set('#k-hTo',sub);
+  set('#k-hK',st.k);set('#k-hT',st.t?' · '+st.t:'');set('#k-hTo',sub);refit(q('#k-home .k-clock'),ap+hmv+'|'+st.k+'|'+sub);
   tmTile();updateBadges();
   if(q('#k-vTime')){set('#k-vAp',ap);set('#k-vTime',hmv);set('#k-vSec',pad(now.getSeconds()));set('#k-vK',st.k);set('#k-vT',st.t?' · '+st.t:'');set('#k-vTo',sub);set('#k-vDate',fmtToday(now))}
   S.layout.forEach(x=>{if(x.m==='photo'&&!x.h){const t=tileOf(x.id);if(t)photoTick(t,S.wd[x.id]||instDef('photo'),false)}});
@@ -6108,7 +6117,11 @@ function growBig(t){
   for(let k=0;k<7;k++){const m=(lo+hi)/2;sf(m);if(tileOver(t))hi=m;else lo=m}sf(lo);
 }
 function fitTile(t){
-  if(t.closest('[hidden]')||t.matches('.k-photo,.k-text'))return;
+  if(t.closest('[hidden]')||!t.offsetWidth)return;
+  if(t.matches('.k-text')){fitText(t);return}
+  if(t.matches('.k-photo'))return;
+  lineReset(t);
+  if(t.matches('.k-appsw')){fitApps(t);return}
   t.querySelectorAll('.k-fithide').forEach(e=>e.classList.remove('k-fithide'));t.classList.remove('k-cramp');t.style.setProperty('--fit','1');t.style.setProperty('--bfit','1');
   if(t.matches('.k-tt'))ttTrim(t);
   const want=t.matches('.k-memo')?.9:1.05;
@@ -6116,7 +6129,42 @@ function fitTile(t){
   const good=()=>{const b=[...t.querySelectorAll('.k-big')].find(e=>!e.closest('.k-fithide'));if(b&&!t.matches('.k-vph *'))return parseFloat(getComputedStyle(b).fontSize)>=t.clientHeight*.34||ext(b).width>=t.clientWidth*.72;return f>=want};
   for(const sel of (t.matches('.k-wx')?['.k-foot','.k-h','.k-chips']:FIT_DROP)){if(f&&(good()||(t.matches('.k-dd')&&t.clientHeight>=220)))break;const els=[...t.querySelectorAll(sel)].filter(e=>!e.closest('.k-ed')&&!e.classList.contains('k-fithide')&&!e.matches('.k-dd .k-h,.k-ck .k-h,.k-bd .k-h,.k-meal .k-h,.k-meal .k-mealul'));if(!els.length)continue;els.forEach(e=>e.classList.add('k-fithide'));f=bestFit(t)}
   if(!f){t.style.setProperty('--fit','.4');t.classList.add('k-cramp')}
-  else if(!t.matches('.k-memo,.k-calw,.k-appw'))growBig(t);
+  else if(!t.matches('.k-memo,.k-calw'))growBig(t);
+  /* 제목이 그래도 잘리면 나머지를 조금씩 줄여 자리를 냄 */
+  for(let i=0;fitLines(t)&&f&&i<5;i++){lineReset(t);['--fit','--bfit'].forEach(p=>t.style.setProperty(p,(parseFloat(t.style.getPropertyValue(p))*.93).toFixed(3)))}
+}
+function lineReset(t){t.querySelectorAll('.k-lfit').forEach(e=>{e.classList.remove('k-lfit','k-lwrap');e.style.fontSize=''})}
+/* 한 줄 제목·메뉴가 …로 잘리면 그 줄만 줄이고, 그래도 길면 두 줄로 */
+function fitLines(t){
+  const cut=e=>e.offsetParent&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1,rate=e=>e.clientWidth/e.scrollWidth*.985;
+  let left=false;const ul=t.querySelector('.k-mealul');
+  if(ul){const c=[...ul.children].filter(cut);if(c.length){const k=Math.max(.7,Math.min(...c.map(rate)));ul.classList.add('k-lfit');ul.style.fontSize=parseFloat(getComputedStyle(ul).fontSize)*k+'px'}}
+  t.querySelectorAll('.k-ha,.k-calday small,.k-mealul li').forEach(e=>{
+    if(e.closest('.k-fithide,.k-ed')||!cut(e))return;
+    const k=rate(e);e.classList.add('k-lfit');
+    if(k<.72&&!e.matches('li')){e.classList.add('k-lwrap');e.style.fontSize='.86em';if(e.scrollHeight<=e.clientHeight+3&&e.scrollWidth<=e.clientWidth+1&&!tileOver(t))return;e.classList.remove('k-lwrap')}
+    e.style.fontSize=Math.max(.6,k).toFixed(3)+'em';if(cut(e))left=true;
+  });
+  return left;
+}
+/* 글 위젯: 고른 크기로 안 들어가면 들어갈 때까지 줄임 */
+function fitText(t){
+  const e=t.querySelector('.k-tx2');if(!e)return;const cs=getComputedStyle(t),W=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+1,H=t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)+1;
+  if(e._fb===undefined)e._fb=e.style.fontSize;e.style.fontSize=e._fb;
+  const over=()=>e.scrollHeight>H||e.scrollWidth>W;if(!over())return;
+  let lo=8,hi=parseFloat(getComputedStyle(e).fontSize);for(let k=0;k<8;k++){const m=(lo+hi)/2;e.style.fontSize=m+'px';if(over())hi=m;else lo=m}e.style.fontSize=lo+'px';
+}
+/* 앱 위젯: 칸 수를 바꿔 보며 아이콘이 가장 커지는 배치를 고르고, 이름이 다 안 들어가면 이름을 뺌 */
+function fitApps(t){
+  const g=t.querySelector('.k-appsg');if(!g)return;const it=[...g.querySelectorAll('.k-app')];
+  g.classList.remove('k-nolab');g.style.cssText='';if(!it.length)return;
+  const cs=getComputedStyle(g),gx=parseFloat(cs.columnGap)||6,gy=parseFloat(cs.rowGap)||8,W=g.clientWidth,H=g.clientHeight,n=it.length;
+  const L=it.map(a=>a.querySelector('.k-icn')).filter(Boolean),f0=L.length?parseFloat(getComputedStyle(L[0]).fontSize):0,lw=Math.max(0,...L.map(x=>x.scrollWidth));
+  const plan=lab=>{let b=null;for(let c=1;c<=n;c++){const r=Math.ceil(n/c),cw=(W-gx*(c-1))/c,rh=(H-gy*(r-1))/r;let f=0;
+      if(lab){f=Math.min(f0,f0*(cw-2)/(lw||1));if(!(f>=12))continue}
+      const ic=Math.min(cw*.9,rh-(lab?f*1.25+10:4),126);if(!b||ic>b.ic+1)b={c,ic,f}}return b};
+  const a=f0&&L[0].offsetParent?plan(true):null,z=plan(false),p=a&&(a.ic>=44||a.ic>=z.ic*.7)?a:z;if(p===z)g.classList.add('k-nolab');
+  g.style.gridTemplateColumns=`repeat(${p.c},minmax(0,1fr))`;g.style.setProperty('--isz',Math.max(20,p.ic)/.74+'px');if(p.f)g.style.setProperty('--lfs',p.f+'px');
 }
 /* 시간표: 줄이 다 안 들어가면 지금 교시 둘레만 보여 줌 */
 function ttTrim(t){
@@ -6125,6 +6173,12 @@ function ttTrim(t){
   const k=Math.max(1,Math.min(li.length,Math.floor((ol.clientHeight+2)/(34*(S.ui||1.2)))));if(k>=li.length&&ol.scrollHeight<=ol.clientHeight+2)return;
   let c=li.findIndex(e=>e.classList.contains('k-on'));if(c<0)c=li.findIndex(e=>!e.classList.contains('k-done'));if(c<0)c=li.length-1;
   const s=Math.max(0,Math.min(li.length-k,c-(k>2?1:0)));li.forEach((e,i)=>{if(i<s||i>=s+k)e.classList.add('k-fithide')});ol.style.setProperty('--n',Math.max(k,2));
+}
+/* 1초마다 바뀌는 글자(타이머·시계): 자릿수나 낱말이 바뀌면 다시 맞추고, 숫자만 바뀌었으면 넘칠 때만 */
+function refit(t,txt){
+  if(!t||t._ft===txt)return;t._ft=txt;const sh=txt.replace(/\d/g,'0'),ch=sh!==t._fs;t._fs=sh;
+  if(!t.offsetWidth||t.closest('[hidden]'))return;
+  if(ch||tileOver(t))fitTile(t);
 }
 let fitQ=0;
 window.__fitdbg={tileOver:t=>tileOver(t),ext:e=>ext(e),fitTile:t=>fitTile(t),bestFit:t=>bestFit(t)};
@@ -6214,20 +6268,40 @@ let cacheHit=false;if(CLOUD){try{const v=JSON.parse(localStorage.getItem('kb-boa
 if(CLOUD&&!cacheHit){document.documentElement.classList.add('k-boot');setTimeout(()=>document.documentElement.classList.remove('k-boot'),6000)}
 fixLayout();layLoad();fixLayout();hBase();setTimeout(()=>{const C=CL();if(C&&S.tmr){tmrSeen=S.tmr.at||0;try{C.tApply(S.tmr)}catch(e){}}},0);applyLook();layoutHome();renderStickers();renderDock();route();tick();setInterval(tick,250);setInterval(()=>ckTile(false),700);
 use('mcp').then(m=>{CAL.mcp=m;if(!m){CAL.st='none';WX.st=S.wloc?'none':'noloc';renderCalTile();renderWx();if(WEB)wxWant();return}calWant();wxWant()});
+/* 기기 두 대에서 겹쳐 고쳤을 때: 마지막으로 맞춘 내용(srv)과 견줘, 이 기기에서 고친 항목은 이 기기 값, 나머지는 서버 값 */
+let srv=null;
+const MRG={att:2,stu:1,meal:1,ttx:1,wd:1,lay:1,ck:1,ract:1,ckShort:1,icons:1,msg:1};
+const J=v=>JSON.stringify(v),isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function mrg(b,m,t,dep){
+  if(J(m)===J(b)||J(m)===J(t))return t;if(J(t)===J(b))return m;
+  if(!dep||!isO(m)||!isO(t))return m;
+  const B=isO(b)?b:{},o={};new Set([...Object.keys(m),...Object.keys(t)]).forEach(k=>{const v=mrg(B[k],m[k],t[k],dep-1);if(v!==undefined)o[k]=v});return o;
+}
+function mergeSrv(o){
+  const out={},mine=JSON.parse(J(S));
+  new Set([...Object.keys(mine),...Object.keys(o)]).forEach(k=>{let v;
+    if(k==='layout'||k==='cols'||k==='rows')v=o[k];   /* 화면 방향마다 lay에 따로 있음 */
+    else if(k==='tmr'||k==='cmd')v=((mine[k]||{}).at||0)>((o[k]||{}).at||0)?mine[k]:o[k];
+    else v=mrg(srv[k],mine[k],o[k],MRG[k]||0);
+    if(v!==undefined)out[k]=v});
+  return out;
+}
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id().catch(()=>null):null;
-  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';saveLocal();return}
+  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';saveLocal();if(WEB&&CLOUD)toast('동기화 연결 안 됨 · 지금 고친 내용은 다른 기기에 저장되지 않음');return}
   bdoc=d.doc('data/users/'+uid+'/app/config/board');mode='db';
   let first=true;
   bdoc.onSnapshot(s=>{if(!gotSnap)try{performance.mark('cloud')}catch(e){};gotSnap=true;document.documentElement.classList.remove('k-boot');
     const v=s.exists&&s.data();
     if(v&&v.json){
-      if(!first&&(Date.now()-lastEdit<2500||saveT))return;   /* 방금 고친 내용이 덮이지 않게 */
       let o;try{o=JSON.parse(v.json)}catch(e){return}
-      const before=JSON.stringify(S);adoptData(o);syncIn();cacheW();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
+      const raw=JSON.parse(v.json),before=JSON.stringify(S),m=first||!srv?o:mergeSrv(o),kept=Object.keys(m).filter(k=>J(m[k])!==J(raw[k]));
+      adoptData(m);srv=JSON.parse(J(S));kept.forEach(k=>{if(raw[k]===undefined)delete srv[k];else srv[k]=raw[k]});
+      if(kept.length&&!saveT){H.mute=true;save();H.mute=false}   /* 합친 내용을 서버에도 */
+      syncIn();cacheW();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
       applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome();
       if(first&&JSON.stringify(o)!==JSON.stringify(S))save();   /* 예전 데이터를 새 형식으로 한 번 고쳐 저장 */
-    }else if(first){save()}
+    }else if(first){srv=JSON.parse(J(S));save()}
     first=false;
   },()=>toast('저장소 연결 끊김 · 새로고침 필요'));
 });
