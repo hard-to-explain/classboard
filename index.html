@@ -1085,7 +1085,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 /* 작은·낮은 캘린더: 요일 줄과 안내를 빼고 숫자가 겹치지 않게 */
 .k-calg{font-size:calc(min(4.4cqw,6.4cqmin,calc((100cqh - 7.5em) / 7)) * var(--fit,1));line-height:1}
 @container (max-height:300px){.k-calg .k-dw,.k-calnote{display:none}.k-calg{font-size:calc(min(4.4cqw,calc((100cqh - 5em) / 6.4)) * var(--fit,1))}}
-.k-calg span i{width:1.9em;height:1.9em}
+.k-calg span i{width:min(1.9em,100%);height:auto;aspect-ratio:1}
 @container (min-width:560px){.k-calbody{flex-direction:row}.k-calg{flex:1.2}.k-calup{display:block;flex:1}}
 @container (min-height:560px) and (max-width:559px){.k-calup{display:block;flex:none;max-height:40%}}
 /* 캘린더 크게 보기 */
