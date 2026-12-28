@@ -523,6 +523,7 @@ function init3D(){
   const PN=1800,pp=new Float32Array(PN*3),pc=new Float32Array(PN*3),P=[];for(let i=0;i<PN;i++){P.push({life:1,max:0});pp[i*3+1]=-999;}
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));
   const parts=new T.Points(pg,new T.PointsMaterial({size:.4,map:soft,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));parts.frustumCulled=false;scene.add(parts);
+  {const gs=[];scene.traverse(o=>{if(o.isGroup)gs.push(o);});gs.forEach(g=>{if(!SW.some(w=>w.bl.parent===g))fuse(g);});fuse(scene,true);}
   E={renderer,scene,cam,DUST,dustI:0,FIRES,hemi,sun,skyU,viewS:S0,soft,bulbs,back,ground,ITEMS,DASH,HOPS,BAN,SW,waterT,parts,pp,pc,P,PN,pg,pod:null};
   addEventListener('resize',sizeGL);applyQ();
   return E;
@@ -531,7 +532,7 @@ let tmpC;
 function dust(x,y,z,vx,max,s,a){const d=E.DUST[E.dustI++%E.DUST.length];d.sp.position.set(x,y,z);d.vx=vx;d.vy=.8;d.vz=0;d.life=0;d.max=max;d.s=s;d.a=a;d.sp.visible=true;}
 /* 매 프레임 꾸밈: 상자 돌기·다시 생기기, 가시 공 흔들기, 물 흐르기 */
 function worldTick(rt){if(!E)return;tmpC=tmpC||new T.Color();
-  E.ITEMS.forEach(o=>{const vis=rt-o.hid>2.5||rt<o.hid;o.m.visible=vis;if(vis){o.m.rotation.y=rt*1.6+o.x;o.m.rotation.x=rt*.7;o.m.position.y=o.y0+Math.sin(rt*2.2+o.x)*.18;o.m.scale.setScalar(clamp((rt-o.hid-2.5)*3,.01,1));}});
+  E.ITEMS.forEach(o=>{o.m.layers.mask=Math.abs(o.s-E.viewS)<150?1:0;const vis=rt-o.hid>2.5||rt<o.hid;o.m.visible=vis;if(vis){o.m.rotation.y=rt*1.6+o.x;o.m.rotation.x=rt*.7;o.m.position.y=o.y0+Math.sin(rt*2.2+o.x)*.18;o.m.scale.setScalar(clamp((rt-o.hid-2.5)*3,.01,1));}});
   E.SW.forEach(o=>{o.piv.rotation.z=Math.sin(rt*o.w+o.ph)*1.05;});
   E.waterT.offset.y=-rt*.25;
   E.FIRES.forEach((o,i)=>{const k=1+Math.sin(rt*17+i*3)*.25+Math.random()*.2;o.scale.set(.8,1.3*k,.8);});
@@ -585,6 +586,15 @@ function animalHead(h,sp){const S=SPC[sp],C=lam(S.c),F=lam(S.f),K=lam('#1d1d1f')
   if(S.nose)box(h,.5,.38,.12,0,.55,-.7,K);
   if(S.pig){box(h,.6,.42,.2,0,.5,-.74,lam(S.f));[-1,1].forEach(sx=>box(h,.1,.14,.04,sx*.13,.5,-.85,lam('#b84a68')));}
   return 1.4+(S.long?1.2:0);}
+/* 한 덩어리로 움직이는 상자들을 하나로 합침 (그리는 횟수 줄이기) */
+let FUSEM=null;
+function fuse(g,boxOnly){const ms=g.children.filter(c=>c.isMesh&&!c.isInstancedMesh&&(!boxOnly||c.geometry===unit)&&c.material.isMeshLambertMaterial&&!c.material.map);if(ms.length<2)return;
+  const P=[],N=[],C=[],v=new T.Vector3(),nm=new T.Matrix3();
+  ms.forEach(m=>{m.updateMatrix();nm.getNormalMatrix(m.matrix);const G=m.geometry,p=G.attributes.position,n=G.attributes.normal,ix=G.index,c=m.material.color;
+    for(let k=0,L=ix?ix.count:p.count;k<L;k++){const q=ix?ix.getX(k):k;v.fromBufferAttribute(p,q).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,q).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b);}
+    g.remove(m);});
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  FUSEM=FUSEM||new T.MeshLambertMaterial({vertexColors:true});const o=new T.Mesh(G,FUSEM);o.userData.own=true;g.add(o);}
 function buildRacer(i){const sp=SPEC[i],S=SPC[sp.sp],kc=KART[sp.k],KM=lam(kc),DK=lam('#2b2b33'),TR=lam('#1d1d1f');
   const g=new T.Group(),root=new T.Group();root.scale.setScalar(PSC);g.add(root);
   const kart=new T.Group();root.add(kart);
@@ -611,6 +621,7 @@ function buildRacer(i){const sp=SPEC[i],S=SPC[sp.sp],kc=KART[sp.k],KM=lam(kc),DK
   const head=new T.Group();head.position.set(0,1.1,0);drv.add(head);const hh=animalHead(head,sp.sp);
   box(head,1.58,.16,1.4,0,1.14,0,lam('#3a2618'));[-.36,.36].forEach(x=>{box(head,.5,.36,.14,x,1.16,-.74,lam('#8a7a66'));box(head,.34,.22,.04,x,1.16,-.83,lam('#e8a23a'));});
   const scarf=box(drv,1.45,.22,1.1,0,1.08,0,lam(kc==='#ece8df'?'#c4463a':'#f3efe6'));
+  [kart,drv,head,armL,armR,...wheels].forEach(g=>fuse(g));
   return{g,root,kart,flames,wheels,drv,head,armL,armR,ht:(2.2+hh)*PSC,spin:0};}
 let WHEEL=null,SPIKE=null,FLAME=null,FM=null;const NUMT={};
 function numTex(n){if(NUMT[n])return NUMT[n];return NUMT[n]=new T.CanvasTexture(canvasTex(64,40,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#1d1d1f';x.font='bold 32px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,w/2,h/2+2);}));}
@@ -636,7 +647,7 @@ function setup(R){
   if(!WHEEL){WHEEL=new T.CylinderGeometry(.5,.5,.5,10);SPIKE=new T.ConeGeometry(.17,.7,6);FLAME=new T.ConeGeometry(.24,1,6);FM=[new T.MeshBasicMaterial({color:0xff6a1a}),new T.MeshBasicMaterial({color:0xffd45a})];}
   _rs=R.seed;const n=R.order.length,D=DUR[R.len]||DUR[60];
   NAMES.length=0;NAMES.push(...R.lane);regenLooks();
-  kids.forEach(k=>{E.scene.remove(k.g);E.scene.remove(k.label);disposeSprite(k.label);});kids.length=0;
+  kids.forEach(k=>{k.g.traverse(o=>{if(o.userData.own)o.geometry.dispose();});E.scene.remove(k.g);E.scene.remove(k.label);disposeSprite(k.label);});kids.length=0;
   E.BAN.forEach(b=>b.g.visible=true);E.ITEMS.forEach(o=>o.hid=-99);
   R.order.forEach((p,rank)=>{const li=R.lane.indexOf(p.name),i=li<0?rank:li;
     const r=buildRacer(i);E.scene.add(r.g);
@@ -801,7 +812,7 @@ function begin(R,replay){audio();if(!init3D()){toast('3D를 열 수 없음');ret
   mode='race';startLoop();startMusic();
   if(!replay){S.hist.unshift({purp:R.purp,n:R.n,order:R.order.map(x=>x.name),t:R.t});S.hist=S.hist.slice(0,30);S.last=R;save();}
 }
-function endRace(){if(mode!=='race')return;spdI=0;$('spd').getContext('2d').clearRect(0,0,1e5,1e5);slowCam=0;$('lbox').classList.remove('on');musicVol(.9);
+function endRace(){if(mode!=='race')return;spdI=0;$('spd').getContext('2d').clearRect(0,0,1e5,1e5);slowCam=0;$('lbox').classList.remove('on');musicVol(0);stopMusic();
   kids.forEach(k=>{if(!k.fin&&(!RACE.n||k.rank<RACE.n)){k.fin=true;RACE.done.push(k);relabel(k);}});
   if(CFG.pod)startPod();else showResult();}
 $('skipBtn').onclick=()=>{if(mode==='race'){vt=Math.max(vt,RACE.tEnd);placeKids(vt,.016,performance.now()/1000);endRace();}};
