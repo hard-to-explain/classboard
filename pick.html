@@ -171,21 +171,25 @@ let stale=false;
 function roster(){const B=BR();
   if(B&&B.rows&&B.rows.length)return B.rows.map(r=>({num:+r.num||0,name:String(r.name).trim().slice(0,12)})).filter(r=>r.name);
   return SEAT?SEAT.students.map((s,i)=>({num:i+1,name:String(s.name)})):[];}
+/* 확정해 둔 자리가 있으면 그 자리, 없으면 지금 뽑아 둔 자리 */
+function plan(){if(!SEAT)return{rows:4,cols:6,off:[],s:[]};const g=Array.isArray(SEAT.log)&&SEAT.log.find(x=>x&&x.id===SEAT.cur&&Array.isArray(x.s));
+  if(g)return{rows:+g.rows,cols:+g.cols,off:g.off||[],s:g.s.map(x=>[String(x[0]).trim(),+x[1]])};
+  return{rows:+SEAT.rows||4,cols:+SEAT.cols||6,off:Array.isArray(SEAT.off)?SEAT.off:[],s:SEAT.students.filter(x=>x.seat>=0).map(x=>[String(x.name).trim(),x.seat])};}
 /* 앉힐 자리 계산: 배치된 학생은 그 자리, 나머지는 빈자리에 번호 순 */
-function layout(){const P=roster(),n=P.length;let rows=clamp(Math.round(SEAT&&+SEAT.rows||4),3,6),cols=clamp(Math.round(SEAT&&+SEAT.cols||6),4,8);
-  const off=new Set((SEAT&&Array.isArray(SEAT.off)?SEAT.off:[]).map(String)),at={},by={};
-  if(SEAT)SEAT.students.forEach(s=>{if(Number.isInteger(s.seat)&&s.seat>=0&&s.seat<rows*cols)by[String(s.name).trim()]=s.seat;});
+function layout(){const P=roster(),n=P.length;const A=plan();let rows=clamp(Math.round(A.rows),3,6),cols=clamp(Math.round(A.cols),4,8);
+  const off=new Set(A.off.map(String)),at={},by={};
+  A.s.forEach(([n,k])=>{if(Number.isInteger(k)&&k>=0&&k<rows*cols)by[n]=k;});
   const rest=[];P.forEach((p,i)=>{const q=Object.assign({i},p),k=by[p.name.slice(0,10)];if(k!=null&&!at[k])at[k]=q;else rest.push(q);});
   for(let k=0;rest.length;k++){if(k>=rows*cols)rows++;if(!at[k]&&!off.has(Math.floor(k/cols)+'-'+k%cols))at[k]=rest.shift();}
   const seats=[];for(let k=0;k<rows*cols;k++){const r=Math.floor(k/cols),c=k%cols;if(at[k]||!off.has(r+'-'+c))seats.push({r,c,p:at[k]||null});}
   return{rows,cols,seats};}
 
-const seatedN=()=>{const n=new Set((SEAT?SEAT.students:[]).filter(s=>s.seat>=0).map(s=>String(s.name).trim()));return roster().filter(p=>n.has(p.name.slice(0,10))).length;};
+const seatedN=()=>{const n=new Set(plan().s.map(x=>x[0]));return roster().filter(p=>n.has(p.name.slice(0,10))).length;};
 /* ---------- 자리 입력 ---------- */
 let D=null; /* {rows,cols,at:{'줄-칸':이름},sel:{n:이름}|null} */
 const NM=p=>p.name.slice(0,10);
-function openSeat(){const L=roster().map(NM);D={rows:clamp(Math.round(SEAT&&+SEAT.rows||4),3,6),cols:clamp(Math.round(SEAT&&+SEAT.cols||6),4,8),at:{},sel:null};
-  if(SEAT)SEAT.students.forEach(x=>{const n=String(x.name).trim();if(x.seat>=0&&x.seat<D.rows*D.cols&&L.includes(n))D.at[Math.floor(x.seat/D.cols)+'-'+x.seat%D.cols]=n;});
+function openSeat(){const L=roster().map(NM),A=plan();D={rows:clamp(Math.round(A.rows),3,6),cols:clamp(Math.round(A.cols),4,8),off:A.off,at:{},sel:null};
+  A.s.forEach(([n,k])=>{if(k>=0&&k<D.rows*D.cols&&L.includes(n))D.at[Math.floor(k/D.cols)+'-'+k%D.cols]=n;});
   drawSeat();openM('seatM');}
 const waitL=()=>{const u=new Set(Object.values(D.at));return roster().filter(p=>!u.has(NM(p)));};
 function drawSeat(){const w=waitL(),cur=D.sel||(w[0]?NM(w[0]):null),num={};roster().forEach(p=>num[NM(p)]=p.num);let h='';
@@ -207,8 +211,12 @@ async function saveSeat(){const base=SEAT?JSON.parse(JSON.stringify(SEAT)):{stud
   const have=new Map(base.students.map(x=>[String(x.name).trim(),x]));let id=Math.max(0,+base.seq||0,...base.students.map(x=>+x.id||0),...base.students.map(x=>+x.order||0));
   roster().forEach(p=>{const n=NM(p);if(!have.has(n)){const x={id:++id,name:n,gender:G[n]==='F'?'F':'M',vision:0,seat:-1};base.students.push(x);have.set(n,x);}});
   base.students.forEach(x=>{const v=by[String(x.name).trim()];if(v==null){x.seat=-1;delete x.order;}else{if(!(x.seat>=0)||!x.order)x.order=++id;x.seat=v;}});
-  if(Array.isArray(base.off))base.off=base.off.filter(k=>!D.at[k]);
-  base.seq=id;base.savedAt=Date.now();SEAT=base;
+  base.off=D.off.filter(k=>!D.at[k]);base.seq=id;base.savedAt=Date.now();
+  /* 전원 앉았으면 확정한 자리로 저장 (자리 뽑기의 '자리 확정'과 같음) */
+  if(!waitL().length){const g={id:base.savedAt,rows:D.rows,cols:D.cols,off:base.off.slice(),s:base.students.filter(x=>x.seat>=0).map(x=>[String(x.name).trim(),x.seat,x.gender==='F'?'F':'M'])},L=Array.isArray(base.log)?base.log:[],c=L.find(x=>x.id===base.cur),dy=t=>new Date(t).toDateString(),o=c?new Map(c.s.map(x=>[x[0],x[1]])):null;
+    base.log=[g,...(c&&dy(c.id)===dy(g.id)&&c.rows===g.rows&&c.cols===g.cols&&g.s.filter(x=>o.get(x[0])===x[1]).length*2>=g.s.length?L.filter(x=>x!==c):L)].slice(0,60);base.cur=g.id;}
+  else base.cur=0;
+SEAT=base;
   try{localStorage.setItem(SKEY,JSON.stringify(base));}catch(e){}
   closeM();refresh();
   if(seatRef)try{await seatRef.set({state:JSON.parse(JSON.stringify(base)),savedAt:base.savedAt});}catch(e){toast('이 기기에만 저장됨');return;}
