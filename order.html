@@ -326,7 +326,7 @@ const BLOCKS=[
  [[40,.7,'jungle'],[40,-.7,'jungle']],
  [[45,0,'temple'],[24,1.57,'temple',1],[30,0,'jungle']],
  [[50,0,'bridge'],[24,-1.57,'jungle',1],[40,0,'jungle']]];
-const LENS={30:430,60:830,120:1650};
+const LENS={30:620,60:1180,120:2350};
 let CX=[],CY=[],CZ=[],YAW=[],KIND=[],TURNS=[],GLY=[],gTop=0,NS=0,S0=0,SFIN=0;const TW=16;
 function buildCourse(len){
   const SECT=[[85,0,'jungle']];let tot=85,b=0;
@@ -605,13 +605,19 @@ function setup(R){
       sg:S0-Math.floor(i/3)*3.8-(i%3===1?1.7:0),xg:(i%3-1)*4.6,react:.05+rnd()*.5,
       spinT:-9,boostT:-9,hopT:-9,yawP:null,turn:0,x:0};
     k.label=makeLabel(p.name,null,'#1d1d1f',BODY[i]);E.scene.add(k.label);kids.push(k);});
-  R.D=D;R.tEnd=(R.n?kids.find(k=>k.rank===R.n-1).tf:Math.max(...kids.map(k=>k.tf)))+2.4;R.slowDone=false;R.done=[];
+  R.D=D;
+  /* 엎치락뒤치락: 3초마다 앞뒤 위치를 다시 섞음 (순위는 마지막에 정해진 대로) */
+  const M=D*1.17,KS=3,amp=Math.min(.09,.95*KS/D),step=.3*KS/D;
+  kids.forEach(k=>{k.M=M;k.KS=KS;let v=0;k.W=[0];for(let j=1;j<=Math.ceil(D*1.4/KS)+1;j++){let w=(rnd()*2-1)*amp;w=clamp(w,v-step,v+step);k.W.push(v=w);}});
+  R.tEnd=(R.n?kids.find(k=>k.rank===R.n-1).tf:Math.max(...kids.map(k=>k.tf)))+2.4;R.slowDone=false;R.done=[];
 }
 const tw=t=>t<=0?0:t-.7*(1-Math.exp(-t/.7));
 function sAt(k,t){const sg=k.sg==null?S0:k.sg;t-=k.react||0;if(t<=0)return sg;const L=SFIN-sg;const tf=k.tf-(k.react||0);
   if(t>=tf){const v=L/tf,d=t-tf;return SFIN+v*1.3*(1-Math.exp(-d/1.3));}
-  const u=tw(t)/tw(tf),sn=Math.sin(Math.PI*u);
-  return sg+L*clamp(u+k.A*sn+sn*(k.a1*Math.sin(2*Math.PI*k.f1*u+k.p1)+k.a2*Math.sin(2*Math.PI*k.f2*u+k.p2)),0,.9995);}
+  const u=tw(t)/tw(tf),r=k.tf/k.M;
+  const base=u*(r+(1-r)*sstep(.55,1,u));
+  const q=(t+(k.react||0))/k.KS,j=Math.min(Math.floor(q),k.W.length-2),wob=lerp(k.W[j],k.W[j+1],sstep(0,1,q-j));
+  return sg+L*clamp(base+wob*sstep(0,.08,u)*(1-sstep(.72,.99,u)),0,.9995);}
 const _v=new T.Vector3(),_w=new T.Vector3();
 function nearCam(k){return E.cam.position.distanceTo(k.g.position)<34;}
 const ZN={jungle:'정글',hill:'오르막',down:'내리막',bridge:'다리',temple:'유적'},ZC={jungle:'#6f9550',hill:'#b8935a',down:'#c9a46b',bridge:'#5b8fb0',temple:'#a8a294'};
@@ -642,7 +648,7 @@ function placeKids(t,dt,rt){const race=mode==='race';
     const yaw=f.yaw,tr=k.yawP==null||dt<=0?0:clamp((yaw-k.yawP)/dt*.35,-1,1);k.yawP=yaw;k.turn=lerp(k.turn,tr,.12);
     k.g.position.set(wx,f.y+.02,wz);k.g.rotation.y=yaw;
     const run=t>(k.react||0)?clamp(sp/14,0,1)*(after?1-sstep(k.tf+.6,k.tf+2.4,t):1):0;
-    k.ph+=dt*(1+run*14);
+    k.ph+=dt*(1+run*18);
     poseRacer(k.r,k.ph,run,{hop,spin,turn:k.turn,pitch:hopOn?-.22*Math.cos(hA/.75*Math.PI):0,t,cheer:after?sstep(k.tf,k.tf+.6,t)*(k.rank<3?1:.6):0});
     if(!FF&&race&&t>0){const fx_=-Math.sin(yaw),fz=-Math.cos(yaw);
       if(t-k.boostT<1.1&&Math.random()<.8)emit({kind:'b',x:wx-fx_*1.5+(Math.random()-.5)*.6,y:f.y+.5+hop,z:wz-fz*1.5,vx:-fx_*4,vy:1+Math.random(),vz:-fz*4,col:Math.random()<.6?'#7fb0d8':'#f2f6f8',max:.35+Math.random()*.25});
@@ -658,14 +664,19 @@ function labelPass(){const c=E.cam.position,tg=mode==='race'?target(vt):null;kid
 
 /* ---------- 카메라 ---------- */
 const CP=new T.Vector3(),CL=new T.Vector3(),tp=new T.Vector3(),tl=new T.Vector3();let camInit=false,slowCam=0;
+let camK=null;
 function target(t){if(follow>=0&&kids[follow])return kids[follow];
   let best=null;kids.forEach(k=>{if(k.fin)return;if(!best||k.s>best.s)best=k;});
+  if(best&&camK&&!camK.fin&&kids.includes(camK)&&best.s-camK.s<2.5)best=camK;camK=best;
   return best||kids.reduce((a,k)=>k.rank>a.rank?k:a,kids[0]);}
 function shot(k,view,o){const f=frame(k.s+2),fx=-Math.sin(f.yaw),fz=-Math.cos(f.yaw),rx=f.rx,rz=f.rz,p=k.g.position;
   if(view==='side'){o.p.set(p.x+rx*9-fx*1.5,p.y+2.6,p.z+rz*9-fz*1.5);o.l.set(p.x+fx*2,p.y+.9,p.z+fz*2);}
   else if(view==='front'){o.p.set(p.x+fx*8+rx*1.2,p.y+2.4,p.z+fz*8+rz*1.2);o.l.set(p.x,p.y+1,p.z);}
   else if(view==='top'){o.p.set(p.x-fx*7,p.y+24,p.z-fz*7);o.l.set(p.x+fx*5,p.y,p.z+fz*5);}
-  else{o.p.set(p.x-fx*8,p.y+4.4,p.z-fz*8);o.l.set(p.x+fx*5,p.y+.9,p.z+fz*5);}}
+  else{const g=packGap(k),d=8+g;o.p.set(p.x-fx*d,p.y+4.4+g*.28,p.z-fz*d);o.l.set(p.x+fx*(5-g*.3),p.y+.9,p.z+fz*(5-g*.3));}}
+/* 따라가기가 아닐 때는 뒤쫓는 4등까지 화면에 들어오게 카메라를 뒤로 */
+let gapS=0;
+function packGap(k){let g=0;if(follow<0){const a=kids.filter(q=>!q.fin&&q!==k&&q.s<=k.s+.1).map(q=>q.s).sort((x,y)=>y-x);if(a.length)g=clamp(k.s-a[Math.min(2,a.length-1)],0,12);}gapS=lerp(gapS,g,.04);return gapS;}
 const SH={p:tp,l:tl};
 function finishShot(o){const f=frame(SFIN),fx=-Math.sin(f.yaw),fz=-Math.cos(f.yaw);o.p.set(f.x+f.rx*5+fx*9,f.y+1.6,f.z+f.rz*5+fz*9);o.l.set(f.x-fx*1.5,f.y+1.1,f.z-fz*1.5);}
 function introShot(t,o){const rows=Math.ceil(kids.length/3),gc=S0-rows*1.9,f=frame(gc),fx=-Math.sin(f.yaw),fz=-Math.cos(f.yaw),rx=f.rx,rz=f.rz;
@@ -679,9 +690,9 @@ function speedFx(I){const c=$('spd');spdI=lerp(spdI,I,.15);const W=innerWidth,H=
     x.strokeStyle=`rgba(255,255,255,${(.12+.4*spdI)*(p.r-.3)})`;x.lineWidth=p.w;x.beginPath();x.moveTo(cx+Math.cos(p.a)*r0,cy+Math.sin(p.a)*r0);x.lineTo(cx+Math.cos(p.a)*r1,cy+Math.sin(p.a)*r1);x.stroke();});}
 function camUpdate(t,dt){const k=target(t);if(!k)return;
   if(t<0)introShot(t,SH);else if(slowCam>0)finishShot(SH);else shot(k,CFG.view,SH);
-  const boost=t>0&&k&&t-k.boostT<1.1?1:0;fovK=lerp(fovK,boost,1-Math.exp(-dt*5));const fv=58+10*fovK;if(Math.abs(E.cam.fov-fv)>.05){E.cam.fov=fv;E.cam.updateProjectionMatrix();}
-  speedFx(t>0&&slowCam<=0?Math.max(fovK,.18):0);
-  const a=camInit?1-Math.exp(-dt*(slowCam>0||t<0?10:4.5)):1;camInit=true;
+  const boost=t>0&&k&&t-k.boostT<1.1?1:0;fovK=lerp(fovK,boost,1-Math.exp(-dt*5));const fv=62+10*fovK;if(Math.abs(E.cam.fov-fv)>.05){E.cam.fov=fv;E.cam.updateProjectionMatrix();}
+  speedFx(t>0&&slowCam<=0?Math.max(fovK,.3):0);
+  const a=camInit?1-Math.exp(-dt*(slowCam>0||t<0?10:7)):1;camInit=true;
   CP.lerp(tp,a);CL.lerp(tl,a);E.cam.position.copy(CP);E.cam.lookAt(CL);}
 
 /* ---------- 실시간 순위 ---------- */
