@@ -355,7 +355,7 @@ function buildKid(s,L){const p=s.p,sp=p.i%SPC.length,Q=SPC[sp],sh=SHIRT[(p.i*5+M
   two(b,.32,.34,.95,.82,.84,-.45,sh);two(b,.34,.28,.34,.8,.84,-1.02,Q.c);b.push([1.1,.5,.9,0,.05,-.2,'#4a5160']);
   const H=headParts(sp);bod.add(bake(b));const eye=bake(H.e);eye.castShadow=false;top.add(bake(H.a),eye);jaw.add(bake(H.j));
   head.add(top,jaw);head.scale.setScalar(1.1);bod.add(head);g.add(bod);E.room.add(g);
-  return{p,s,g,bod,head,top,jaw,eye,o:0,to:0,nx:R(.3),ph:R(9),pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
+  return{p,s,g,bod,head,top,jaw,eye,o:0,to:0,nx:R(.3),ph:R(9),side:Math.random()<.5?-1:1,pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
 
 const plates=[];
 function drawPlates(){plates.forEach(q=>{const dim=!q.s.p||!joinIn(q.s.p.name)||(!S.dup&&S.done.includes(q.s.p.name));if(q.dim===dim)return;q.dim=dim;if(q.m.material.map)q.m.material.map.dispose();q.m.material.map=plate(q.s.p?q.s.p.name:'',dim);q.m.material.map.anisotropy=8;q.m.material.needsUpdate=true;});
@@ -446,6 +446,7 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
       }else{const g=k.fl.find(q=>t>=q.s&&t<q.e);o=g?g.a:0;sp=FA?90:55;pitch=o*.14;yaw=Math.sin(now*2.3+k.ph)*.26;st=1+o*.02;} /* 뻐끔 */
     }}
   if(W&&k!==W&&mode!=='idle'&&k.s.c===W.s.c&&k.s.r===W.s.r-1&&t>T0+.26&&t<T0+.62){lean=-.35;pitch=-.3;yaw=turn=0;o=.1;} /* 바로 앞자리는 바람에 떠밀림 */
+  if(!isFinite(o+pitch+yaw+lean+st+turn+ex)){o=pitch=yaw=lean=turn=ex=0;st=1;} /* 값이 깨져도 머리가 사라지지 않게 */
   const f=1-Math.exp(-dt*sp),g=1-Math.exp(-dt*Math.min(sp,18));
   k.o=lerp(k.o,o,f);k.pitch=lerp(k.pitch,pitch,sp>40?f:g);k.yaw=lerp(k.yaw,yaw,1-Math.exp(-dt*9));k.lean=lerp(k.lean,lean,sp>40?f:g);k.sy=lerp(k.sy||1,st,g);
   if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
