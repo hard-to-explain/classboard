@@ -201,21 +201,22 @@ const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 
 /* 순서 뽑기의 동물 머리를 위턱·아래턱으로 나눈 것. u=위(경첩 기준), j=아래턱 */
 const HY=.46,HZ=.5;
-function headParts(sp){const Q=SPC[sp],C=Q.c,F=Q.f,K='#1d1d1f',W='#ffffff',IN='#7d2b2f',TG='#d9737a',a=[],j=[];
+function headParts(sp){const Q=SPC[sp],C=Q.c,F=Q.f,K='#1d1d1f',W='#ffffff',IN='#7d2b2f',TG='#d9737a',a=[],j=[],e=[];
+  const pu=(w,h,d,x,y,z)=>two(e,w,h,d,x,y-HY,z-HZ,K);
   const u=(w,h,d,x,y,z,c)=>a.push([w,h,d,x,y-HY,z-HZ,c]),u2=(w,h,d,x,y,z,c)=>{u(w,h,d,-x,y,z,c);u(w,h,d,x,y,z,c);};
   const wd=Q.frog?1.6:1.5;
   /* 아래턱 */
   j.push([wd,.44,1.3,0,.22,0,C],[wd-.22,.04,1.08,0,.445,-.04,IN],[.62,.07,.8,0,.47,-.16,TG]);
   if(F!==C&&!Q.frog)j.push([1.1,.3,.1,0,.24,-.66,F]);
   u(wd-.22,.04,1.08,0,.475,-.04,IN);
-  if(Q.frog){u(1.6,.5,1.3,0,.74,0,C);u2(.55,.5,.55,.45,1.14,-.25,C);u2(.42,.4,.1,.45,1.16,-.55,W);u2(.2,.22,.06,.45,1.14,-.61,K);return{a,j,h:1.45};}
+  if(Q.frog){u(1.6,.5,1.3,0,.74,0,C);u2(.55,.5,.55,.45,1.14,-.25,C);u2(.42,.4,.1,.45,1.16,-.55,W);pu(.2,.22,.06,.45,1.14,-.61);return{a,j,e};}
   u(1.5,.82,1.3,0,.89,0,C);
   if(Q.mane){u(1.95,1.2,.55,0,.98,.4,Q.mane);u(1.75,.26,1,0,1.36,0,Q.mane);j.push([1.95,.44,.5,0,.22,.4,Q.mane]);}
   if(F!==C)u(1.1,.16,.1,0,.55,-.66,F);
-  u2(.32,.36,.06,.34,.9,-.66,W);u2(.16,.2,.04,.32,.88,-.7,K);
-  if(Q.patch){u2(.46,.5,.04,.34,.88,-.665,Q.patch);u2(.24,.26,.05,.34,.9,-.69,W);u2(.12,.14,.04,.33,.88,-.72,K);}
+  u2(.32,.36,.06,.34,.9,-.66,W);if(!Q.patch)pu(.16,.2,.04,.32,.88,-.7);
+  if(Q.patch){u2(.46,.5,.04,.34,.88,-.665,Q.patch);u2(.24,.26,.05,.34,.9,-.69,W);pu(.12,.14,.04,.33,.88,-.725);}
   if(!Q.beak&&!Q.pig&&!Q.nose&&!Q.trunk&&!Q.croc&&!Q.snout)u(.26,.16,.08,0,.62,-.7,'#3a2a22');
-  if(Q.ear==='round'||Q.ear==='fluffy'){const e=Q.ear==='fluffy'?.62:.42;u2(e,e,.25,.72,1.32,0,Q.earC||C);u2(e*.58,e*.58,.05,.72,1.3,-.14,Q.ear==='fluffy'?W:F);}
+  if(Q.ear==='round'||Q.ear==='fluffy'){const er=Q.ear==='fluffy'?.62:.42;u2(er,er,.25,.72,1.32,0,Q.earC||C);u2(er*.58,er*.58,.05,.72,1.3,-.14,Q.ear==='fluffy'?W:F);}
   if(Q.ear==='point'){u2(.38,.5,.2,.5,1.5,0,C);u2(.3,.2,.21,.5,1.7,0,Q.earC||C);}
   if(Q.ear==='small')u2(.26,.26,.2,.6,1.38,.1,C);
   if(Q.long){u2(.32,1.1,.22,.35,1.8,.1,C);u2(.16,.85,.05,.35,1.8,-.02,Q.earIn);}
@@ -230,7 +231,7 @@ function headParts(sp){const Q=SPC[sp],C=Q.c,F=Q.f,K='#1d1d1f',W='#ffffff',IN='#
   if(Q.horn){u2(.14,.45,.14,.3,1.5,0,C);u2(.22,.2,.22,.3,1.78,0,Q.spots||'#6b4423');}
   if(Q.nose)u(.5,.3,.12,0,.68,-.7,K);
   if(Q.pig){u(.6,.36,.2,0,.68,-.74,F);u2(.1,.14,.04,.13,.68,-.85,'#b84a68');}
-  return{a,j,h:1.4};}
+  return{a,j,e};}
 
 function plate(name,dim){return cv(384,128,(x,w,h)=>{x.fillStyle=dim?'#d6cfc0':'#f6f2e8';x.fillRect(0,0,w,h);if(!name)return;
   let s=88;const f=()=>x.font='700 '+s+'px "Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';f();while(x.measureText(name).width>w-36&&s>30){s-=4;f();}
@@ -288,9 +289,9 @@ function buildKid(s,L){const p=s.p,sp=p.i%SPC.length,Q=SPC[sp],sh=SHIRT[(p.i*5+M
   g.position.set((s.c-(L.cols-1)/2)*SX,0,s.r*SZ);bod.position.set(0,1.08,1.25);head.position.set(0,1.2,0);top.position.set(0,HY,HZ);
   const b=[[1.4,1.2,1,0,.6,0,sh],[1.42,.14,1.02,0,1.13,0,sh==='#ece8df'?'#c4463a':'#f3efe6']];
   two(b,.32,.34,.95,.82,.84,-.45,sh);two(b,.34,.28,.34,.8,.84,-1.02,Q.c);b.push([1.1,.5,.9,0,.05,-.2,'#4a5160']);
-  const H=headParts(sp);bod.add(bake(b));top.add(bake(H.a));jaw.add(bake(H.j));
+  const H=headParts(sp);bod.add(bake(b));const eye=bake(H.e);eye.castShadow=false;top.add(bake(H.a),eye);jaw.add(bake(H.j));
   head.add(top,jaw);head.scale.setScalar(1.1);bod.add(head);g.add(bod);E.room.add(g);
-  return{p,s,g,bod,head,top,jaw,o:0,to:0,nx:R(.3),ph:R(9),pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
+  return{p,s,g,bod,head,top,jaw,eye,o:0,to:0,nx:R(.3),ph:R(9),pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
 
 const plates=[];
 function drawPlates(){plates.forEach(q=>{const dim=!q.s.p||!joinIn(q.s.p.name)||(!S.dup&&S.done.includes(q.s.p.name));if(q.dim===dim)return;q.dim=dim;if(q.m.material.map)q.m.material.map.dispose();q.m.material.map=plate(q.s.p?q.s.p.name:'',dim);q.m.material.map.anisotropy=8;q.m.material.needsUpdate=true;});
@@ -343,17 +344,19 @@ function spray(k){const p=k.g.position;let n=0;E.parts.forEach(q=>{q.l=q.max=R(.
 function parts(dt){E.parts.forEach(q=>{if(q.l<=0)return;q.l-=dt;if(q.l<=0){q.m.visible=false;return;}q.v[1]-=9*dt;q.v[0]*=1-2.2*dt;q.v[2]*=1-2.2*dt;const m=q.m.position;m.x+=q.v[0]*dt;m.y+=q.v[1]*dt;m.z+=q.v[2]*dt;if(m.y<.05)m.y=.05;q.m.scale.setScalar(q.s*Math.min(1,q.l/q.max*2));});
   E.sheets.forEach(q=>{if(q.l<=0)return;q.l-=dt;if(q.l<=0){q.m.visible=false;return;}const m=q.m.position;q.v[1]=Math.max(-1.6,q.v[1]-9*dt);q.v[0]*=1-1.5*dt;q.v[2]*=1-1.5*dt;m.x+=q.v[0]*dt+Math.sin(q.l*6)*.02;m.y=Math.max(.04,m.y+q.v[1]*dt);m.z+=q.v[2]*dt;if(m.y>.05){q.m.rotation.x+=q.w[0]*dt;q.m.rotation.y+=q.w[1]*dt;q.m.rotation.z+=q.w[2]*dt;}});}
 
+/* 눈치 보기: [시각, 눈동자, 고개 좌우, 고개 숙임, 어깨 움츠림, 입] · 눈이 먼저 가고 고개가 따라감 */
+const GL=[[0,0,0,-.04,1,0],[.35,1,0,-.06,.96,0],[.65,1,.34,-.1,.93,0],[1.35,-1,.34,-.1,.93,0],[1.6,-1,-.36,-.1,.92,0],[2.4,0,-.05,-.3,.88,0],[3,1,0,-.26,.88,0],[3.28,-1,0,-.26,.88,0],[3.56,1,0,-.26,.88,0],[3.9,0,0,-.05,.95,0],[4.3,0,0,-.05,.97,.16],[4.55,0,0,-.05,.97,0]];
+const glance=q=>{q%=5.3;let v=GL[0];for(const g of GL)if(q>=g[0])v=g;return v.slice(1);};
 function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
   const idle=mode==='idle'||(!k.on&&t<T0);
   if(idle){yaw=Math.sin(now*.6+k.ph)*.28;pitch=Math.sin(now*.9+k.ph*2)*.05;o=0;}
-  let turn=0;
+  let turn=0,ex=0;
   if(mode!=='idle'){
     const a=t-T0,b=k.bu.find(q=>t>=q.s&&t<q.e+.3);
     if(k===W&&a>=0){
       if(a<.06){o=.1;pitch=-.1;sp=60;}
       else if(a<.36){o=.8;pitch=-.5;lean=-.36;st=.93;sp=48;}
-      else{const q=a-.36;pitch=-.5*Math.exp(-q*3.4);lean=-.36*Math.exp(-q*3.4);o=q<.25?.5*(1-q*4):0;if(q>2.3&&q<2.6)o=.14;
-        if(q>1.5)yaw=Math.sin((q-1.5)*1.7)*.55*sstep(1.5,2,q);} /* 눈치 보듯 좌우를 살핌 */
+      else{const q=a-.36;pitch=-.5*Math.exp(-q*3.4);lean=-.36*Math.exp(-q*3.4);o=q<.25?.5*(1-q*4):0;if(q>1.05){const g=glance(q-1.05);ex=g[0];yaw=g[1];pitch+=g[2];st=g[3];o=g[4];sp=22;}}
     }else if(a>=0){ /* 재채기 뒤: 다 같이 돌아봄 */
       const dl=.1+(k.ph%1)*.3;
       if(a>dl){const d=W.g.position,p=k.g.position;let y=Math.atan2(p.x-d.x,p.z-d.z);if(Math.abs(y)>3)y=3*k.side;
@@ -374,7 +377,7 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
   const f=1-Math.exp(-dt*sp),g=1-Math.exp(-dt*Math.min(sp,18));
   k.o=lerp(k.o,o,f);k.pitch=lerp(k.pitch,pitch,sp>40?f:g);k.yaw=lerp(k.yaw,yaw,1-Math.exp(-dt*9));k.lean=lerp(k.lean,lean,sp>40?f:g);k.sy=lerp(k.sy||1,st,g);
   if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
-  k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),0,'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
+  k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.ex=lerp(k.ex||0,ex,1-Math.exp(-dt*30));k.eye.position.x=k.ex*.075;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),0,'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
 
 function step(dt){if(mode==='idle')return;t+=dt;
   if(mode==='run'){
