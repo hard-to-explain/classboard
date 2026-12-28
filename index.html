@@ -522,6 +522,8 @@ document.fonts.ready.then(()=>{T.font=performance.now();show()});show();setInter
 .k-bsp{flex:1 1 auto;min-width:8px}
 /* 패드용 독 손잡이: 홈 제스처와 안 겹치게 바닥에서 띄워 둠 */
 #k-cfs{position:fixed;top:24px;right:24px;z-index:60;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .08s}#k-cfs.k-vis{opacity:1;pointer-events:auto;transition:opacity .15s}
+/* 앱 안에서는 오른쪽 위 모서리에 늘 보임 (앱 화면이 덮으면 마우스가 온 걸 알 수 없어서) */
+body.k-inapp #k-cfs{opacity:.75;pointer-events:auto;z-index:61;top:max(12px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;width:46px!important;height:46px!important;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}body.k-inapp #k-cfs:hover{opacity:1}body.k-inapp #k-cfs svg{width:22px;height:22px}
 .k-boot body>*{visibility:hidden}
 
 /* 캘린더 꾸미기 */
@@ -1302,7 +1304,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-wdays svg{width:48px;height:48px;color:var(--acc)}.k-wdays b{font:700 1.15em var(--hd)}.k-wdays small{color:var(--muted)}
 #k-appf{position:fixed;inset:0;z-index:60;background:#000}
 #k-appf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-.k-appx{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
+.k-appx{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
 .k-appx:hover{opacity:1}
 .k-appn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;height:46px;padding:0 16px;border-radius:23px;border:0;background:rgb(20 20 24/.55);color:#fff;font:600 15px/1 var(--fb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
 .k-appn:hover{opacity:1}
@@ -1312,7 +1314,7 @@ body.k-inapp{overflow:hidden}
 .k-rlist{display:flex;flex-wrap:wrap;gap:6px}.k-rlist small{opacity:.55;margin-left:.2em}
 .k-rapp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.k-rapp label{margin:0}.k-rapp select{width:100%}
 @media(max-width:640px){.k-rapp{grid-template-columns:1fr}}
-.k-rchip{position:absolute;left:calc(max(12px,env(safe-area-inset-left)) + 56px);bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
+.k-rchip{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
 .k-rchip>button{height:46px;padding:0 16px;border-radius:23px;border:0;background:rgb(20 20 24/.55);color:#fff;font:600 15px/1 var(--fb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.8}
 #k-rmenu{position:absolute;left:0;bottom:54px;min-width:200px;display:flex;flex-direction:column;padding:6px;border-radius:14px;background:rgb(28 28 32/.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #k-rmenu[hidden]{display:none}
@@ -6332,6 +6334,8 @@ addEventListener('blur',()=>{if(b.classList.contains('k-vis'))cfsShow(false)});
 addEventListener('resize',()=>{if(b.classList.contains('k-vis'))cfsPlace()});
 new MutationObserver(()=>{const w=q('#k-dockwrap');if(w&&w.classList.contains('k-peek')&&document.body.classList.contains('k-touch')){cfsPlace();cfsShow(true,4000)}}).observe(q('#k-dockwrap'),{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('fullscreenchange',fsSync);
+/* 앱 안에서 누른 뒤에는 키보드가 다시 앱으로 가게 */
+q('#k-cfs').addEventListener('click',()=>{const f=q('#k-appf iframe');if(f&&document.body.classList.contains('k-inapp'))setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},50)});
 /* 전체화면일 때 Esc는 '뒤로'로만 쓰고 전체화면은 안 끔 (크롬·엣지: Esc를 길게 누르면 전체화면 끔) */
 document.addEventListener('fullscreenchange',()=>{const k=navigator.keyboard;if(!k||!k.lock)return;try{if(document.fullscreenElement){const p=k.lock(['Escape']);if(p&&p.catch)p.catch(()=>{})}else k.unlock()}catch(e){}});addEventListener('resize',()=>{clearTimeout(fsSync.t);fsSync.t=setTimeout(fsSync,200)});document.addEventListener('webkitfullscreenchange',fsSync);
 window.addEventListener('hashchange',route);

@@ -218,7 +218,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   .rtab .rn{font-size:17pt}.rtab .du{font-size:13pt}.rtab .nm{font-size:17pt}.rtab .th{font-size:14pt}
   .rtab .du p{white-space:normal}
 }
-</style><style>.k-emb #nmIn{pointer-events:none;opacity:.6}</style></head><body>
+</style><style>/* 보드 안에서 열면 양쪽 위 모서리는 뒤로가기·전체화면 버튼 자리라 비워 둠 */
+.k-emb #fsBtn{display:none}.k-emb .topc{left:calc(max(14px,env(safe-area-inset-left,0px)) + 54px)!important}.k-emb #result .ract{left:68px}
+.k-emb #nmIn{pointer-events:none;opacity:.6}</style></head><body>
 <canvas id="gl"></canvas>
 <div id="flash"></div>
 <button class="ib psb" id="pauseBtn" type="button" aria-label="일시정지" title="일시정지" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="psIcon" d="M8 5v14M16 5v14"/></svg></button>

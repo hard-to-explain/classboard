@@ -66,7 +66,7 @@ textarea{height:260px;resize:vertical}
 html,body{background:#d8d2c4}
 /* 시작: 칠판 초록에 분필 흰색. 그림자·그라데이션·반투명 안 씀 */
 #start{inset:0 auto 0 0;width:36%;min-width:380px;background:rgba(35,80,62,.995);color:var(--k);display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:32px clamp(28px,3.2vw,60px) calc(32px + env(safe-area-inset-bottom,0px)) calc(clamp(28px,3.2vw,60px) + env(safe-area-inset-left,0px));pointer-events:auto}
-.k-emb #start{padding-bottom:84px}
+.k-emb #start{padding-top:68px;padding-bottom:12px}.k-emb #start h1{font-size:clamp(56px,min(8.6vw,14vh),168px)}.k-emb .sub{justify-content:flex-end}.k-emb #start #goBtn{height:clamp(60px,9.5vh,104px)}
 #start h1{margin:0 0 clamp(20px,4.5vh,48px);font:400 clamp(64px,min(8.6vw,17vh),168px)/.98 var(--f-t);letter-spacing:-.02em}
 .row{display:flex;align-items:center;min-height:clamp(48px,7.4vh,68px);border-top:1.5px solid rgba(245,242,233,.45);font:400 clamp(20px,1.75vw,30px)/1 var(--f-t)}
 .row:last-of-type{border-bottom:1.5px solid rgba(245,242,233,.45)}
@@ -82,9 +82,7 @@ html,body{background:#d8d2c4}
 .sub{display:flex;gap:22px;margin-top:14px}
 .sub button{height:44px;padding:0;font:400 clamp(17px,1.35vw,22px)/1 var(--f-t);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
 #start button:focus-visible,#win button:focus-visible{outline:3px solid #9cc7ea;outline-offset:3px}
-.tr .ib{background:#fff;border:0;border-radius:4px;color:#1a1a1a;width:44px;height:44px;backdrop-filter:none;-webkit-backdrop-filter:none}
 .mbox{border-radius:4px}.mbox h3{font:400 26px var(--f-t)}.btn2,.sg,.nm{border-radius:4px}
-.tr{position:fixed;z-index:14;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:6px}
 /* 결과: 아래쪽에 이름 크게 */
 #win{position:fixed;left:0;right:0;bottom:0;height:44%;z-index:12;background:rgba(35,80,62,.995);color:var(--k);display:flex;align-items:center;justify-content:center;padding:0 24px env(safe-area-inset-bottom,0px);overflow:hidden;font-family:var(--f-t)}
 #win.in{animation:winin .2s ease-out both}
@@ -95,7 +93,7 @@ html,body{background:#d8d2c4}
 .wact button{height:44px;padding:0;font:400 20px/1 var(--f-t);color:var(--k);text-decoration:underline;text-underline-offset:5px}
 .wact button.pri{height:60px;padding:0 24px;background:var(--k);color:var(--y);font-size:26px;text-decoration:none}
 .nm.done{color:#a9acb1}
-@media (max-width:900px){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-bottom:70px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
+@media (max-width:900px){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-top:18px;padding-bottom:12px}.k-emb #start h1{font-size:44px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas>
@@ -105,11 +103,10 @@ html,body{background:#d8d2c4}
   <div class="row"><span>참가</span><button class="val" id="whoBtn" type="button"></button></div>
   <div class="row"><span>중복</span><div class="pick" id="dupSeg"><button data-d="0" type="button">제외</button><button data-d="1" type="button">허용</button></div></div>
   <div class="row"><span>속도</span><div class="pick" id="spdSeg"><button data-s="0" type="button">보통</button><button data-s="1" type="button">빠르게</button></div></div>
+  <div class="row"><span>소리</span><div class="pick" id="sndSeg"><button data-v="1" type="button">켜기</button><button data-v="0" type="button">끄기</button></div></div>
   <button id="goBtn" type="button">뽑기</button>
   <div class="sub"><button id="histBtn" type="button">기록</button><button id="rstBtn" type="button" hidden></button></div>
 </div>
-
-<div class="tr"><button class="ib" id="sndBtn" type="button" aria-label="소리"></button></div>
 
 <div id="win" hidden><span id="winNo"></span><span id="winN" role="status"></span>
   <div class="wact"><button class="pri" id="againBtn" type="button">다시 뽑기</button><button id="homeBtn" type="button">처음으로</button></div></div>
@@ -462,6 +459,7 @@ function renderStart(){const A=roster().length,P=people().length,D=people().filt
   $('whoBtn').textContent=!A?'명단 없음':P<A?`${P} / ${A}명`:`${P}명`;$('goBtn').disabled=!P;
   document.querySelectorAll('#dupSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(S.dup?1:0)));
   document.querySelectorAll('#spdSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(S.fast?1:0)));
+  document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.snd?1:0)));
   $('rstBtn').hidden=!!S.dup||!D;$('rstBtn').textContent=`${D}명 뽑음 · 초기화`;}
 function home(){mode='idle';W=null;$('win').hidden=true;$('start').hidden=false;renderStart();if(stale){stale=false;laySig='';}if(E&&LAY&&laySig===JSON.stringify(layout())){drawPlates();view('home');}else refresh();}
 $('goBtn').onclick=go;$('againBtn').onclick=go;$('homeBtn').onclick=home;
@@ -480,13 +478,12 @@ $('allIn').onclick=()=>{const q=selS();q.mode='out';q.list=[];save();openWho();}
 $('histBtn').onclick=()=>{const G=[];S.hist.forEach(h=>{const d=new Date(h.t),k=`${d.getMonth()+1}월 ${d.getDate()}일`;if(!G.length||G[G.length-1][0]!==k)G.push([k,[]]);G[G.length-1][1].push(h.n);});
   $('histL').innerHTML=G.length?G.map(([k,a])=>`<div class="hi"><b>${k}</b><br>${a.reverse().map(esc).join(', ')}</div>`).join(''):'<div class="hi">기록 없음</div>';$('histX').hidden=!G.length;openM('histM');};
 $('histX').onclick=()=>{S.hist=[];save();$('histBtn').click();};
-function sndLabel(){$('sndBtn').innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/>'+(S.snd?'<path d="M13 7.5a3.5 3.5 0 010 5M15.5 5a7 7 0 010 10"/>':'<path d="M13.5 8l4 4M17.5 8l-4 4"/>')+'</svg>';$('sndBtn').setAttribute('aria-label',S.snd?'소리 끄기':'소리 켜기');}
-$('sndBtn').onclick=()=>{S.snd=S.snd?0:1;save();audio();sndLabel();};
+$('sndSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.snd=+b.dataset.v;save();audio();renderStart();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();return;}if(e.target.closest&&e.target.closest('button,input,textarea'))return;
   if((e.key===' '||e.key==='Enter')&&mode!=='run'&&!document.querySelector('.modal:not([hidden])')){e.preventDefault();go();}});
 addEventListener('resize',()=>{if(!E)return;size();if(LAY)view(mode==='idle'?'home':mode==='win'?'win':'all',true,W);});
 window.syncRoster=()=>{if(mode==='idle'){renderStart();refresh();}else stale=true;};
-sndLabel();renderStart();
+renderStart();
 Promise.race([document.fonts.load('88px "Do Hyeon"','가'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{if(roster().length)refresh();requestAnimationFrame(loop);cloudSeat();});
 
 }

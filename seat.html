@@ -400,7 +400,10 @@ input:focus-visible{outline:none;border-color:var(--accent)}
 .ride-skip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #fff;background:rgba(13,59,102,.55);color:#fff;font:700 16px var(--f-body);cursor:pointer}
 .ride-skip:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><style>.k-emb #rosterCard .bulk,.k-emb #rosterClear,.k-emb #addForm,.k-emb #rosterCard form,.k-emb #importBtn,.k-emb #exportBtn{display:none!important}
+</style><style>/* 보드 안에서 열면 양쪽 위 모서리는 뒤로가기·전체화면 버튼 자리라 비워 둠 */
+.k-emb #fsBtn{display:none}.k-emb .icon-btns{left:calc(max(16px,env(safe-area-inset-left,0px)) + 54px)}.k-emb .chart-btn,.k-emb .ride-btns{right:calc(max(16px,env(safe-area-inset-right,0px)) + 54px)}
+@media (max-width:1240px){.k-emb #sheet .sheet-head{padding:0 50px}}
+.k-emb #rosterCard .bulk,.k-emb #rosterClear,.k-emb #addForm,.k-emb #rosterCard form,.k-emb #importBtn,.k-emb #exportBtn{display:none!important}
 </style></head><body>
 
 <div id="ride" data-mode="home">
