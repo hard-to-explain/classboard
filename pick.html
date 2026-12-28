@@ -66,7 +66,7 @@ textarea{height:260px;resize:vertical}
 html,body{background:#d8d2c4}
 /* 시작: 칠판 초록에 분필 흰색. 그림자·그라데이션·반투명 안 씀 */
 #start{inset:0 auto 0 0;width:36%;min-width:380px;background:rgba(35,80,62,.995);color:var(--k);display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:32px clamp(28px,3.2vw,60px) calc(32px + env(safe-area-inset-bottom,0px)) calc(clamp(28px,3.2vw,60px) + env(safe-area-inset-left,0px));pointer-events:auto}
-.k-emb #start{padding-top:68px;padding-bottom:12px}.k-emb #start h1{font-size:clamp(56px,min(8.6vw,14vh),168px)}.k-emb .sub{justify-content:flex-end}.k-emb #start #goBtn{height:clamp(60px,9.5vh,104px)}
+.k-emb #start{padding-top:68px;padding-bottom:12px}.k-emb #start h1{font-size:clamp(56px,min(8.6vw,11.6vh),168px)}.k-emb .sub{justify-content:flex-end}.k-emb #start #goBtn{height:clamp(60px,9.5vh,104px)}
 #start h1{margin:0 0 clamp(20px,4.5vh,48px);font:400 clamp(64px,min(8.6vw,17vh),168px)/.98 var(--f-t);letter-spacing:-.02em}
 .row{display:flex;align-items:center;min-height:clamp(48px,7.4vh,68px);border-top:1.5px solid rgba(245,242,233,.45);font:400 clamp(20px,1.75vw,30px)/1 var(--f-t)}
 .row:last-of-type{border-bottom:1.5px solid rgba(245,242,233,.45)}
@@ -92,6 +92,16 @@ html,body{background:#d8d2c4}
 .wact{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:4px}
 .wact button{height:44px;padding:0;font:400 20px/1 var(--f-t);color:var(--k);text-decoration:underline;text-underline-offset:5px}
 .wact button.pri{height:60px;padding:0 24px;background:var(--k);color:var(--y);font-size:26px;text-decoration:none}
+#seatM .mbox{max-width:1080px}#seatM h3{flex-wrap:wrap}#seatM small{font-size:.75em;color:var(--muted);margin-left:6px}
+.sz{display:flex;align-items:center;gap:6px;font-size:18px}.sz b{min-width:2.6em;text-align:center;font-weight:400}.sz .btn2{width:42px;padding:0;font-size:20px}
+#sgG{display:grid;gap:7px}
+#sgG button{height:clamp(44px,8.4vh,72px);border-radius:4px;border:1.5px dashed #b9b3a4;font:400 clamp(17px,2vw,26px)/1 var(--f-t);color:#1a1a1a;overflow:hidden;white-space:nowrap}
+#sgG button.has{border:1.5px solid #cfc7b4;background:#f3eee1}
+#sgG button.on,#sgW button.on{background:#23503e;border-color:#23503e;color:#f5f2e9}
+.bbd{margin:9px auto 0;width:46%;height:30px;background:#23503e;color:#f5f2e9;font:400 16px/30px var(--f-t);text-align:center;border-radius:2px}
+#sgW{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}#sgW:empty{display:none}
+#sgW button{height:44px;padding:0 13px;border-radius:4px;border:1.5px solid #cfc7b4;background:#fff;font:400 19px/1 var(--f-t);color:#1a1a1a}
+.btn2:disabled{opacity:.35;cursor:default}
 .nm.done{color:#a9acb1}
 @media (max-width:900px){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-top:18px;padding-bottom:12px}.k-emb #start h1{font-size:44px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -101,6 +111,7 @@ html,body{background:#d8d2c4}
 <div id="start">
   <h1>발표자 <br>뽑기</h1>
   <div class="row"><span>참가</span><button class="val" id="whoBtn" type="button"></button></div>
+  <div class="row"><span>자리</span><button class="val" id="seatBtn" type="button"></button></div>
   <div class="row"><span>중복</span><div class="pick" id="dupSeg"><button data-d="0" type="button">제외</button><button data-d="1" type="button">허용</button></div></div>
   <div class="row"><span>속도</span><div class="pick" id="spdSeg"><button data-s="0" type="button">보통</button><button data-s="1" type="button">빠르게</button></div></div>
   <div class="row"><span>소리</span><div class="pick" id="sndSeg"><button data-v="1" type="button">켜기</button><button data-v="0" type="button">끄기</button></div></div>
@@ -116,6 +127,12 @@ html,body{background:#d8d2c4}
   <div class="erow" style="margin:0 0 12px;justify-content:space-between"><div class="sg" id="whoMode"><button data-m="out" type="button">제외할 학생 선택</button><button data-m="in" type="button">참가할 학생 선택</button></div><span id="whoCnt" style="font:700 15px var(--f-b);color:var(--muted)"></span></div>
   <div class="ngrid" id="whoG"></div>
   <div class="erow end"><button class="btn2" id="allIn" type="button">전원 참가</button><button class="btn2 pri" data-close type="button">확인</button></div>
+</div></div>
+<div class="modal" id="seatM" hidden><div class="mbox">
+  <h3><span>자리 <small id="sgC"></small></span><span class="sz"><button class="btn2" data-z="rows,-1" type="button" aria-label="줄 줄이기">−</button><b id="sgR"></b><button class="btn2" data-z="rows,1" type="button" aria-label="줄 늘리기">+</button><button class="btn2" data-z="cols,-1" type="button" aria-label="칸 줄이기">−</button><b id="sgK"></b><button class="btn2" data-z="cols,1" type="button" aria-label="칸 늘리기">+</button></span></h3>
+  <div id="sgG"></div><div class="bbd">칠판</div>
+  <div id="sgW"></div>
+  <div class="erow"><button class="btn2" id="sgX" type="button">모두 비우기</button><button class="btn2" id="sgOut" type="button">자리에서 빼기</button><span style="flex:1"></span><button class="btn2" data-close type="button">취소</button><button class="btn2 pri" id="sgOk" type="button">저장</button></div>
 </div></div>
 <div class="modal" id="histM" hidden><div class="mbox">
   <h3>기록<button class="btn2" data-close type="button">닫기</button></h3>
@@ -140,15 +157,15 @@ let S={dup:0,fast:0,done:[],hist:[],snd:1};try{S=Object.assign(S,JSON.parse(loca
 if(!Array.isArray(S.done))S.done=[];if(!Array.isArray(S.hist))S.hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ---------- 자리: 자리 뽑기 앱에 저장된 배치를 읽기만 함 ---------- */
+/* ---------- 자리: 자리 뽑기 앱과 같은 배치를 같이 씀 ---------- */
 const SKEY='seat-draw-slide-v1'+BRSUF();
-let SEAT=null;
+let SEAT=null,seatRef=null;
 const okSeat=o=>o&&Array.isArray(o.students)?o:null;
 try{SEAT=okSeat(JSON.parse(localStorage.getItem(SKEY)||'null'))}catch(e){}
 async function cloudSeat(){try{const C=window.parent!==window&&window.parent.claude;if(!C||!C.use)return;
   const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
-  const s=await db.doc('data/users/'+uid+'/app/apps/seat'+BRSUF()).get(),d=s.exists?s.data():null,st=d&&okSeat(d.state);
-  if(st&&(!SEAT||(+d.savedAt||0)>(+SEAT.savedAt||0))){SEAT=st;if(mode==='idle')refresh();else stale=true;}}catch(e){}}
+  seatRef=db.doc('data/users/'+uid+'/app/apps/seat'+BRSUF());const s=await seatRef.get(),d=s.exists?s.data():null,st=d&&okSeat(d.state);
+  if(st&&(!SEAT||(+d.savedAt||0)>(+SEAT.savedAt||0))){SEAT=st;if(mode==='idle'){renderStart();refresh();}else stale=true;}}catch(e){}}
 let stale=false;
 
 function roster(){const B=BR();
@@ -162,6 +179,41 @@ function layout(){const P=roster(),n=P.length;let rows=clamp(Math.round(SEAT&&+S
   for(let k=0;rest.length;k++){if(k>=rows*cols)rows++;if(!at[k]&&!off.has(Math.floor(k/cols)+'-'+k%cols))at[k]=rest.shift();}
   const seats=[];for(let k=0;k<rows*cols;k++){const r=Math.floor(k/cols),c=k%cols;if(at[k]||!off.has(r+'-'+c))seats.push({r,c,p:at[k]||null});}
   return{rows,cols,seats};}
+
+const seatedN=()=>{const n=new Set((SEAT?SEAT.students:[]).filter(s=>s.seat>=0).map(s=>String(s.name).trim()));return roster().filter(p=>n.has(p.name.slice(0,10))).length;};
+/* ---------- 자리 입력 ---------- */
+let D=null; /* {rows,cols,at:{'줄-칸':이름},sel:{n:이름}|null} */
+const NM=p=>p.name.slice(0,10);
+function openSeat(){const L=roster().map(NM);D={rows:clamp(Math.round(SEAT&&+SEAT.rows||4),3,6),cols:clamp(Math.round(SEAT&&+SEAT.cols||6),4,8),at:{},sel:null};
+  if(SEAT)SEAT.students.forEach(x=>{const n=String(x.name).trim();if(x.seat>=0&&x.seat<D.rows*D.cols&&L.includes(n))D.at[Math.floor(x.seat/D.cols)+'-'+x.seat%D.cols]=n;});
+  drawSeat();openM('seatM');}
+const waitL=()=>{const u=new Set(Object.values(D.at));return roster().filter(p=>!u.has(NM(p)));};
+function drawSeat(){const w=waitL(),cur=D.sel||(w[0]?NM(w[0]):null),num={};roster().forEach(p=>num[NM(p)]=p.num);let h='';
+  /* 화면과 같은 방향: 칠판이 아래, 앞줄이 아래 */
+  for(let y=D.rows-1;y>=0;y--)for(let x=D.cols-1;x>=0;x--){const k=y+'-'+x,n=D.at[k];h+=`<button type="button" data-k="${k}" class="${n?'has':''}${n&&n===cur?' on':''}">${n?esc(n):''}</button>`;}
+  $('sgG').style.gridTemplateColumns=`repeat(${D.cols},minmax(0,1fr))`;$('sgG').innerHTML=h;
+  $('sgW').innerHTML=w.map(p=>`<button type="button" data-n="${esc(NM(p))}" class="${NM(p)===cur?'on':''}">${esc(p.name)}</button>`).join('');
+  $('sgC').textContent=`${roster().length-w.length} / ${roster().length}명`;$('sgR').textContent=D.rows+'줄';$('sgK').textContent=D.cols+'칸';$('sgOut').disabled=!(D.sel&&Object.values(D.at).includes(D.sel));}
+$('sgG').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,n=D.at[k],w=waitL(),from=D.sel&&Object.keys(D.at).find(q=>D.at[q]===D.sel);
+  if(D.sel){if(n===D.sel)D.sel=null;else{if(from){if(n)D.at[from]=n;else delete D.at[from];}D.at[k]=D.sel;D.sel=null;}} /* 앉은 학생끼리는 서로 바꿈 */
+  else if(n)D.sel=n;else if(w[0])D.at[k]=NM(w[0]);
+  drawSeat();});
+$('sgW').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){D.sel=D.sel===b.dataset.n?null:b.dataset.n;drawSeat();}});
+$('sgOut').onclick=()=>{const k=Object.keys(D.at).find(q=>D.at[q]===D.sel);if(k)delete D.at[k];D.sel=null;drawSeat();};
+$('sgX').onclick=()=>{D.at={};D.sel=null;drawSeat();};
+$('seatM').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const [f,v]=b.dataset.z.split(','),q=clamp(D[f]+ +v,f==='rows'?3:4,f==='rows'?6:8);D[f]=q;Object.keys(D.at).forEach(k=>{const [y,x]=k.split('-').map(Number);if(y>=D.rows||x>=D.cols)delete D.at[k];});D.sel=null;drawSeat();});
+async function saveSeat(){const base=SEAT?JSON.parse(JSON.stringify(SEAT)):{students:[],dinoV:1,gmode:'free'},by={};Object.keys(D.at).forEach(k=>{const [y,x]=k.split('-').map(Number);by[D.at[k]]=y*D.cols+x;});
+  base.rows=D.rows;base.cols=D.cols;const G={};try{(BR().rows||[]).forEach(q=>G[String(q.name).trim().slice(0,10)]=q.g);}catch(e){}
+  const have=new Map(base.students.map(x=>[String(x.name).trim(),x]));let id=Math.max(0,+base.seq||0,...base.students.map(x=>+x.id||0),...base.students.map(x=>+x.order||0));
+  roster().forEach(p=>{const n=NM(p);if(!have.has(n)){const x={id:++id,name:n,gender:G[n]==='F'?'F':'M',vision:0,seat:-1};base.students.push(x);have.set(n,x);}});
+  base.students.forEach(x=>{const v=by[String(x.name).trim()];if(v==null){x.seat=-1;delete x.order;}else{if(!(x.seat>=0)||!x.order)x.order=++id;x.seat=v;}});
+  if(Array.isArray(base.off))base.off=base.off.filter(k=>!D.at[k]);
+  base.seq=id;base.savedAt=Date.now();SEAT=base;
+  try{localStorage.setItem(SKEY,JSON.stringify(base));}catch(e){}
+  closeM();refresh();
+  if(seatRef)try{await seatRef.set({state:JSON.parse(JSON.stringify(base)),savedAt:base.savedAt});}catch(e){toast('이 기기에만 저장됨');return;}
+  toast('저장됨');}
+$('sgOk').onclick=saveSeat;
 
 /* ---------- 참가 ---------- */
 const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
@@ -456,7 +508,7 @@ function frame(dt,now,real){step(real||dt);kids.forEach(k=>{if(k.g.visible)pose(
 
 /* ---------- 화면 ---------- */
 function renderStart(){const A=roster().length,P=people().length,D=people().filter(p=>S.done.includes(p.name)).length;
-  $('whoBtn').textContent=!A?'명단 없음':P<A?`${P} / ${A}명`:`${P}명`;$('goBtn').disabled=!P;
+  $('whoBtn').textContent=!A?'명단 없음':P<A?`${P} / ${A}명`:`${P}명`;$('goBtn').disabled=!P;{const q=seatedN();$('seatBtn').textContent=!A?'':q<A?`${q} / ${A}명 입력`:'입력됨';}
   document.querySelectorAll('#dupSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(S.dup?1:0)));
   document.querySelectorAll('#spdSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(S.fast?1:0)));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.snd?1:0)));
@@ -468,9 +520,10 @@ $('spdSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 $('rstBtn').onclick=()=>{S.done=[];save();renderStart();drawPlates();};
 function openM(id){document.querySelectorAll('.modal').forEach(m=>m.hidden=m.id!==id);}
 function closeM(){document.querySelectorAll('.modal').forEach(m=>m.hidden=true);if(mode==='idle'){renderStart();if(E&&LAY)drawPlates();}}
-document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('modal'))closeM();});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('modal')&&e.target.id!=='seatM')closeM();});
 function openWho(){const q=selS();document.querySelectorAll('#whoMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===q.mode));$('whoCnt').textContent=`${people().length}명`;
   $('whoG').innerHTML=roster().map(r=>`<button class="nm${joinIn(r.name,q)?'':' off'}" data-n="${esc(r.name)}" type="button"><small>${r.num||''}</small>${esc(r.name)}</button>`).join('');openM('whoM');}
+$('seatBtn').onclick=()=>{if(roster().length)openSeat();};
 $('whoBtn').onclick=()=>{if(roster().length)openWho();};
 $('whoMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const q=selS();if(q.mode!==b.dataset.m){q.mode=b.dataset.m;q.list=[];save();}openWho();});
 $('whoG').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,q=selS();q.list=q.list.includes(n)?q.list.filter(x=>x!==n):q.list.concat(n);save();b.classList.toggle('off',!joinIn(n));$('whoCnt').textContent=`${people().length}명`;});
@@ -479,7 +532,7 @@ $('histBtn').onclick=()=>{const G=[];S.hist.forEach(h=>{const d=new Date(h.t),k=
   $('histL').innerHTML=G.length?G.map(([k,a])=>`<div class="hi"><b>${k}</b><br>${a.reverse().map(esc).join(', ')}</div>`).join(''):'<div class="hi">기록 없음</div>';$('histX').hidden=!G.length;openM('histM');};
 $('histX').onclick=()=>{S.hist=[];save();$('histBtn').click();};
 $('sndSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.snd=+b.dataset.v;save();audio();renderStart();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();return;}if(e.target.closest&&e.target.closest('button,input,textarea'))return;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('seatM').hidden)closeM();return;}if(e.target.closest&&e.target.closest('button,input,textarea'))return;
   if((e.key===' '||e.key==='Enter')&&mode!=='run'&&!document.querySelector('.modal:not([hidden])')){e.preventDefault();go();}});
 addEventListener('resize',()=>{if(!E)return;size();if(LAY)view(mode==='idle'?'home':mode==='win'?'win':'all',true,W);});
 window.syncRoster=()=>{if(mode==='idle'){renderStart();refresh();}else stale=true;};
