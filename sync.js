@@ -16,7 +16,9 @@
     await load(BASE+'firebase-app-compat.js');
     await Promise.all([load(BASE+'firebase-auth-compat.js'),load(BASE+'firebase-firestore-compat.js')]);
     if(!firebase.apps.length)firebase.initializeApp(CFG);
-  })());
+  })().catch(e=>{fbLoaded=null;throw e}));
+  /* 로그인 창은 버튼을 누른 즉시 떠야 사파리가 안 막음. 그래서 화면을 열 때 미리 준비 */
+  const prep=async()=>{await loadFB();const a=firebase.auth();await new Promise(r=>{const un=a.onAuthStateChanged(()=>{un();r()})});return a};
   const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
   const ready=(CFG&&WANT)?(async()=>{
     await loadFB();
@@ -92,12 +94,12 @@
     get st(){return state.st},get email(){return state.email},get err(){return state.err||''},
     get hasCfg(){return!!CFG},get want(){return WANT},
     setCfg(o){if(o)LS.set('kb-fbcfg',JSON.stringify(o));else LS.del('kb-fbcfg')},
-    async on(){if(!CFG)throw new Error('nocfg');await loadFB();const auth=firebase.auth();
-      if(!auth.currentUser){const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/.test(e.code||'')){await auth.signInWithRedirect(p);return}throw e}}
+    prep(){return CFG?prep().catch(()=>null):Promise.resolve(null)},
+    async on(){if(!CFG)throw new Error('nocfg');
+      const auth=window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth?firebase.auth():await prep();
+      if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       LS.set('kb-sync','on');location.reload()},
     async off(){LS.del('kb-sync');try{await loadFB();await firebase.auth().signOut()}catch(e){}location.reload()},
     ready
   };
-  /* 리다이렉트 로그인에서 돌아온 경우 */
-  if(CFG&&!WANT&&LS.get('kb-sync-redirect')==='1'){LS.del('kb-sync-redirect')}
 })();

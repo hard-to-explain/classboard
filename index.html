@@ -28,7 +28,9 @@ window.FB_CONFIG={
     await load(BASE+'firebase-app-compat.js');
     await Promise.all([load(BASE+'firebase-auth-compat.js'),load(BASE+'firebase-firestore-compat.js')]);
     if(!firebase.apps.length)firebase.initializeApp(CFG);
-  })());
+  })().catch(e=>{fbLoaded=null;throw e}));
+  /* 로그인 창은 버튼을 누른 즉시 떠야 사파리가 안 막음. 그래서 화면을 열 때 미리 준비 */
+  const prep=async()=>{await loadFB();const a=firebase.auth();await new Promise(r=>{const un=a.onAuthStateChanged(()=>{un();r()})});return a};
   const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
   const ready=(CFG&&WANT)?(async()=>{
     await loadFB();try{performance.mark('firebase')}catch(e){};
@@ -104,14 +106,14 @@ window.FB_CONFIG={
     get st(){return state.st},get email(){return state.email},get err(){return state.err||''},
     get hasCfg(){return!!CFG},get want(){return WANT},
     setCfg(o){if(o)LS.set('kb-fbcfg',JSON.stringify(o));else LS.del('kb-fbcfg')},
-    async on(){if(!CFG)throw new Error('nocfg');await loadFB();const auth=firebase.auth();
-      if(!auth.currentUser){const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/.test(e.code||'')){await auth.signInWithRedirect(p);return}throw e}}
+    prep(){return CFG?prep().catch(()=>null):Promise.resolve(null)},
+    async on(){if(!CFG)throw new Error('nocfg');
+      const auth=window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth?firebase.auth():await prep();
+      if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       LS.set('kb-sync','on');location.reload()},
     async off(){LS.del('kb-sync');try{await loadFB();await firebase.auth().signOut()}catch(e){}location.reload()},
     ready
   };
-  /* 리다이렉트 로그인에서 돌아온 경우 */
-  if(CFG&&!WANT&&LS.get('kb-sync-redirect')==='1'){LS.del('kb-sync-redirect')}
 })();
 </script>
 <meta charset="utf-8">
@@ -4991,7 +4993,8 @@ function openSync(){const Y=window.__SYNC;let h='';
   if(Y.st==='on')h=`<p class="k-ph">동기화 켜짐 · ${esc(Y.email)}</p><div class="k-row"><button class="k-b" data-k="syncoff">이 기기에서 동기화 끄기</button></div>`;
   else if(!Y.hasCfg)h=`<label>파이어베이스 웹앱 설정 붙여 넣기<textarea class="k-in" id="k-syCfg" rows="8" spellcheck="false" placeholder="const firebaseConfig = { apiKey: ... }"></textarea></label><div class="k-row"><button class="k-b k-pri" data-k="synccfg">저장</button></div>`;
   else h=`${Y.st==='err'?`<p class="k-err">연결하지 못했어요: ${esc(Y.err)}</p>`:''}<div class="k-row"><button class="k-b k-pri" data-k="syncon">구글로 로그인하고 켜기</button><button class="k-b" data-k="syncreset">설정 지우기</button></div>`;
-  q('#k-dBody').innerHTML=h+'<p class="k-err" id="k-syE"></p>';dlg('기기 동기화','닫기','dno',false)}
+  q('#k-dBody').innerHTML=h+'<p class="k-err" id="k-syE"></p>';dlg('기기 동기화','닫기','dno',false);
+  const b=q('#k-dBody [data-k="syncon"]');if(b){b.disabled=true;Promise.race([Y.prep(),new Promise(r=>setTimeout(r,8000))]).then(()=>{b.disabled=false})}}
 function syncSaveCfg(){const t=(q('#k-syCfg')||{}).value||'';const o={};t.replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v});
   if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 포함된 설정이 필요합니다');return}
   window.__SYNC.setCfg(o);toast('저장됨');setTimeout(()=>location.reload(),500)}
@@ -5431,7 +5434,7 @@ function act(k,el){
     case 'mealsync':mealSync(true);break;
     case 'syncbox':openSync();break;
     case 'synccfg':syncSaveCfg();break;
-    case 'syncon':window.__SYNC.on().catch(e=>set('#k-syE','로그인하지 못했어요: '+((e&&(e.code||e.message))||'')));break;
+    case 'syncon':set('#k-syE','');window.__SYNC.on().catch(e=>{const c=(e&&(e.code||e.message))||'';set('#k-syE',/popup-blocked/.test(c)?'팝업 차단됨. 한 번 더 누르세요':/popup-closed|cancelled-popup/.test(c)?'로그인 취소됨':'로그인 실패: '+c)});break;
     case 'syncoff':window.__SYNC.off();break;
     case 'syncreset':window.__SYNC.setCfg(null);toast('동기화 설정 삭제됨');setTimeout(()=>location.reload(),600);break;
     case 'bkout':bkExport();break;
@@ -5753,6 +5756,7 @@ function openEmoPick(d){
 /* ---------- 처음 설정: 반 이름 · 명단 · 시간표 · 색 ---------- */
 function openSetup(){
   const C=CL(),T=allThemes();
+  if(WEB&&window.__SYNC&&window.__SYNC.st!=='on'&&window.__SYNC.hasCfg)window.__SYNC.prep();
   const syncRow=WEB&&window.__SYNC&&window.__SYNC.st!=='on'?`<div class="k-plist" style="margin-bottom:14px"><button class="k-b k-pri" data-k="syncon" style="width:100%">구글 계정으로 불러오기</button><div id="k-syE" class="k-sub"></div></div>`:'';
   q('#k-dBody').innerHTML=syncRow+`<label>반 이름<input class="k-in" id="k-uT" maxlength="20" value="${esc(S.setup?S.title:'')}"></label>
   <label for="k-uR">학생 명단 <small>번호 이름 성별</small></label><textarea class="k-in" id="k-uR" rows="6" spellcheck="false">${C&&S.setup?esc(C.rosterText()):''}</textarea>
