@@ -327,13 +327,15 @@ function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   if(!P.length){toast('참가 학생 없음');return;}
   if(!init3D()){toast('3D를 열 수 없음');return;}
   mode='run';$('win').hidden=true;$('start').hidden=true;closeM();refreshKeep();
-  const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;said=shown=false;T0=R(6.4,7.9);
+  const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;said=shown=false;T0=R(4,10);
   /* 재채기할 듯 숨을 들이마시는 동작(bu): 진짜와 가짜가 똑같은 동작을 씀. s시작 d들이마심 e끝 drop헛재채기 */
   const O=kids.filter(k=>k.on&&k!==W),mix=a=>{for(let i=a.length-1;i>0;i--){const n=Math.floor(R(i+1));[a[i],a[n]]=[a[n],a[i]];}return a;};
   kids.forEach(k=>{k.bu=[];k.look=0;k.nx=R(.4);k.quiet=T0-R(.9,2.3);k.side=Math.random()<.5?-1:1;});
   const fin=mix(O.slice()).slice(0,Math.min(5,Math.max(2,Math.round(O.length*.22)))),last=T0-2.3,all=O.concat(W);
   const add=(k,s,e,drop)=>k.bu.push({s,e,d:R(.65,1.05),a:R(.84,1),drop});
-  for(let x=1;x<last-.7;x+=lerp(.6,.26,x/last)*R(.7,1.3)){const c=all.filter(k=>k.bu.every(b=>b.e+.35<x));if(!c.length)continue;add(c[Math.floor(R(c.length))],x,Math.min(last+.2,x+R(.8,1.6)),Math.random()<.3);}
+  /* 길게 갈 때는 중간에 여러 명이 같이 멈췄다가 그냥 끝나는 가짜 고비를 한 번 넣음 */
+  if(T0>7){const m=R(3,T0-4.2);mix(all.slice()).slice(0,fin.length+1).forEach(k=>add(k,m+R(.5),m+R(1.7,2.1),Math.random()<.3));}
+  for(let x=.6;x<last-.6;x+=lerp(.6,.26,x/last)*R(.7,1.3)){const c=all.filter(k=>k.bu.every(b=>b.e+.35<x||b.s>x+1.95));if(!c.length)continue;add(c[Math.floor(R(c.length))],x,Math.min(last+.2,x+R(.8,1.6)),Math.random()<.3);}
   /* 마지막: 여러 명이 같이 입을 벌린 채 멈춰 있고 그중 한 명만 재채기 */
   fin.concat(W).forEach(k=>add(k,T0-R(1.45,2),T0+.12));
   if(fin.length>2){const b=fin[0].bu[fin[0].bu.length-1];b.e=T0-R(.45,.7);b.drop=true;}
