@@ -1760,7 +1760,7 @@ function megaGlass(c,now){ const m=G.mega; if(!m) return; const e=now-m.t; if(e>
   const al=1-clamp((e-2600)/1000,0,1); c.save(); c.globalAlpha=al; c.lineCap='round';
   for(const pass of [0,1]){ c.strokeStyle=pass?'rgba(255,255,255,.95)':'rgba(11,42,68,.55)'; c.lineWidth=pass?1.4:3; c.beginPath(); m.rays.forEach(pts=>{ pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); }); c.stroke(); }
   c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.arc(m.x,m.y,H*.018,0,7); c.fill(); c.restore(); }
-function scorebug(c){ const sc=SAFE.duo?.8:clamp(Math.min(W,H*1.6)/1100*1.05,.8,1.35), w=294*sc, h=104*sc, x=W-w-12, y=12+SAFE.top;   /* 같이 보기: 위쪽 버튼 줄 아래로 */   /* 점수판은 오른쪽 위 모서리, 닫기 버튼은 그 아래로 */
+function scorebug(c){ const sc=SAFE.duo?.8:clamp(Math.min(W,H*1.6)/1100*1.05,.8,1.35), w=294*sc, h=104*sc, x=W-w-12, y=12+SAFE.top;   /* 같이 보기: 위쪽 버튼 줄 아래로 */   /* 점수판은 오른쪽 위 모서리, 나란히 보기 버튼은 그 아래로 */
   if(!SAFE.duo){ const sh=Math.round(h+10)+'px'; const rs=document.documentElement.style; if(rs.getPropertyValue('--bbh')!==sh) rs.setProperty('--bbh',sh); }
   c.save(); c.fillStyle='rgba(11,42,68,.9)'; c.beginPath(); c.roundRect(x,y,w,h,12*sc); c.fill();
   c.font=`${19*sc}px Jua, sans-serif`; c.textBaseline='middle';
@@ -1873,7 +1873,7 @@ function ddAvoid(cb){ for(const id of ['tDisp','uDisp','miniD']){ const el=docum
   if(l0<cb.r&&r0>cb.l&&top0<want){ dy=want-top0; if(top0+bh+dy>lim){ k=Math.max(.45,(lim-want)/bh); dy=want-(cy-bh*k/2); } }
   if(Math.abs(dy-p.dy)>.5||Math.abs(k-p.k)>.005){ el._dd={dy,k}; el.style.translate=dy?`0 ${dy.toFixed(1)}px`:''; el.style.scale=k<1?k.toFixed(3):''; } } }
 function finalCard(c,now){ if(!T.ended&&!G.bow){ ddAvoid(null); return; } const sc=SAFE.duo?.8:clamp(Math.min(W,H*1.6)/1100*1.05,.8,1.35), cr=c.canvas.getBoundingClientRect();   /* 경기 종료 점수: 왼쪽 위 모서리(점수판과 같은 크기 느낌). 가운데를 비워 인사 장면이 잘 보이게 */
-  const lb=document.getElementById(SAFE.duo?'uTitle':'tLbl'); let y=12+SAFE.top; if(lb&&lb.offsetParent&&lb.textContent.trim()){ const r=lb.getBoundingClientRect(); y=Math.max(y,r.bottom-cr.top+8); }   /* 할 일 제목이 있으면 그 아래로 */
+  const lb=document.getElementById(SAFE.duo?'uTitle':'tClose'); let y=12+SAFE.top; if(lb&&lb.offsetParent&&lb.textContent.trim()){ const r=lb.getBoundingClientRect(); y=Math.max(y,r.bottom-cr.top+8); }   /* 홈 버튼 아래로 */
   const txt=`${TEAMS[0].name} ${G.score[0]} : ${G.score[1]} ${TEAMS[1].name}`, h=104*sc, x=12; c.save(); c.font=`${34*sc}px Jua, sans-serif`; const w=Math.min(W*.45,Math.max(250*sc,c.measureText(txt).width+40*sc));
   c.fillStyle='rgba(11,42,68,.94)'; c.beginPath(); c.roundRect(x,y,w,h,18*sc); c.fill(); c.textAlign='center'; c.textBaseline='middle';
   c.fillStyle='#ffd84d'; c.font=`${22*sc}px Jua, sans-serif`; c.fillText('경기 종료',x+w/2,y+h*.29);   /* 두 줄만: 경기 종료 / 점수 */

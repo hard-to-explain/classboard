@@ -355,7 +355,6 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 @keyframes fabshake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .ttop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .tmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3.2vh;min-height:0}
-.tlbl{font-family:var(--f-display);font-size:clamp(24px,min(4vw,6vh),56px);color:var(--chalk);line-height:1.15;overflow-wrap:anywhere;min-width:0}
 .tdisp{font-family:var(--f-display);font-size:min(30vw,50vh);line-height:1;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .buddyback,.buddyfront{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .buddyback{z-index:0}.buddyfront{z-index:3}
@@ -375,7 +374,6 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .big .tctl .btn.go{background:var(--spot);color:var(--accent-ink);border-color:var(--spot);min-width:clamp(110px,10vw,150px)}
 .big .tset .btn{font-size:18px;padding:6px 14px}
 .tset input{font-family:var(--f-display);font-size:20px;background:transparent;color:var(--chalk);border:2px solid color-mix(in srgb,var(--chalk) 45%,transparent);border-radius:10px;padding:4px 8px;text-align:center;width:76px}
-.tset input#tName{width:min(320px,100%);text-align:left}
 .tset label,.tset span{font-weight:700;color:color-mix(in srgb,var(--chalk) 80%,transparent)}
 .bigt{font-family:var(--f-display);font-size:clamp(30px,5vw,56px);color:var(--spot);font-variant-numeric:tabular-nums}
 #timer.flash{animation:tflash .5s 6}
@@ -411,7 +409,7 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sky:#1e5a85;--sky-deep:#7cc8ff;--sky-ink:#eaf6ff}}
 :root[data-theme="dark"]{--sky:#1e5a85;--sky-deep:#7cc8ff;--sky-ink:#eaf6ff}
 #timer{background:var(--sky);color:var(--sky-ink);overflow:hidden}   /* 타이머 화면은 스크롤 없음(모든 타이머 친구) */
-#timer .tlbl,#timer .tdisp,#timer .tset label,#timer .tset span{color:var(--sky-ink)}
+#timer .tdisp,#timer .tset label,#timer .tset span{color:var(--sky-ink)}
 #timer .btn,:is(.duo,.duo-side) .btn{color:var(--sky-ink);border-color:color-mix(in srgb,var(--sky-ink) 40%,transparent)}
 #timer .tset input{color:var(--sky-ink);border-color:color-mix(in srgb,var(--sky-ink) 40%,transparent)}
 #timer .tbar,.duo-t .tbar{background:color-mix(in srgb,var(--sky-ink) 15%,transparent)}
@@ -438,8 +436,6 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .mini{position:fixed;inset:0;z-index:59;background:var(--sky);color:var(--sky-ink);display:flex;flex-direction:column;gap:clamp(4px,1.5vh,12px);overflow:hidden;
   padding:calc(clamp(6px,2vh,16px) + env(safe-area-inset-top,0px)) clamp(8px,3vw,24px) calc(clamp(6px,2vh,16px) + env(safe-area-inset-bottom,0px))}
 .mini[hidden]{display:none}
-.mini-lbl{font-family:var(--f-display);font-size:clamp(16px,min(4.5vw,7vh),40px);line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-.mini-lbl:empty{display:none}
 .mini-mid{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .mini-d{font-family:var(--f-display);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:100px}
 .mini-d.hurry{color:var(--warn);animation:tpulse 1s infinite}
@@ -450,7 +446,7 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .mini .btn{background:transparent;color:var(--sky-ink);border-color:color-mix(in srgb,var(--sky-ink) 40%,transparent);font-size:clamp(12px,min(2.6vw,3.6vh),18px);padding:.35em .8em;white-space:nowrap}
 .mini .btn.go{background:var(--sky-ink);color:var(--sky);border-color:var(--sky-ink)}
 .mini.flash{animation:skyflash .5s 6}
-@media (max-height:260px){.mini-ctl,.mini-lbl{display:none}}
+@media (max-height:260px){.mini-ctl{display:none}}
 </style>
 <style>
 /* 야구 친구일 때: 진행 막대·조작 버튼·설정을 흐리게 (마우스를 올리거나 누르면 다시 똑렷하게) */
@@ -460,7 +456,8 @@ textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .bbmode #timer::-webkit-scrollbar{display:none}
 .ttbtn{display:flex;gap:8px;flex:none}
 #timer>.ttop{z-index:5;pointer-events:none}#timer .ttbtn{pointer-events:auto}
-.bbmode .ttbtn{transform:translateY(var(--bbh,0px));position:relative;z-index:61}
+#timer>.ttop{margin:-16px -5px 0}.ttbtn{position:relative;z-index:61}.ttbtn+.ttbtn{margin-right:56px}   /* 오른쪽 위 모서리는 전체 화면 버튼 자리 */
+.bbmode .ttbtn+.ttbtn{transform:translateY(var(--bbh,0px));margin-right:0}   /* 야구: 점수판(오른쪽 위) 아래로 */
 .bbmode #timer .tdisp.done{font-size:min(23vw,36vh)}   /* 야구 화면: 땡! 크기(경기 종료 카드는 왼쪽 위 모서리에 있음) */
 .bb .tbar,.bb .tctl,.bb .tsetwrap{opacity:.12;transition:opacity .25s}
 @media (hover:hover){.bb .tbar:hover,.bb .tctl:hover,.bb .tsetwrap:hover{opacity:1}}
@@ -906,7 +903,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 <style>
 /* ---------- 나란히 보기: 제목 줄을 줄이고 내용을 화면 가득 크게 ---------- */
 .k-dual:not(.k-dtools) .k-mbar{display:none}
-.k-dual .k-mbar{padding-right:72px}
+.k-mbar{padding-right:72px}
 .k-dual .k-panes{--g2:clamp(8px,1vw,18px);gap:var(--g2);padding:0 var(--g2) var(--g2)}
 .k-dual:not(.k-dtools) .k-panes{padding-top:var(--g2)}
 .k-dual .k-phead{min-height:0;padding:clamp(6px,1vh,12px) clamp(10px,1vw,20px);gap:6px 14px;border-bottom:0}
@@ -1050,7 +1047,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-top,.k-mbar{color:var(--topink)}
 .k-title,.k-today,.k-mbar h2{text-shadow:var(--topsh)}
 .k-today{color:inherit;opacity:.85}
-.k-top .k-b,.k-mbar>.k-b,#k-mTools .k-b{font-size:clamp(15px,.95vw,18px);font-variation-settings:'wght' 600;min-height:40px;padding:.5em 1.1em;background:var(--chip);color:var(--gink);border-color:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.k-top .k-b,.k-mbar>.k-b,#k-mTools .k-b,.ttbtn .k-b,#uClose{font-size:clamp(15px,.95vw,18px);font-variation-settings:'wght' 600;min-height:40px;padding:.5em 1.1em;background:var(--chip);color:var(--gink);border-color:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .k-top .k-b.k-pri{background:var(--gink);color:var(--chip)}
 .k-mod{background:var(--wall)}
 .k-t{border-radius:clamp(20px,2.1vw,36px)}
@@ -1394,7 +1391,7 @@ body.k-inapp{overflow:hidden}
 <button class="fab" id="fab" type="button">타이머</button>
 <div class="big" id="timer" hidden role="dialog" aria-label="타이머">
   <canvas class="buddyback" id="tBack" aria-hidden="true"></canvas><canvas class="buddyfront" id="tFront" aria-hidden="true"></canvas>
-  <div class="ttop"><div class="tlbl" id="tLbl"></div><div class="ttbtn"><button class="btn" id="tSide" type="button">나란히 보기</button><button class="btn" id="tClose" type="button">닫기</button></div></div>
+  <div class="ttop"><div class="ttbtn"><button class="k-b" id="tClose" type="button">← 홈</button></div><div class="ttbtn"><button class="k-b" id="tSide" type="button">나란히 보기</button></div></div>
   <div class="tmid">
     <div class="tdwrap"><div class="tdisp" id="tDisp" aria-live="off">05:00</div><div class="twheel" id="tWheel"></div></div>
     <div class="tbar"><i id="tBar"></i></div>
@@ -1411,15 +1408,12 @@ body.k-inapp{overflow:hidden}
       <div class="tset" id="tTopRow"><div class="tseg" id="tMode" role="group" aria-label="방식"><button class="btn" type="button" data-v="down" aria-pressed="true">타이머</button><button class="btn" type="button" data-v="up" aria-pressed="false">카운트업</button></div><div class="tset tpre" id="tPresets"></div><button class="btn tmorebtn" id="tMore" type="button" aria-label="더보기" aria-expanded="false"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
       <div class="tset tmorerow" id="tBuddy" role="group" aria-label="타이머 친구"><span>친구</span><button class="btn" type="button" data-v="cat">고양이</button><button class="btn" type="button" data-v="dog">강아지</button><button class="btn" type="button" data-v="civ">문명</button><button class="btn" type="button" data-v="baseball">야구</button><button class="btn" type="button" data-v="none">없음</button></div>
       <div class="tset" hidden><input type="number" id="tMin"><input type="number" id="tSec"><button class="btn" id="tSetBtn" type="button"></button></div>
-      <div class="tset tmorerow"><label for="tName">할 일</label><input type="text" id="tName" maxlength="30" placeholder="">
-      </div>
     </div>
   </div>
 </div>
 <!-- 작은 창 타이머: 창을 작게 줄였을 때(이전 크기로 복원) 타이머가 진행 중이면 숫자만 크게 -->
 <div class="mini" id="mini" hidden role="timer" aria-label="작은 창 타이머">
-  <div class="mini-lbl" id="miniLbl"></div>
-  <div class="mini-mid" id="miniMid"><div class="mini-d" id="miniD">05:00</div></div>
+    <div class="mini-mid" id="miniMid"><div class="mini-d" id="miniD">05:00</div></div>
   <div class="mini-bar"><i id="miniBar"></i></div>
   <div class="mini-ctl"><button class="btn go" id="miniGo" type="button">일시정지</button><button class="btn" id="miniPlus" type="button">+1분</button><button class="btn" id="miniInit" type="button">초기화</button></div>
 </div>
@@ -1428,7 +1422,7 @@ body.k-inapp{overflow:hidden}
 <script src="baseball.js" defer></script>
 <div class="duo" id="duo" hidden role="dialog" aria-label="체크리스트와 타이머">
   <section class="duo-t" id="uPanel"><canvas class="buddyback" id="uBack" aria-hidden="true"></canvas><canvas class="buddyfront" id="uFront" aria-hidden="true"></canvas>
-    <div class="duo-head"><div class="duo-title" id="uTitle"></div><div class="duo-hbtn"><button class="btn" id="uMemo" type="button" aria-pressed="false">메모</button><button class="btn" id="uBig" type="button">타이머 크게</button><button class="btn" id="uClose" type="button">닫기</button></div></div>
+    <div class="duo-head"><button class="k-b" id="uClose" type="button">← 홈</button><div class="duo-title" id="uTitle"></div><div class="duo-hbtn"><button class="btn" id="uMemo" type="button" aria-pressed="false">메모</button><button class="btn" id="uBig" type="button">타이머 크게</button></div></div>
     <div class="duo-mid" id="uMid"><div class="duo-digits" id="uDisp">05:00</div><div class="tbar"><i id="uBar"></i></div></div>
     <div class="duo-ctl" id="uCtl"><button class="btn go" id="uGo" type="button">시작</button><button class="btn" id="uM60" type="button">−1분</button><button class="btn" id="uM30" type="button">−30초</button><button class="btn" id="uP30" type="button">+30초</button><button class="btn" id="uPlus" type="button">+1분</button><button class="btn" id="uInit" type="button" title="00:00 으로 되돌리기">초기화</button></div>
     <div class="duo-count" id="uCount"></div>
@@ -1982,7 +1976,6 @@ function tRender(){
   f.classList.toggle('run',!!T.endAt); f.classList.toggle('alarm',T.ended);
   f.setAttribute('aria-label',T.endAt?`타이머 ${fmtT(left)} 남음, 열기`:'타이머 열기');
   const bt=$('bigTimer'); bt.hidden=!T.endAt&&!T.ended; bt.textContent=T.ended?'땡!':`${fmtT(left)}`;
-  $('tLbl').textContent=$('tName').value.trim();
   const ud=$('uDisp'); setDigits(ud,T.ended?'땡!':fmtT(left)); ud.classList.toggle('hurry',d.classList.contains('hurry')); ud.classList.toggle('done',T.ended);
   $('uBar').style.width=$('tBar').style.width;
   $('uGo').textContent=$('tGo').textContent;
@@ -2016,7 +2009,7 @@ function lockOff(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
 function carry(el){ ['fx','cheer','toast'].forEach(id=>el.appendChild($(id))); }
 function goFull(){ try{ if(document.fullscreenElement) return; const r=document.documentElement; const p=r.requestFullscreen&&r.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
 function exitFull(){ try{ if(document.fullscreenElement){ const p=document.exitFullscreen(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){} }
-function openTimer(){ if(!$('tName').value){ const l=lists.find(x=>x.id===curId); if(l) $('tName').value=l.title; } $('duo').hidden=true; const tm=$('timer'); tm.hidden=false; carry(tm); if(tm._fs===undefined||$('duo').hidden) tm._fs=!document.fullscreenElement; goFull(tm); tRender(); $('tGo').focus(); }
+function openTimer(){ $('duo').hidden=true; const tm=$('timer'); tm.hidden=false; carry(tm); if(tm._fs===undefined||$('duo').hidden) tm._fs=!document.fullscreenElement; goFull(tm); tRender(); $('tGo').focus(); }
 function closeTimer(){ const tm=$('timer'); tm.hidden=true; tm.classList.remove('flash'); carry(document.body); if(tm._fs!==false) exitFull(); tm._fs=undefined; if(T.ended){ T.ended=false; T.remain=T.dur; } tRender(); }
 $('fab').onclick=openTimer; $('tClose').onclick=closeTimer; $('tSide').onclick=()=>window.__timerSide&&window.__timerSide();
 $('tGo').onclick=()=>T.endAt?tPause():tStart();
@@ -2034,7 +2027,6 @@ function tAdd(ms){
 [['tPlus',60000],['tP30',30000],['tM30',-30000],['tM60',-60000]].forEach(([id,ms])=>{ $(id).onclick=()=>tAdd(ms); });
 [1,3,5,10,15].forEach(m=>{ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=`${m}분`; b.onclick=()=>tSet(m*60000); $('tPresets').appendChild(b); });
 $('tSetBtn').onclick=()=>{ const ms=((+$('tMin').value||0)*60+(+$('tSec').value||0))*1000; if(!ms){ toast('1초 이상 입력'); return; } tSet(ms); };
-$('tName').addEventListener('input',tRender);
 addEventListener('keydown',e=>{ if($('timer').hidden && $('duo').hidden && !sideT()) return; if(e.target&&(e.target.isContentEditable||(e.target.closest&&e.target.closest('select,.k-dlg')))) return; const tag=(document.activeElement&&document.activeElement.tagName)||''; if(e.code==='Space' && tag!=='INPUT' && tag!=='TEXTAREA' && tag!=='BUTTON'){ e.preventDefault(); $('tGo').click(); } });
 tSet(300000);
 /* ---------- 체크리스트 + 타이머 같이 보기 ---------- */
@@ -2049,7 +2041,6 @@ function mountTimer(box){
 }
 function openDuo(){
   const l=lists.find(x=>x.id===curId); if(!l){ toast('체크리스트 선택'); return; }
-  if(!$('tName').value) $('tName').value=l.title;
   const tfs=$('timer').hidden?undefined:$('timer')._fs; $('timer').hidden=true; $('timer').classList.remove('flash');
   const du=$('duo'); du.classList.remove('flash'); du.hidden=false; carry(du); du._fs=tfs===undefined?!document.fullscreenElement:tfs; goFull(du);
   renderDuo(); tRender(); requestAnimationFrame(fitDuo); setTimeout(fitDuo,350);
@@ -2148,7 +2139,6 @@ function miniSync(){ if(!MINI) return;   /* 초기 설정 중에는 건너뜀 */
   d.classList.toggle('hurry',!!T.endAt&&left<=10000); d.classList.toggle('done',T.ended);
   $('miniBar').style.width=$('tBar').style.width;
   $('miniGo').textContent=$('tGo').textContent;
-  $('miniLbl').textContent=$('tName').value.trim();
   if(T.ended&&!m.dataset.rang){ m.dataset.rang='1'; m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
   if(!T.ended){ delete m.dataset.rang; }
   miniFit();
@@ -4098,20 +4088,18 @@ function uRender(){
   const go=U.at?'일시정지':el>0?'계속':'시작'; $('tGo').textContent=go;
   const f=$('fab'); f.textContent=U.at?txt:el>0?`${txt} 멈춤`:'타이머'; f.classList.toggle('run',!!U.at); f.classList.remove('alarm');
   const bt=$('bigTimer'); bt.hidden=!U.at; bt.textContent=txt;
-  $('tLbl').textContent=$('tName').value.trim();
   const ud=$('uDisp'); setDigits(ud,txt); ud.classList.remove('hurry','done');
   $('uBar').style.width=$('tBar').style.width; $('uGo').textContent=go;
   $('tSetWrap').hidden=!!U.at; f.hidden=!$('duo').hidden||sideT();
 }
 let tApplying=false, tSig='';
-function tState(){ return {dur:T.dur,remain:T.remain,endAt:T.endAt,ended:!!T.ended,base:T.base,name:$('tName').value.slice(0,40),up:UP,uacc:U.acc,uat:U.at}; }
-function tSigOf(s){ return [s.dur,s.remain,s.endAt,s.ended,s.up,s.uacc,s.uat,s.name].join('|'); }
+function tState(){ return {dur:T.dur,remain:T.remain,endAt:T.endAt,ended:!!T.ended,base:T.base,up:UP,uacc:U.acc,uat:U.at}; }
+function tSigOf(s){ return [s.dur,s.remain,s.endAt,s.ended,s.up,s.uacc,s.uat].join('|'); }
 tRender=function(){ modeSync(); if(UP) uRender(); else { _tRender(); wheelSync(); }
   const s=tState(), g=tSigOf(s); if(g!==tSig){ tSig=g; if(!tApplying&&window.__tmrHook) window.__tmrHook(s); } };
 /* 다른 기기에서 바뀐 타이머를 그대로 받아옴 */
 function tApply(s){ if(!s) return; tApplying=true;
   try{
-    if(s.name!=null&&document.activeElement!==$('tName')) $('tName').value=s.name;
     UP=!!s.up; U.acc=+s.uacc||0; U.at=s.uat||null; clearInterval(uInt); if(U.at) uInt=setInterval(tRender,250);
     T.dur=+s.dur||0; T.base=+s.base||T.dur; T.ended=!!s.ended; T.endAt=s.endAt||null;
     T.remain=T.endAt?Math.max(0,T.endAt-Date.now()):(+s.remain||0);
