@@ -1268,6 +1268,8 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-dauto .k-dockwrap>*{pointer-events:auto}
 .k-dauto .k-dockwrap::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px}
 .k-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.k-t img{-webkit-user-drag:none;-webkit-touch-callout:none}
+@media (min-width:560px){.k-cell>.k-t{touch-action:none}}
 .k-chk{display:flex!important;align-items:center;gap:8px;font-weight:600}.k-chk input{width:20px;height:20px}
 #k-dBody label small{font-weight:400;opacity:.6;margin-left:.4em}
 .k-rmt{display:grid;gap:clamp(14px,2.4vh,28px);padding:clamp(14px,2.4vw,36px);align-content:start;height:100%;box-sizing:border-box;overflow:auto;max-width:900px;margin:0 auto;width:100%}
@@ -4475,7 +4477,7 @@ function ensureCell(x){
   if(!t){
     t=document.createElement('section');t.className='k-t k-'+x.m;t.dataset.m=x.id;t.tabIndex=0;t.setAttribute('role','button');
     const c=MODS[x.m][1];t.style.cssText=`--c:var(--c${c});--on:var(--on${c})`;
-    t.innerHTML=x.m==='photo'?'<div class="k-ph"></div><img alt="" hidden>':'<div class="k-tx2"></div>';
+    t.innerHTML=x.m==='photo'?'<div class="k-ph"></div><img alt="" hidden draggable="false">':'<div class="k-tx2"></div>';
   }
   let cell=t.parentElement;
   if(!cell||!cell.classList.contains('k-cell')){cell=document.createElement('div');cell.className='k-cell';cell.appendChild(t);const cap=document.createElement('div');cap.className='k-cap';cell.appendChild(cap)}
@@ -4594,9 +4596,10 @@ document.addEventListener('pointerup',()=>gdEnd(false));document.addEventListene
 document.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('#k-gsheet .k-gi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const x=it.dataset.wg?S.layout.find(y=>y.id===it.dataset.wg):null,m=it.dataset.wn,sz=[1,1];placeW({x,m,w:sz[0],r:sz[1]},null)}});
 /* 위젯을 길게 누르면 편집 (아이폰처럼) */
 let lp=null,lpEat=false;
+document.addEventListener('pointerdown',()=>{lpEat=false},true);   /* 아이패드는 길게 누른 뒤 click이 안 와서, 다음 터치까지 먹히지 않게 */
 home.addEventListener('pointerdown',e=>{if(editing||deco||narrow()||e.button>0)return;const t=e.target.closest('#k-home .k-cell>.k-t');if(!t||e.target.closest('button,a,input'))return;
   lp={x:e.clientX,y:e.clientY,id:setTimeout(()=>{lp=null;lpEat=true;editing=true;layoutHome();if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},600)}});
-home.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.id);lp=null}});
+home.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>(e.pointerType==='mouse'?8:16)){clearTimeout(lp.id);lp=null}});
 ['pointerup','pointercancel'].forEach(k=>home.addEventListener(k,()=>{if(lp){clearTimeout(lp.id);lp=null}}));
 document.addEventListener('click',e=>{if(lpEat){lpEat=false;e.stopPropagation();e.preventDefault()}},true);
 home.addEventListener('contextmenu',e=>{if(e.target.closest('.k-cell'))e.preventDefault()});
