@@ -867,7 +867,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 </style>
 <div class="k-dockwrap" id="k-dockwrap"><nav class="k-dock" id="k-dock" aria-label="독"></nav></div><button id="k-dhandle" aria-label="독 열기"></button>
 <div class="k-lib" id="k-lib" hidden role="dialog" aria-label="전체 앱">
-  <div class="k-libh"><input class="k-in" id="k-libQ" placeholder="앱 찾기" aria-label="앱 찾기"><button class="k-b" data-k="libedit" id="k-libEdit">편집</button><button class="k-b" data-k="libx">닫기</button></div>
+  <div class="k-libh"><input class="k-in" id="k-libQ" placeholder="앱 찾기" aria-label="앱 찾기"><button class="k-b" data-k="look" id="k-libSet" hidden>설정</button><button class="k-b" data-k="libedit" id="k-libEdit">편집</button><button class="k-b" data-k="libx">닫기</button></div>
   <div class="k-libbody" id="k-libBody"></div>
 </div>
 <style>
@@ -888,7 +888,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-ic-add{--ib:color-mix(in srgb,var(--gink) 10%,transparent);--ii:var(--gink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gink) 25%,transparent);font-size:calc(var(--sz)*.55)}
 .k-icn{font:clamp(13px,.85vw,16px)/1.2 var(--fb);font-variation-settings:'wght' 560;max-width:110px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .k-lib{position:fixed;inset:0;z-index:25;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(36px) saturate(1.4);backdrop-filter:blur(36px) saturate(1.4);color:var(--ink);display:flex;flex-direction:column;padding:clamp(16px,2.5vw,48px)}
-.k-libh{display:flex;gap:10px;align-items:center;max-width:1200px;width:100%;margin:0 auto 18px}
+.k-libh{display:flex;gap:10px;align-items:center;max-width:1200px;width:100%;margin:0 auto 18px;padding-right:60px;box-sizing:border-box}
 .k-libh .k-in{flex:1;border-radius:999px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
 .k-libh .k-b{background:var(--chip);border-color:transparent}
 .k-libbody{flex:1;overflow:auto;max-width:1200px;width:100%;margin:0 auto}
@@ -897,6 +897,14 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-libc{display:flex;flex-direction:column;align-items:center;gap:6px}
 .k-libc .k-ic{--sz:clamp(64px,5vw,84px)}
 .k-libb{display:flex;flex-direction:column;gap:4px;width:100%}
+.k-libc .k-app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation}
+.k-libc .k-app img{-webkit-user-drag:none;pointer-events:none}
+.k-libed .k-libc .k-app[data-m2]{touch-action:none;cursor:grab}
+.k-libed .k-libc .k-app[data-m2] .k-icw{animation:k-libwig .3s ease-in-out infinite alternate}
+.k-libed .k-libc:nth-child(2n) .k-app[data-m2] .k-icw{animation-delay:-.15s}
+@keyframes k-libwig{from{rotate:-2deg}to{rotate:2deg}}
+.k-libc.k-libdrag{opacity:.25}
+.k-libghost{position:fixed;z-index:29;pointer-events:none;transform:translate(-50%,-50%) scale(1.12)}
 .k-libb button{font:13px var(--fb);font-variation-settings:'wght' 600;border:0;border-radius:999px;padding:6px 8px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);min-height:32px}
 .k-deco .k-dockwrap,.k-edit .k-dockwrap{opacity:.5;pointer-events:none}
 </style>
@@ -5443,7 +5451,7 @@ function act(k,el){
     case 'uisz':S.ui=+el.dataset.v;save();applyLook();openLook();fitTop();fitCk();break;
     case 'libx':setLib(false);break;
     case 'libedit':libEdit=!libEdit;renderLib();break;
-    case 'openapp':if(!libEdit)openApp(m2);break;
+    case 'openapp':if(libEdit&&el.closest('#k-lib'))openAppEdit(m2);else openApp(m2);break;
     case 'dockt':S.dock=S.dock.includes(m2)?S.dock.filter(x=>x!==m2):[...S.dock,m2].slice(0,9);save();renderDock();renderLib();break;
     case 'widt':{const x=S.layout.find(y=>y.id===m2);if(x){x.h=!x.h;save();layoutHome();renderLib()}break}
     case 'appadd':openAppEdit(null);break;
@@ -6039,14 +6047,50 @@ function renderLib(){
   if(!libOpen)return;
   const qv=(q('#k-libQ')&&q('#k-libQ').value||'').trim();
   const mods=[...BUILTIN.filter(PANE_OK),...APPONLY,...S.layout.filter(x=>INST.includes(x.m)).map(x=>x.id)],mine=S.apps.map(a=>a.id);
-  const f=ids=>ids.filter(id=>!qv||appName(id).includes(qv));
+  const at=id=>{const i=(S.libOrder||[]).indexOf(id);return i<0?1e6:i};
+  const f=ids=>ids.filter(id=>!qv||appName(id).includes(qv)).sort((a,b)=>at(a)-at(b));
   const cell=id=>{const inDock=S.dock.includes(id),lay=S.layout.find(x=>x.id===id);
-    return`<div class="k-libc">${iconHtml(id,true)}${libEdit?`<div class="k-libb"><button data-k="dockt" data-m2="${esc(id)}">${inDock?'독에서 빼기':'독에 넣기'}</button>${lay&&!appOf(id)?`<button data-k="widt" data-m2="${esc(id)}">${lay.h?'위젯 켜기':'위젯 끄기'}</button>`:''}<button data-k="appedit" data-m2="${esc(id)}">${appOf(id)?'고치기':'아이콘'}</button></div>`:''}</div>`};
+    return`<div class="k-libc" data-lid="${esc(id)}">${iconHtml(id,true)}${libEdit?`<div class="k-libb"><button data-k="dockt" data-m2="${esc(id)}">${inDock?'독에서 빼기':'독에 넣기'}</button>${lay&&!appOf(id)?`<button data-k="widt" data-m2="${esc(id)}">${lay.h?'위젯 켜기':'위젯 끄기'}</button>`:''}<button data-k="appedit" data-m2="${esc(id)}">${appOf(id)?'고치기':'아이콘'}</button></div>`:''}</div>`};
   q('#k-libBody').innerHTML=`<h3>게시판</h3><div class="k-libg">${f(mods).map(cell).join('')}</div>
-    <h3>내가 만든 앱</h3><div class="k-libg">${f(mine).map(cell).join('')}<div class="k-libc"><button class="k-app" data-k="appadd"><span class="k-ic k-ic-add">+</span><span class="k-icn">앱 추가</span></button></div></div>`;
+    <h3>내가 만든 앱</h3><div class="k-libg">${f(mine).map(cell).join('')}<div class="k-libc" style="order:9999"><button class="k-app" data-k="appadd"><span class="k-ic k-ic-add">+</span><span class="k-icn">앱 추가</span></button></div></div>`;
   q('#k-libEdit').textContent=libEdit?'완료':'편집';q('#k-libEdit').classList.toggle('k-pri',libEdit);
+  q('#k-libSet').hidden=!libEdit;q('#k-lib').classList.toggle('k-libed',libEdit);
 }
 function setLib(on){libOpen=on;if(!on)libEdit=false;q('#k-lib').hidden=!on;if(on){q('#k-libQ').value='';renderLib();setTimeout(()=>q('#k-libQ').focus(),30)}}
+/* 전체 앱: 길게 누르면 편집, 편집 중에는 끌어서 순서 바꾸기 */
+{const body=q('#k-libBody');let hold=null,dr=null;
+const drop=()=>{if(hold){clearTimeout(hold.id);hold=null}};
+body.addEventListener('pointerdown',e=>{
+  if(e.button>0||dr)return;const a=e.target.closest('.k-libc>.k-app:not([data-k=appadd])');if(!a)return;
+  if(!libEdit){drop();hold={x:e.clientX,y:e.clientY,id:setTimeout(()=>{hold=null;lpEat=true;libEdit=true;renderLib();if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},600)};return}
+  if(q('#k-libQ').value.trim())return;
+  dr={pid:e.pointerId,cell:a.parentElement,a,x:e.clientX,y:e.clientY,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>(e.pointerType==='mouse'?8:16))drop();
+  if(!dr||e.pointerId!==dr.pid)return;
+  if(!dr.ghost){
+    if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;
+    const g=dr.ghost=document.createElement('div');g.className='k-libghost';g.innerHTML=dr.a.querySelector('.k-icw').innerHTML;
+    q('#k-lib').appendChild(g);dr.cell.classList.add('k-libdrag');
+    [...dr.cell.parentElement.querySelectorAll(':scope>[data-lid]')].forEach((c,i)=>c.style.order=i);
+  }
+  dr.ghost.style.left=e.clientX+'px';dr.ghost.style.top=e.clientY+'px';
+  const R=body.getBoundingClientRect();if(e.clientY>R.bottom-60)body.scrollTop+=12;else if(e.clientY<R.top+60)body.scrollTop-=12;
+  const over=document.elementFromPoint(e.clientX,e.clientY),t=over&&over.closest('.k-libc[data-lid]');
+  if(!t||t===dr.cell||t.parentElement!==dr.cell.parentElement)return;
+  const list=[...t.parentElement.querySelectorAll(':scope>[data-lid]')].sort((a,b)=>a.style.order-b.style.order),to=list.indexOf(t);
+  list.splice(list.indexOf(dr.cell),1);list.splice(to,0,dr.cell);list.forEach((c,i)=>c.style.order=i);
+});
+const end=e=>{
+  drop();if(!dr||e.pointerId!==dr.pid)return;const o=dr;dr=null;if(!o.ghost)return;
+  o.ghost.remove();lpEat=true;setTimeout(()=>{lpEat=false},0);
+  S.libOrder=[...body.querySelectorAll('.k-libg')].flatMap(g=>[...g.querySelectorAll(':scope>[data-lid]')].sort((a,b)=>a.style.order-b.style.order).map(c=>c.dataset.lid));
+  save();renderLib();
+};
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+body.addEventListener('contextmenu',e=>{if(e.target.closest('.k-libc'))e.preventDefault()});
+}
 /* 보드 안에 들어 있는 앱: 다른 탭으로 안 넘어가서 전체 화면이 유지됨 */
 const LOCAL_APPS={'a-seat':'seat.html','a-role':'role.html','a-order':'order.html','a-pick':'pick.html','a-att':'att.html','a-stu':'student.html'};
 const LOCAL_KEY={'a-seat':'seat','a-role':'role','a-order':'order','a-pick':'pick','a-att':'att','a-stu':'stu'};
