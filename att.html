@@ -136,6 +136,14 @@ td.last b{font-weight:750;margin-right:6px}
 .rr .w{font-size:16px;color:var(--sub);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--muted);font-size:17px;padding:14px 4px}
 
+/* 출석 확인 · 공휴일 */
+.sum .big.wait{color:var(--muted)}
+.sum>.okw{border-left:0!important;padding:0 12px 0 0}
+.okw button{height:60px;padding:0 28px;border-radius:16px;background:var(--ink);color:var(--card);font:800 21px var(--hd);white-space:nowrap}
+.okw button.done{background:var(--soft);color:var(--ink)}
+.hol,.dc.ho{color:#e5484d!important}.dc.ho.sel{color:var(--card)!important;background:#e5484d}
+.dc .dt em{font:800 11px/1 var(--fb);color:inherit;opacity:.7}
+
 /* 입력 창 */
 .pop{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:center;z-index:5;padding:16px}
 .pbox{background:var(--card);border-radius:28px;padding:26px;width:min(620px,100%);display:grid;gap:18px;box-shadow:0 20px 60px rgb(0 0 0/.25)}
@@ -236,7 +244,7 @@ function render(){if(!BD()){$('app').innerHTML='<div class="nob">보드 안에�
   $('dnav').hidden=$('todayB').hidden=view!=='day';
   $('todayB').disabled=view==='day'?sel===today:(cur.getFullYear()===new Date().getFullYear()&&cur.getMonth()===new Date().getMonth());
   const A=att(),L=lists();
-  if(view==='day'){const d=dObj(sel);$('dT').innerHTML=`${d.getMonth()+1}월 ${d.getDate()}일<span>${WD[d.getDay()]}요일</span>`;
+  if(view==='day'){const d=dObj(sel);$('dT').innerHTML=`${d.getMonth()+1}월 ${d.getDate()}일<span>${WD[d.getDay()]}요일${hol(sel)?` · <b class="hol">${esc(hol(sel))}</b>`:''}</span>`;
     $('mon').textContent=`${cur.getFullYear()}년 ${cur.getMonth()+1}월`;drawCal($('cal'),A,L,null);drawDay(A,L);drawMonthSum(A);}
   else drawKids(A,L);}
 
@@ -244,26 +252,33 @@ function monthCells(){const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(
   const weeks=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);out.push(d);}return out;}
 function drawCal(box,A,L,kid){
-  box.innerHTML=monthCells().map(d=>{const s=ymd(d),out=d.getMonth()!==cur.getMonth(),we=d.getDay()===0||d.getDay()===6,D=A[s]||{};
-    const cls=`dc${out?' out':''}${we?' we':''}${s===today?' today':''}`;
+  box.innerHTML=monthCells().map(d=>{const s=ymd(d),out=d.getMonth()!==cur.getMonth(),we=d.getDay()===0||d.getDay()===6,ho=hol(s),D=A[s]||{};
+    const cls=`dc${out?' out':''}${we?' we':''}${ho?' ho':''}${s===today?' today':''}`;
     if(kid){const r=D[kid];return`<button class="${cls}${r?(r.k==='abs'?' k':' k2'):''}" data-d="${s}" type="button" title="${r?full(r):''}">${d.getDate()}${r?`<span class="sy">${mark(r)}</span>`:''}</button>`;}
     const ks=new Set(Object.values(D).map(v=>v.k));
-    const dots=Object.keys(D).length?'<i></i>':'';
-    return`<button class="${cls}${s===sel?' sel':''}" data-d="${s}" type="button">${d.getDate()}<span class="dt">${dots}</span></button>`;}).join('');}
+    const dots=(Object.keys(D).length?'<i></i>':'')+(BD().attOk&&BD().attOk()[s]?'<em>✓</em>':'');
+    return`<button class="${cls}${s===sel?' sel':''}" data-d="${s}" type="button"${ho?` title="${esc(ho)}"`:''}>${d.getDate()}<span class="dt">${dots}</span></button>`;}).join('');}
 $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;goDay(b.dataset.d);});
 function goDay(s){sel=s;const d=dObj(s);if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear())cur=new Date(d.getFullYear(),d.getMonth(),1);render();}
-function stepDay(n){const d=dObj(sel);do{d.setDate(d.getDate()+n)}while(d.getDay()===0||d.getDay()===6);goDay(ymd(d));}
+const hol=s=>{const B=BD();return B&&B.hol?B.hol(s):''};
+const rest=s=>{const w=dObj(s).getDay();return w===0||w===6||!!hol(s)};
+/* 확인한 날인지: 출석 확인을 눌렀거나, 확인 기능이 생기기 전 날짜 */
+const okDay=s=>{const B=BD();return !B||!B.attOk||s<B.okFrom()||!!B.attOk()[s]};
+function stepDay(n){const d=dObj(sel);let k=0;do{d.setDate(d.getDate()+n)}while(rest(ymd(d))&&++k<40);goDay(ymd(d));}
 
 function drawDay(A,L){const R=roster(),D=A[sel]||{},ls=L.filter(l=>l.date===sel).reverse();
   const inN=R.filter(r=>!D[r.name]||D[r.name].k!=='abs').length;
   const by={};R.forEach(r=>{const v=D[r.name];if(v)(by[v.k]=by[v.k]||[]).push(r.name)});
   const who=K.filter(([k])=>by[k]).map(([k,n])=>`<p><b>${n} ${by[k].length}</b>${by[k].map(x=>esc(x)+`<span class="sy">${mark(D[x])}</span>`).join('<i style="display:inline-block;width:12px"></i>')}</p>`).join('');
-  $('dSum').innerHTML=R.length?`<div><div class="big num">${inN}<small>/ ${R.length}</small></div><label>출석</label></div><div class="who">${who||'<p class="none">모두 출석</p>'}</div>`:'';
+  const ok=okDay(sel),done=!!(BD().attOk&&BD().attOk()[sel]),off=rest(sel),fut=sel>today,ask=!off&&!fut&&sel>=BD().okFrom();
+  const cnt=who?ok||!ask:ok&&!off;
+  $('dSum').innerHTML=R.length?`<div><div class="big num${cnt?'':' wait'}">${cnt?inN:'–'}<small>/ ${R.length}</small></div><label>${cnt?'출석':off?'쉬는 날':fut?'예정':'미확인'}</label></div><div class="who">${who||`<p class="none">${ok&&!off?'모두 출석':''}</p>`}</div>${ask?`<div class="okw"><button id="okB" class="${done?'done':''}" type="button">${done?'✓ 확인됨':'출석 확인'}</button></div>`:''}`:'';
   $('hwL').innerHTML=ls.map((l,i)=>`<span><b>${i+1}</b>${esc(l.title)}</span>`).join('');
   if(!R.length){$('kids').innerHTML='<div class="empty">명단 없음</div>';return;}
   $('kids').innerHTML=R.map(r=>{const v=D[r.name];
     const mk=ls.some(l=>l.marks[r.name])?`<div class="mk">${ls.map(l=>{const m=l.marks[r.name]||0;return`<i class="m${m}">${MARK[m]}</i>`}).join('')}</div>`:'';
     return`<div class="kc${v?' '+v.k:''}" data-n="${esc(r.name)}" role="button" tabindex="0"><div class="nr"><span class="no">${r.num||''}</span><span class="nm">${esc(r.name)}</span></div>${v?`<div class="st">${sym(v)?`<span class="sy">${sym(v)}</span>`:`<span class="sy">?</span>`}</div>${why(v)?`<div class="why">${esc(why(v))}</div>`:''}`:''}${mk}</div>`;}).join('');}
+$('dSum').addEventListener('click',e=>{if(!e.target.closest('#okB'))return;const B=BD();B.setAttOk(sel,!B.attOk()[sel]);render();});
 $('kids').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openPop(b.dataset.n,sel);});
 
 function drawMonthSum(A){const pre=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`,c={};

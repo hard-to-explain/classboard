@@ -2606,6 +2606,9 @@ function boardCls(){const R=BR();return R?R.n:''}
 function syncRoster(){
   const R=boardRoster(); if(!R||!R.length) return; if(typeof busy!=='undefined'&&busy){ setTimeout(syncRoster,1500); return; }
   const want=R.map(r=>r.name); let ch=false;
+  /* 보드에서 이름을 고친 학생: 자리·앙숙·지난 자리를 새 이름으로 이어 감 */
+  try{ (window.parent.__RENAMES?window.parent.__RENAMES():[]).forEach(({f,t})=>{ if(want.includes(f)||!want.includes(t)||state.students.some(x=>x.name===t)) return;
+    const x=state.students.find(y=>y.name===f); if(!x) return; x.name=t; (state.log||[]).forEach(g=>(g.s||[]).forEach(q=>{ if(q[0]===f) q[0]=t; })); ch=true; }); }catch(e){}
   const n0=state.students.length; state.students=state.students.filter(x=>want.includes(x.name)); if(state.students.length!==n0) ch=true;
   R.forEach(r=>{ const g=r.g==='F'?'F':r.g==='M'?'M':''; const x=state.students.find(y=>y.name===r.name);
     if(!x){ addStudent(r.name,g||'M',0); ch=true; } else if(g&&x.gender!==g){ x.gender=g; ch=true; } });
@@ -2614,6 +2617,8 @@ function syncRoster(){
   if(ch){ save(); selected=null; render(); try{ if(E&&$('ride').dataset.mode==='home') applySeats(-1); }catch(e){} }
 }
 window.syncRoster=syncRoster;
+/* 다른 창에서 자리를 바꾸면 여기도 맞춤 */
+window.addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue||busy) return; try{ const o=JSON.parse(e.newValue); if((o.savedAt||0)<(state.savedAt||0)) return; useState(o); selected=null; render(); if(E&&$('ride').dataset.mode==='home') applySeats(-1); }catch(x){} });
 
 })();
 </script>

@@ -331,6 +331,9 @@ input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accen
 .nolist b{display:block;font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--ink);margin-bottom:6px}
 
 .below{margin-top:20px}
+#rosBox h2{margin:0}#rosTog{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+#rosTog small{font-size:.75em;color:var(--muted);font-weight:inherit}#rosTog svg{width:26px;height:26px;margin-left:auto;transition:transform .15s}#rosTog[aria-expanded=true] svg{transform:rotate(180deg)}
+#rosIn{margin-top:14px}#rosIn[hidden]{display:none}
 .roster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:760px){.roster{grid-template-columns:minmax(0,1fr)}}
 textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
@@ -558,7 +561,8 @@ body.k-inapp #k-cfs{opacity:.75;pointer-events:auto;z-index:61;top:max(12px,env(
 .k-ckemo button.k-on{box-shadow:inset 0 0 0 2px var(--hl)}
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
-.k-touch.k-dauto:not(.k-edit) #k-dhandle{display:block}
+.k-dauto:not(.k-edit) #k-dhandle{display:block}
+body:not(.k-touch) #k-dhandle{bottom:0;height:30px}body:not(.k-touch) #k-dhandle::before{opacity:.36;width:120px}
 .k-dockwrap.k-peek~#k-dhandle{display:none!important}
 /* 생일·급식 */
 .k-bd .k-bdn{line-height:1.05;--bw:30cqw}
@@ -677,7 +681,7 @@ body:not(.k-glass):not(.k-calm) .k-hbar i{background:currentColor}
 .k-clock .k-foot .k-sub{font-size:.8em}
 /* 넓은 시계: 왼쪽 시각, 오른쪽 지금 상태 */
 @container (min-aspect-ratio:1.7){
-  .k-clock .k-foot{position:absolute;right:clamp(14px,7.5cqmin,32px);top:50%;transform:translateY(-30%);align-items:flex-end;text-align:right;font-size:max(16px,10cqmin);max-width:45%}
+  .k-clock .k-foot{position:absolute;right:clamp(14px,7.5vmin,32px);top:50%;transform:translateY(-30%);align-items:flex-end;text-align:right;font-size:max(16px,10cqmin);max-width:45%}
   .k-clock .k-foot b{display:block}
 }
 /* 디데이 */
@@ -988,7 +992,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 @supports(field-sizing:content){.k-dual .k-phead select{field-sizing:content}}
 </style>
 <div id="k-mod" class="k-mod" hidden>
-  <div class="k-mbar"><button class="k-b" data-k="back">← 홈</button><h2 id="k-mTitle"></h2><div id="k-mTools"></div></div>
+  <div class="k-mbar"><button class="k-bk" data-k="back" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="k-mTitle"></h2><div id="k-mTools"></div></div>
   <div class="k-panes" id="k-panes"></div>
 </div>
 <div id="k-ckHold" hidden>
@@ -1011,9 +1015,9 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
     <section class="card" id="cur"></section>
   </div>
 
-  <section class="card below">
-    <h2>학생 명단</h2>
-    <div class="roster">
+  <section class="card below" id="rosBox">
+    <h2><button type="button" id="rosTog" aria-expanded="false" aria-controls="rosIn">학생 명단 <small id="rosN"></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+    <div class="roster" id="rosIn" hidden>
       <div>
         <label for="clsName" class="tlabel">반 이름</label>
         <input type="text" id="clsName" maxlength="20" placeholder="우리 반">
@@ -1102,7 +1106,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-mcalh{display:flex;align-items:baseline;gap:12px;font:max(22px,min(4cqw,6cqh)) var(--hd)}
 .k-mcalh b{color:var(--hl);font-weight:inherit}
 .k-mcalg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px}
-.k-mcalg .k-dw{display:grid;place-items:center;font-size:15px;opacity:.6;min-height:28px}
+.k-mcalg .k-dw{display:grid;place-items:center;font-size:clamp(18px,min(2cqw,3cqh),34px);font-weight:600;opacity:.8;min-height:34px}
 .k-mcalg>div:not(.k-dw){border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent);padding:6px;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 .k-mcalg .k-d{font:max(14px,min(1.8cqw,2.6cqh)) var(--fb);opacity:.8}
 .k-mcalg .k-now .k-d{display:inline-grid;place-items:center;background:var(--hl);color:var(--hlon);border-radius:999px;min-width:1.8em;opacity:1;align-self:flex-start}
@@ -1314,7 +1318,9 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 #k-appf{position:fixed;inset:0;z-index:60;background:#000}
 #k-appf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .k-appx{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
-.k-appx:hover{opacity:1}
+.k-bk{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(20 20 24/.55);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75;flex:none;padding:0;cursor:pointer}
+.k-mod .k-mbar{padding-left:max(12px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top))}
+.k-appx:hover,.k-bk:hover{opacity:1}
 .k-appn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;height:46px;padding:0 16px;border-radius:23px;border:0;background:rgb(20 20 24/.55);color:#fff;font:600 15px/1 var(--fb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;opacity:.75}
 .k-appn:hover{opacity:1}
 body.k-inapp{overflow:hidden}
@@ -1403,7 +1409,7 @@ body.k-inapp{overflow:hidden}
 <button class="fab" id="fab" type="button">타이머</button>
 <div class="big" id="timer" hidden role="dialog" aria-label="타이머">
   <canvas class="buddyback" id="tBack" aria-hidden="true"></canvas><canvas class="buddyfront" id="tFront" aria-hidden="true"></canvas>
-  <div class="ttop"><div class="ttbtn"><button class="k-b" id="tClose" type="button">← 홈</button></div><div class="ttbtn"><button class="k-b" id="tSide" type="button">나란히 보기</button></div></div>
+  <div class="ttop"><div class="ttbtn"><button class="k-bk" id="tClose" type="button" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button></div><div class="ttbtn"><button class="k-b" id="tSide" type="button">나란히 보기</button></div></div>
   <div class="tmid">
     <div class="tdwrap"><div class="tdisp" id="tDisp" aria-live="off">05:00</div><div class="twheel" id="tWheel"></div></div>
     <div class="tbar"><i id="tBar"></i></div>
@@ -1434,7 +1440,7 @@ body.k-inapp{overflow:hidden}
 <script src="baseball.js" defer></script>
 <div class="duo" id="duo" hidden role="dialog" aria-label="체크리스트와 타이머">
   <section class="duo-t" id="uPanel"><canvas class="buddyback" id="uBack" aria-hidden="true"></canvas><canvas class="buddyfront" id="uFront" aria-hidden="true"></canvas>
-    <div class="duo-head"><button class="k-b" id="uClose" type="button">← 홈</button><div class="duo-title" id="uTitle"></div><div class="duo-hbtn"><button class="btn" id="uMemo" type="button" aria-pressed="false">메모</button><button class="btn" id="uBig" type="button">타이머 크게</button></div></div>
+    <div class="duo-head"><button class="k-bk" id="uClose" type="button" aria-label="보드로 돌아가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="duo-title" id="uTitle"></div><div class="duo-hbtn"><button class="btn" id="uMemo" type="button" aria-pressed="false">메모</button><button class="btn" id="uBig" type="button">타이머 크게</button></div></div>
     <div class="duo-mid" id="uMid"><div class="duo-digits" id="uDisp">05:00</div><div class="tbar"><i id="uBar"></i></div></div>
     <div class="duo-ctl" id="uCtl"><button class="btn go" id="uGo" type="button">시작</button><button class="btn" id="uM60" type="button">−1분</button><button class="btn" id="uM30" type="button">−30초</button><button class="btn" id="uP30" type="button">+30초</button><button class="btn" id="uPlus" type="button">+1분</button><button class="btn" id="uInit" type="button" title="00:00 으로 되돌리기">초기화</button></div>
     <div class="duo-count" id="uCount"></div>
@@ -1479,9 +1485,22 @@ const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getM
 const fmtDate=s=>{ if(!s) return ''; const [y,m,d]=s.split('-'); return `${+m}월 ${+d}일`; };
 
 /* ---------- storage ---------- */
-function showCls(){ const t=(clsName||'').trim()||'우리 반'; $('clsTitle').textContent=t;  if(document.activeElement!==$('clsName')) $('clsName').value=clsName||''; }
+function showCls(){ { const e=$('rosN'); if(e) e.textContent=names.length?names.length+'명':'없음'; } const t=(clsName||'').trim()||'우리 반'; $('clsTitle').textContent=t;  if(document.activeElement!==$('clsName')) $('clsName').value=clsName||''; }
 function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem(LKEY)||'null'); if(s){ if(typeof s.cls==='string') clsName=s.cls; if(Array.isArray(s.names)&&s.names.length){ names=s.names; nums=s.nums||{}; gens=s.gens||{}; } if(Array.isArray(s.lists)) lists=s.lists; } }catch(e){} }
-function saveLocal(){ if(mode!=='local') return; try{ localStorage.setItem(LKEY,JSON.stringify({names,nums,gens,lists,cls:clsName})); }catch(e){} }
+/* 이 기기에만 저장할 때: 다른 창이 먼저 저장한 내용을 합친 다음 저장 */
+let lSeen=null, lRos=null; const rosPack=()=>JSON.stringify({names,nums,gens,cls:clsName});
+function lMark(raw){ lSeen=raw; lRos=rosPack(); base.clear(); gone.clear(); lists.forEach(l=>base.set(l.id,bodyOf(l))); }
+function lMerge(raw){ let o; try{ o=JSON.parse(raw||'null'); }catch(e){} if(!o||raw===lSeen) return false;
+  const auto={}; (o.lists||[]).forEach(l=>auto[l.id]=l.attAuto||{});
+  lists=combine(lists,(o.lists||[]).map(l=>({id:l.id,data:()=>l})),false); lists.forEach(l=>{ if(!l.attAuto) l.attAuto=auto[l.id]||{}; });
+  if(rosPack()===lRos&&Array.isArray(o.names)&&o.names.length){ names=o.names; nums=o.nums||{}; gens=o.gens||{}; clsName=o.cls||''; }
+  if(!lists.some(l=>l.id===curId)) curId=lists[0]?lists[0].id:null; return true; }
+function saveLocal(){ if(mode!=='local') return; try{ const cur=localStorage.getItem(LKEY); const m=cur!==lSeen&&lMerge(cur);
+  const raw=JSON.stringify({names,nums,gens,lists,cls:clsName}); localStorage.setItem(LKEY,raw); lMark(raw); if(m) setTimeout(()=>renderAll(),0); }catch(e){} }
+window.addEventListener('storage',e=>{ if(mode!=='local'||e.key!==LKEY||!e.newValue||!lMerge(e.newValue)) return; lMark(e.newValue);
+  if(document.activeElement!==$('names')) $('names').value=rosterText();
+  if(!typing()){ stale=false; renderAll(); } else { stale=true; renderLists(); renderDuo(); refreshCells(); }
+  if(window.__rosterChanged) window.__rosterChanged(); });
 const pending=new Map(), chains=new Map();
 /* 저장 위치: 로그인한 사람마다 따로 (data/users/<id>/app) */
 let root='';
@@ -1556,7 +1575,7 @@ function writeList(l){
   },350));
 }
 function removeList(id){
-  if(mode!=='db'){ saveLocal(); return; }
+  if(mode!=='db'){ gone.add(id); saveLocal(); return; }
   clearTimeout(pending.get(id)); pending.delete(id); gone.add(id);
   enqueue(id,()=>listsCol().doc(id).delete()).then(()=>base.delete(id)).catch(()=>{ gone.delete(id); toast('삭제 실패'); });
 }
@@ -1671,7 +1690,7 @@ function renderCur(){
       inp.addEventListener('blur',mask);
       inp.addEventListener('input',()=>{ const v=inp.value.trim(); if(v) RN[n]=v; else delete RN[n]; const ch=syncPass(l,n); writeList(l); renderMemoStats(l);
         if(ch){ const was=ch.was, ns=l.marks[n]||0; k.className='kid s'+ns+' editing'; k.querySelector('.mk').textContent=MARK[ns]; refreshHead(l);
-          if(ns===1 && was!==1){ const rc=k.getBoundingClientRect(); burst(rc.left+rc.width/2,rc.top+rc.height/2,30,7); tone(880,.1,'square',.04); tone(1320,.14,'square',.035,.06); }
+          if(ns===1 && was!==1){ tone(880,.1,'square',.04); tone(1320,.14,'square',.035,.06); }
           if(ch.full) setTimeout(()=>celebrate(l),300); } });
       if(r>0){ const t=document.createElement('span'); t.className='rtag'; t.textContent=prevV==null?'미응시':'재시험'; k.appendChild(t); }
       inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault();
@@ -1765,8 +1784,7 @@ const POP=new Map();
 function popMark(l,n){ POP.set(l.id+'|'+n,performance.now()); }
 function popApply(l,n,el){ const t=POP.get(l.id+'|'+n); if(t==null) return; const age=performance.now()-t; if(age>460){ POP.delete(l.id+'|'+n); return; } el.classList.add('pop'); el.style.animationDelay=(-age)+'ms'; }
 function burstC(x,y,n,p,c){ if(reduce) return; for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2,s=2+Math.random()*p; add(x,y,Math.cos(a)*s,Math.sin(a)*s-4,c[i%c.length],60+Math.random()*35,shp()); } }
-function tapFx(el,ns){ const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
-  if(ns===1) burst(x,y,30,7); else if(ns===2) burstC(x,y,20,5.5,['#f39c12','#ffd27a','#e67e22','#fff3d6']); else if(ns===3) burstC(x,y,16,4.5,['#8a8f99','#b9bec7','#6b7079']); else burstC(x,y,10,3.5,['#cfd8e3','#ffffff','#9fb3c8']); }
+function tapFx(){} /* 한 명씩 누를 때는 이름이 가려지지 않게 색종이 없음. 전원 완료는 celebrate() */
 
 function memoNums(l){ const out=[]; names.forEach(n=>{ const v=(l.notes||{})[n]; if(!v) return; const m=String(v).match(/^\s*(-?\d+(?:\.\d+)?)/); if(m) out.push(+m[1]); }); return out; }
 function memoSummary(l){
@@ -1860,12 +1878,37 @@ $('newForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('newNa
 shortRow($('tpl'),'lists','',t=>addList(mkList(t)));
 
 /* ---------- roster ---------- */
-$('applyNames').onclick=()=>{
-  const rows=$('names').value.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>{ const m=s.match(/^(\d+)\s*[.)\-번]?\s*(.+)$/); let k=m?+m[1]:null,n=(m?m[2]:s).trim(),g=''; const gm=n.match(/^(.*?)\s+(남자|여자|남|여|M|F)$/i); if(gm){ n=gm[1].trim(); g=/^(남|m)/i.test(gm[2])?'M':'F'; } return [k,n,g]; });
-  const seen=new Set(), list=[], nn={}, gg={}; let last=0; rows.forEach(([k,n,g])=>{ if(!n||seen.has(n)) return; seen.add(n); list.push(n); if(g) gg[n]=g; if(!k) k=last+1; last=Math.max(last,k); nn[n]=k; });
-  if(!list.length){ toast('이름 입력'); return; }
-  names=list; nums=nn; gens=gg; clsName=$('clsName').value.trim(); showCls(); $('names').value=rosterText(); writeRoster(); renderAll(); toast(`${clsName?clsName+' ':''}명단 ${names.length}명 적용됨`);
+/* 명단 글자를 읽는 곳은 여기 하나. 이름이 같은 학생은 '이름(번호)'로 나눔 */
+window.__ROWS=function(txt){
+  const out=[]; let last=0; const p2=n=>String(n).padStart(2,'0');
+  String(txt||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
+    const m=l.match(/^(\d+)\s*[.)\-번]?\s*(.+)$/); let k=m?+m[1]:null, n=(m?m[2]:l).trim(), g='', b='';
+    const bm=n.match(/(?:^|\s)(\d{1,2})\s*(?:[\/.\-]|월)\s*(\d{1,2})\s*일?(?=\s|$)/);
+    if(bm&&+bm[1]>=1&&+bm[1]<=12&&+bm[2]>=1&&+bm[2]<=31){ b=p2(+bm[1])+'-'+p2(+bm[2]); n=(n.slice(0,bm.index)+' '+n.slice(bm.index+bm[0].length)).replace(/\s+/g,' ').trim(); }
+    const gm=n.match(/^(.*?)\s+(남자|여자|남|여|M|F)$/i); if(gm){ n=gm[1].trim(); g=/^(남|m)/i.test(gm[2])?'M':'F'; }
+    n=n.slice(0,12); if(!n) return;
+    if(k&&out.some(r=>r.name===n&&r.num===k)) return; /* 똑같은 줄이 두 번 */
+    if(!k) k=last+1; last=Math.max(last,k); const r={num:k,name:n,g}; if(b) r.b=b; out.push(r); });
+  const c={}; out.forEach(r=>c[r.name]=(c[r.name]||0)+1); out.same=Object.keys(c).filter(n=>c[n]>1);
+  const used=new Set(out.filter(r=>c[r.name]===1).map(r=>r.name));
+  out.forEach(r=>{ if(c[r.name]<2) return; const o=r.name; let t=`${o}(${r.num})`,i=2; while(used.has(t)) t=`${o}(${r.num}-${i++})`; used.add(t); r.from=o; r.name=t; });
+  return out;
 };
+$('rosTog').onclick=()=>{ const o=$('rosIn').hidden; $('rosIn').hidden=!o; $('rosTog').setAttribute('aria-expanded',String(o)); };
+$('applyNames').onclick=()=>{
+  const txt=$('names').value, cls=$('clsName').value.trim();
+  if(!window.__ROWS(txt).length){ toast('이름 입력'); return; }
+  if(window.__rosterTry&&window.__rosterTry('checklist',txt,cls)) return;
+  applyRoster(txt,cls);
+};
+function applyRoster(txt,cls){
+  const rows=window.__ROWS(txt), list=rows.map(r=>r.name), nn={}, gg={}; rows.forEach(r=>{ nn[r.name]=r.num; if(r.g) gg[r.name]=r.g; });
+  if(!list.length){ toast('이름 입력'); return; }
+  names=list; nums=nn; gens=gg; clsName=String(cls||'').trim(); showCls(); $('names').value=rosterText(); writeRoster(); renderAll(); toast(`${clsName?clsName+' ':''}명단 ${names.length}명 적용됨${rows.same.length?` · 이름이 같은 학생(${rows.same.join(', ')})은 번호를 붙임`:''}`);
+}
+/* 이름을 고친 학생의 기록을 새 이름으로 옮김 */
+function renameIn(ps){ lists.forEach(l=>{ let ch=false; const mv=o=>{ if(o) ps.forEach(({f,t,keep})=>{ if(o[f]!==undefined&&o[t]===undefined){ o[t]=o[f]; if(!keep) delete o[f]; ch=true; } }); };
+  mv(l.marks); mv(l.notes); mv(l.todo); mv(l.auto); mv(l.attAuto); (l.retests||[]).forEach(r=>mv(r.notes)); if(ch) writeList(l); }); renderAll(); }
 
 /* ---------- student card + growth ---------- */
 const numOf=v=>{ const m=String(v||'').match(/^\s*(-?\d+(?:\.\d+)?)/); return m?+m[1]:null; };
@@ -4068,8 +4111,8 @@ const lock=v=>{ main.inert=v; below.inert=v; };
 lock(true);
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id():null;
-  if(!uid){ mode='local'; setSync(); lock(false); return; }
-  db=d; root='data/users/'+uid+'/app'; lists=[]; curId=null; names=DEFAULT_NAMES.slice(); nums=Object.assign({},DEFAULT_NUMS); renderAll();
+  if(!uid){ mode='local'; try{ lMark(localStorage.getItem(LKEY)); }catch(e){} setSync(); lock(false); return; }
+  db=d; base.clear(); gone.clear(); root='data/users/'+uid+'/app'; lists=[]; curId=null; names=DEFAULT_NAMES.slice(); nums=Object.assign({},DEFAULT_NUMS); renderAll();
   let moved=0;
   try{ moved=await migrate(await u.isOwner()); }
   catch(e){ $('sync').textContent='기록을 불러오지 못했습니다'; return; }
@@ -4194,7 +4237,7 @@ function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) r
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
-window.__CL={mountTimer,closeTimer:()=>{ if(!$('timer').hidden) closeTimer(); },openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },side:()=>renderSide(),pick:id=>{ curId=id; renderAll(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),setRoster:(txt,cls)=>{ $("names").value=txt; $("clsName").value=cls; $("applyNames").click(); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
+window.__CL={mountTimer,closeTimer:()=>{ if(!$('timer').hidden) closeTimer(); },openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },side:()=>renderSide(),pick:id=>{ curId=id; renderAll(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),renameIn:ps=>renameIn(ps),setRoster:(txt,cls)=>{ applyRoster(txt,cls); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
 })();
 </script>
 
@@ -4370,7 +4413,14 @@ const nameOf=id=>{const m=typeOf(id);return INST.includes(m)?((S.wd[id]&&S.wd[id
 /* 저장: 체크리스트와 같은 방식 — 로그인 계정 저장소(data/users/<id>/app/config/board), 안 되면 이 브라우저 */
 let mode='wait',bdoc=null,saveT=0,lastEdit=0;
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)adoptData(v)}catch(e){}}
-function saveLocal(){if(mode!=='local')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('이 기기 저장 공간 부족 · 저장 안 됨')}}
+let bSeen=null;
+/* 이 기기에만 저장할 때: 다른 창이 먼저 저장한 내용이 있으면 합친 다음 저장 */
+function saveLocal(){if(mode!=='local')return;
+  try{const cur=localStorage.getItem(KEY);if(bSeen!==null&&cur&&cur!==bSeen){adoptData(mergeSrv(JSON.parse(cur)));setTimeout(()=>boardShow(),0)}}catch(e){}
+  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);bSeen=raw;srv=JSON.parse(raw)}catch(e){toast('이 기기 저장 공간 부족 · 저장 안 됨')}}
+function boardShow(){syncIn();if(!H.u.length)hBase();else H.base=JSON.stringify(S);applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome()}
+window.addEventListener('storage',e=>{if(mode!=='local'||e.key!==KEY||!e.newValue||e.newValue===bSeen)return;
+  try{const o=JSON.parse(e.newValue),before=JSON.stringify(S);adoptData(srv?mergeSrv(o):o);srv=o;bSeen=e.newValue;if(JSON.stringify(S)!==before)boardShow()}catch(x){}});
 /* 되돌리기: 저장될 때마다 바로 앞 상태를 쌓아 둠 (연달아 고친 건 한 번으로 묶음) */
 const H={u:[],r:[],base:null,t:0,bs:0,mute:false};
 const UNDO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -5404,10 +5454,11 @@ function act(k,el){
     case 'capsv':S.caps=el.dataset.v==='1';save();applyLook();openLook();break;
     case 'look':openLook(pTab);break;
     case 'msg':openMsg();break;
-    case 'dno':q('#k-dlg').hidden=true;dlgSnap=null;break;
+    case 'dno':if(rcDone){dlgCancel();break}q('#k-dlg').hidden=true;dlgSnap=null;break;
     case 'dx':dlgCancel();break;
     case 'dok':saveSet();break;
     case 'rok':saveRoster();break;
+    case 'rcok':if(rcDone)rcDone();break;
     case 'msgok':saveMsg();break;
     case 'renameok':{const d=S.wd[q('#k-rnIn').dataset.m2];if(d){d.name=q('#k-rnIn').value.trim()||instDef(typeOf(q('#k-rnIn').dataset.m2)).name}q('#k-dlg').hidden=true;save();layoutHome();showPanes();break}
     case 'reset':{const d=def();S.dday=d.dday;S.ddMain=d.ddMain;S.tt=d.tt;S.ttx={};S.memo=d.memo;S.msg=d.msg;save();applyLook();q('#k-dlg').hidden=true;dlgSnap=null;location.hash='';route();renderHome();break}   /* 출석·학생 메모·명단·급식 등은 건드리지 않음 */
@@ -5600,7 +5651,7 @@ function openTtx(day){
   q('#k-dBody').dataset.orig=day||'';
   dlg('날짜별 변경','저장','ttxsave',true);
 }
-function dlgCancel(){const s=dlgSnap;dlgSnap=null;q('#k-dlg').hidden=true;if(s&&s!==JSON.stringify(S))hRestore(s)}
+function dlgCancel(){if(rcDone&&rcUndo){rcUndo();dlgSnap=null;save()}rcList=rcDone=rcUndo=null;const s=dlgSnap;dlgSnap=null;q('#k-dlg').hidden=true;if(s&&s!==JSON.stringify(S))hRestore(s)}
 function dlg(title,okLabel,okAct,showNo){q('#k-dlg').classList.remove('k-pan','k-over');if(q('#k-dlg').hidden)dlgSnap=JSON.stringify(S);q('#k-dTitle').textContent=title;q('#k-dNo').hidden=!showNo;const o=q('#k-dOk');o.textContent=okLabel;o.dataset.k=okAct;q('#k-dlg').hidden=false}
 let pTab='lay';
 const PTABS=[['lay','배치'],['bg','배경'],['col','색·글씨'],['cls','학급']];
@@ -5649,14 +5700,7 @@ new MutationObserver(()=>{const d=q('#k-dlg');if(d.hidden&&panRet){panRet=false;
 /* ---------- 명단 목록: 여러 반 명단을 저장해 두고 앱마다 골라 씀 ---------- */
 const RAPPS=[['checklist','체크리스트'],['seat','자리 뽑기'],['role','1인 1역'],['order','순서 뽑기'],['pick','발표자 뽑기'],['att','출석'],['stu','학생 관리']];
 const rid=()=>'r'+Date.now().toString(36)+Math.floor(Math.random()*1e3);
-function rosterRows(txt){
-  const out=[],seen=new Set();let last=0;
-  String(txt||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
-    const m=l.match(/^(\d+)\s*[.)\-번]?\s*(.+)$/);let k=m?+m[1]:null,n=(m?m[2]:l).trim(),g='';let b='';{const bm=n.match(/(?:^|\s)(\d{1,2})\s*(?:[\/.\-]|월)\s*(\d{1,2})\s*일?(?=\s|$)/);if(bm&&+bm[1]>=1&&+bm[1]<=12&&+bm[2]>=1&&+bm[2]<=31){b=pad(+bm[1])+'-'+pad(+bm[2]);n=(n.slice(0,bm.index)+' '+n.slice(bm.index+bm[0].length)).replace(/\s+/g,' ').trim()}}
-    const gm=n.match(/^(.*?)\s+(남자|여자|남|여|M|F)$/i);if(gm){n=gm[1].trim();g=/^(남|m)/i.test(gm[2])?'M':'F'}
-    n=n.slice(0,12);if(!n||seen.has(n))return;seen.add(n);if(!k)k=last+1;last=Math.max(last,k);const row={num:k,name:n,g};if(b)row.b=b;out.push(row);
-  });return out;
-}
+const rosterRows=txt=>window.__ROWS(txt).map(r=>{const o=Object.assign({},r);return o});
 const rowsText=rows=>rows.map(x=>`${x.num} ${x.name}${x.g==='M'?' 남':x.g==='F'?' 여':''}`).join('\n');
 const rowsTextB=rows=>rows.map(x=>`${x.num} ${x.name}${x.g==='M'?' 남':x.g==='F'?' 여':''}${x.b?' '+(+x.b.slice(0,2))+'/'+(+x.b.slice(3)):''}`).join('\n');
 function ensureRosters(){
@@ -5671,6 +5715,12 @@ window.__ATT_DAY=d=>(S.att||{})[d]||null;
 window.__BOARD={
   att:()=>JSON.parse(JSON.stringify(S.att||{})),
   setAtt:(d,n,v)=>{S.att=Object.assign({},S.att||{});const D=Object.assign({},S.att[d]||{});if(v)D[n]=v;else delete D[n];if(Object.keys(D).length)S.att[d]=D;else delete S.att[d];save();try{const C=CL();if(C&&C.attSync)C.attSync(d)}catch(e){}},
+  /* 출석 확인한 날. 이 기능이 생기기 전 날짜는 확인한 걸로 봄 */
+  okFrom:()=>{if(!S.attOkFrom&&(mode==='local'||(mode==='db'&&gotSnap))){S.attOkFrom=ymd(new Date());save()}return S.attOkFrom||ymd(new Date())},
+  attOk:()=>Object.assign({},S.attOk||{}),
+  setAttOk:(d,v)=>{S.attOk=Object.assign({},S.attOk||{});if(v)S.attOk[d]=1;else delete S.attOk[d];save()},
+  hol:d=>holOf(parseD(d)),
+  pin:()=>S.stuPin||null,setPin:v=>{S.stuPin=v;save()},
   notes:n=>JSON.parse(JSON.stringify(((S.stu||{})[n]||{}).notes||[])),
   setNotes:(n,a)=>{S.stu=Object.assign({},S.stu||{});S.stu[n]=Object.assign({},S.stu[n]||{},{notes:a});save()},
   allNotes:()=>JSON.parse(JSON.stringify(S.stu||{})),
@@ -5703,7 +5753,52 @@ function openRoster(id){
   dlg('학생 명단','저장','rok',true);
 }
 function rDraft(){const R=S.rosters.find(x=>x.id===rEd);if(!R||!q('#k-rTx'))return false;const rows=rosterRows(q('#k-rTx').value),n=q('#k-rName').value.trim()||R.n;const ch=JSON.stringify(rows)!==JSON.stringify(R.rows)||n!==R.n;R.rows=rows;R.n=n;return ch}
-function saveRoster(){const ch=rDraft();q('#k-dlg').hidden=true;save();if(ch)rosterApplied();}
+function saveRoster(){
+  let old=[];try{old=JSON.parse(dlgSnap||'{}').rosters||[]}catch(e){}
+  const R0=S.rosters.find(x=>x.id===rEd),ch0=R0?rosterRows(q('#k-rTx').value):[];rDraft();
+  const sm=[...new Set(ch0.filter(r=>r.from).map(r=>r.from))];
+  const list=S.rosters.map(R=>({R,old:(old.find(o=>o.id===R.id)||{rows:[]}).rows,rows:R===R0&&ch0.length?ch0:R.rows}));
+  const chg=()=>list.some(x=>JSON.stringify(x.old)!==JSON.stringify(x.R.rows))||old.some(o=>{const n=S.rosters.find(x=>x.id===o.id);return !n||n.n!==o.n});
+  rosterAsk(list,ps=>{q('#k-dlg').hidden=true;dlgSnap=null;S.rosters.forEach(R=>R.rows.forEach(r=>delete r.from));const ch=chg();doRename(ps);save();if(ch)rosterApplied();sameToast(sm)},()=>{if(old.length)S.rosters=old});
+}
+const sameToast=c=>{if(c.length)toast(`이름이 같은 학생(${c.join(', ')})은 번호를 붙임`)};
+/* 명단을 저장하기 전 확인: 같은 번호에서 이름만 달라진 학생, 성별이 빠진 학생 */
+let rcList=null,rcDone=null,rcUndo=null;
+function rosterAsk(list,done,undo){
+  const auto=[],cand=[],nog=[];
+  list.forEach(({R,old,rows})=>{const nn=new Set(rows.map(r=>r.name)),on=new Set(old.map(r=>r.name)),C=[];
+    old.forEach(o=>{if(nn.has(o.name))return;const r=rows.find(x=>x.num===o.num&&!on.has(x.name));if(!r)return;
+      const strip=x=>x.replace(/\(\d+(-\d+)?\)$/,'');if(strip(o.name)===strip(r.name))auto.push({f:o.name,t:r.name,id:R.id});else C.push({f:o.name,t:r.name,num:o.num,id:R.id,same:true})});
+    if(C.length<=4)cand.push(...C); /* 거의 다 바뀌었으면 새 학년 명단으로 봄 */
+    rows.forEach(r=>{const x=R.rows.find(y=>y.name===r.name);if(x&&!x.g&&!((S.gsk||{})[x.name]))nog.push(x)})});
+  if(!cand.length&&!nog.length){done(auto);return}
+  rcUndo=undo;rcList=cand;rcDone=()=>{nog.forEach(x=>{if(!x.g){S.gsk=Object.assign({},S.gsk||{});S.gsk[x.name]=1}});const c=cand.filter(x=>x.same);rcList=rcDone=null;done(auto.concat(c))};
+  rosterAsk.nog=nog;rcDraw();
+}
+function rcDraw(){const nog=rosterAsk.nog||[],sg=(a,cur,k,i)=>`<span class="k-seg">${a.map(([v,n])=>`<button class="${cur===v?'k-on':''}" type="button" data-rc="${k}" data-i="${i}" data-v="${v}">${n}</button>`).join('')}</span>`;
+  const keep=q('#k-dlg').hidden?0:q('#k-dlg .k-box').scrollTop;
+  q('#k-dBody').innerHTML=(rcList.length?`<label>이름이 바뀐 학생 <small>같은 학생이면 출결·메모·체크 기록이 이어짐</small></label>${rcList.map((c,i)=>`<div class="k-prow"><span class="k-plab">${c.num}번 ${esc(c.f)} → ${esc(c.t)}</span>${sg([['1','같은 학생'],['0','다른 학생']],c.same?'1':'0','n',i)}</div>`).join('')}`:'')
+    +(nog.length?`<label>성별 없는 학생 ${nog.length}명 <small>자리 뽑기에서 씀</small></label>${nog.map((x,i)=>`<div class="k-prow"><span class="k-plab">${x.num}번 ${esc(x.name)}</span>${sg([['M','남'],['F','여']],x.g,'g',i)}</div>`).join('')}`:'');
+  dlg('명단 확인','저장','rcok',true);q('#k-dlg .k-box').scrollTop=keep}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.rc==='n')rcList[i].same=b.dataset.v==='1';else{const x=rosterAsk.nog[i];x.g=x.g===b.dataset.v?'':b.dataset.v}rcDraw()});
+/* 기록 옮기기. 다른 명단에 같은 이름이 남아 있으면 그쪽 기록은 두고 복사 */
+function doRename(ps){if(!ps||!ps.length)return;
+  ps=ps.map(p=>({...p,keep:S.rosters.some(R=>R.rows.some(r=>r.name===p.f))}));
+  const A=Object.assign({},S.att||{});Object.keys(A).forEach(d=>{const D=Object.assign({},A[d]);ps.forEach(({f,t,keep})=>{if(D[f]&&!D[t]){D[t]=D[f];if(!keep)delete D[f]}});A[d]=D});S.att=A;
+  const U=Object.assign({},S.stu||{});ps.forEach(({f,t,keep})=>{if(!U[f])return;U[t]=Object.assign({},U[f],U[t]||{},{notes:((U[t]||{}).notes||[]).concat(U[f].notes||[])});if(!keep)delete U[f]});S.stu=U;
+  S.rosters.forEach(R=>R.rows.forEach(r=>{const p=ps.find(x=>x.t===r.name);if(p&&!r.b&&p.b)r.b=p.b}));
+  S.ren=(S.ren||[]).concat(ps.map(({f,t})=>({f,t,at:Date.now()}))).slice(-80);
+  const C=CL();if(C&&C.renameIn)C.renameIn(ps);
+}
+window.__RENAMES=()=>(S.ren||[]).map(x=>({f:x.f,t:x.t}));
+/* 체크리스트 화면의 명단 적용도 같은 길로 */
+window.__rosterTry=(app,txt,cls)=>{if(!ensureRosters())return false;const R=rosterOf(app);if(!R)return false;
+  const old=R.rows,oldN=R.n,rows=rosterRows(txt);rows.forEach(r=>{const o=old.find(x=>x.name===r.name)||old.find(x=>x.num===r.num);if(o&&o.b&&!r.b&&(o.name===r.name))r.b=o.b});
+  dlgSnap=JSON.stringify(S);R.rows=rows;if(cls)R.n=cls;
+  const sm=[...new Set(rows.filter(r=>r.from).map(r=>r.from))];
+  rosterAsk([{R,old,rows}],ps=>{q('#k-dlg').hidden=true;dlgSnap=null;R.rows.forEach(r=>delete r.from);doRename(ps.map(p=>({...p,b:(old.find(o=>o.name===p.f)||{}).b})));save();rosterApplied();toast(`${R.n?R.n+' ':''}명단 ${R.rows.length}명 적용됨${sm.length?` · 이름이 같은 학생(${sm.join(', ')})은 번호를 붙임`:''}`);},()=>{R.rows=old;R.n=oldN;const C=CL();if(C&&C.names.length)q('#names').value=C.rosterText()});
+  return true};
 function rosterApplied(){applyChecklistRoster();window.__rosterChanged();ckTile();renderHome()}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-rapp]');if(!s)return;rDraft();S.ract=S.ract||{};S.ract[s.dataset.rapp]=s.value;save();if(s.dataset.rapp==='checklist')applyChecklistRoster();else{const f=q('#k-appf iframe');if(f&&f.dataset.app===s.dataset.rapp)f.src=f.src}});
 
@@ -5767,16 +5862,19 @@ function openSetup(){
 }
 /* 과목 이름에 띄어쓰기가 있거나 중간에 빈 교시가 있으면 쉼표로 구분해 보여 줌 */
 function ttText(){const L=S.tt.d.map(a=>{const b=a.map(x=>String(x||'').trim());while(b.length&&!b[b.length-1])b.pop();return b}),cm=L.flat().some(x=>!x||/\s/.test(x));return L.map(a=>a.join(cm?', ':' ')).join('\n')}
+function ttlSticker(){if(!S.title||(S.stk||[]).some(s=>s.ttl))return;const hh=home.clientHeight||900,th=q('#k-top').offsetHeight||60,dk=wallCss().dark;S.stk=S.stk||[];S.stk.push({id:'sttl'+Date.now().toString(36),t:'txt',ttl:true,text:S.title,font:S.font<FONTS.length?S.font:0,look:'none',color:dk?'#ffffff':'#1c1c1e',w:11,x:8,y:+((th/2)/(hh+th)*100).toFixed(2),r:0,z:'front'})}
 function saveSetup(){
   const same=e=>e.value.trim()===e.defaultValue.trim(),eR=q('#k-uR'),eS=q('#k-uS');
   const t=q('#k-uT').value.trim(),rs=same(eR)?'':eR.value.trim(),ts=same(eS)?'':eS.value.replace(/\s+$/,''),clr=q('#k-uClr');
-  if(t){S.title=t;const st=(S.stk||[]).find(x=>x.ttl);if(st)st.text=t}
+  if(t){S.title=t;const st=(S.stk||[]).find(x=>x.ttl);if(st)st.text=t;else ttlSticker()}
   if(ts){const L=ts.split('\n').map(l=>l.includes(',')?l.split(',').map(x=>x.trim()):l.trim().split(/\s+/).filter(Boolean)).slice(0,5);const n=Math.max(S.tt.p.length,...L.map(a=>a.length));while(S.tt.p.length<n){const l=S.tt.p[S.tt.p.length-1];S.tt.p.push([l[1],l[1]])}S.tt.d=[0,1,2,3,4].map(i=>(L[i]||[]).slice(0,n));fixTT()}
   if(clr&&clr.checked){S.memo.text='';S.memo.html='';S.dday=[];S.ddMain=0}
   S.setup=true;q('#k-dlg').hidden=true;dlgSnap=null;save();applyLook();renderHome();renderStickers();
-  if(rs){const C=CL();if(C){C.setRoster(rs,t||C.cls||'우리 반');if(ensureRosters()){const R=rosterOf('checklist'),ob={};R.rows.forEach(x=>{if(x.b)ob[x.name]=x.b});R.rows=rosterRows(rs).map(x=>!x.b&&ob[x.name]?{...x,b:ob[x.name]}:x);if(t)R.n=t;save()}}}
+  if(rs){const C=CL();if(C){const nm=t||C.cls||'우리 반';if(ensureRosters())window.__rosterTry('checklist',rs,nm);else{C.setRoster(rs,nm);if(ensureRosters())window.__rosterTry('checklist',rs,nm)}}}
 }
 let gotSnap=false;
+/* 학생 관리 비밀번호를 잊었을 때: 주소 끝에 ?pin=reset 을 붙여 열면 비밀번호만 지움 */
+if(/[?&]pin=reset/.test(location.search))setTimeout(function rs(){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(rs,600);return}if(S.stuPin){delete S.stuPin;save()}history.replaceState(null,'',location.pathname+location.hash);toast('학생 관리 비밀번호 지움')},1500);
 setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}let seen=null;try{seen=localStorage.getItem('kb-setupseen')}catch(e){}if(seen)return;try{localStorage.setItem('kb-setupseen','1')}catch(e){}if(q('#k-dlg').hidden)openSetup()}},2500);
 /* ---------- 보드 모양 공유 코드 (명단·메모·사진은 빼고) ---------- */
 const SHARE_KEYS=['layout','lay','cols','rows','theme','custom','font','ufonts','wall','wlook','caps','ui','dockOn','dockMode','msg','tt'];
@@ -6389,7 +6487,7 @@ fixLayout();layLoad();fixLayout();hBase();setTimeout(()=>{const C=CL();if(C&&S.t
 use('mcp').then(m=>{CAL.mcp=m;if(!m){CAL.st='none';WX.st=S.wloc?'none':'noloc';renderCalTile();renderWx();if(WEB)wxWant();return}calWant();wxWant()});
 /* 기기 두 대에서 겹쳐 고쳤을 때: 마지막으로 맞춘 내용(srv)과 견줘, 이 기기에서 고친 항목은 이 기기 값, 나머지는 서버 값 */
 let srv=null;
-const MRG={att:2,stu:1,meal:1,ttx:1,wd:1,lay:1,ck:1,ract:1,ckShort:1,icons:1,msg:1};
+const MRG={attOk:1,att:2,stu:1,meal:1,ttx:1,wd:1,lay:1,ck:1,ract:1,ckShort:1,icons:1,msg:1};
 const J=v=>JSON.stringify(v),isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function mrg(b,m,t,dep){
   if(J(m)===J(b)||J(m)===J(t))return t;if(J(t)===J(b))return m;
@@ -6407,7 +6505,7 @@ function mergeSrv(o){
 }
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id().catch(()=>null):null;
-  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';saveLocal();if(WEB&&CLOUD)toast('동기화 연결 안 됨 · 지금 고친 내용은 다른 기기에 저장되지 않음');return}
+  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';try{const raw=localStorage.getItem(KEY);if(raw){srv=JSON.parse(raw);bSeen=raw}}catch(e){}saveLocal();if(WEB&&CLOUD)toast('동기화 연결 안 됨 · 지금 고친 내용은 다른 기기에 저장되지 않음');return}
   bdoc=d.doc('data/users/'+uid+'/app/config/board');mode='db';
   let first=true;
   bdoc.onSnapshot(s=>{if(!gotSnap)try{performance.mark('cloud')}catch(e){};gotSnap=true;document.documentElement.classList.remove('k-boot');
