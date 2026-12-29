@@ -10,7 +10,7 @@
   if(!CFG&&window.FB_CONFIG&&window.FB_CONFIG.apiKey)CFG=window.FB_CONFIG;
   const WANT=LS.get('kb-sync')==='on';
   const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
-  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;setTimeout(()=>no(new Error('offline')),12000);document.head.appendChild(s)});
   let fbLoaded=null;
   const loadFB=()=>fbLoaded||(fbLoaded=(async()=>{
     await load(BASE+'firebase-app-compat.js');
@@ -21,11 +21,14 @@
   const prep=async()=>{await loadFB();const a=firebase.auth();await new Promise(r=>{const un=a.onAuthStateChanged(()=>{un();r()})});return a};
   const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
   const ready=(CFG&&WANT)?(async()=>{
+    if(navigator.onLine===false)throw new Error('offline');
     await loadFB();
     const auth=firebase.auth();
     const user=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u)})});
     if(!user){state.st='signin';return null}
     const fs=firebase.firestore();
+    /* 서버에 정말 닿는지 확인. 안 닿으면 이 기기에 저장해 뒀다가 다음에 합침 */
+    await Promise.race([fs.doc('data/users/'+user.uid+'/app').get({source:'server'}),new Promise((_,no)=>setTimeout(()=>no(new Error('offline')),9000))]).catch(e=>{if(String(e&&e.code).includes('permission'))return;throw new Error('offline')});
     state.st='on';state.email=user.email||'';
     return{fs,user};
   })().catch(e=>{state.st='err';state.err=String(e&&(e.code||e.message)||e);return null}):Promise.resolve(null);
@@ -92,6 +95,7 @@
   /* 설정 화면에서 쓰는 함수 */
   window.__SYNC={
     get st(){return state.st},get email(){return state.email},get err(){return state.err||''},
+    get offline(){return state.st==='err'},
     get hasCfg(){return!!CFG},get want(){return WANT},
     setCfg(o){if(o)LS.set('kb-fbcfg',JSON.stringify(o));else LS.del('kb-fbcfg')},
     prep(){return CFG?prep().catch(()=>null):Promise.resolve(null)},

@@ -22,7 +22,7 @@ window.FB_CONFIG={
   if(!CFG&&window.FB_CONFIG&&window.FB_CONFIG.apiKey)CFG=window.FB_CONFIG;
   const WANT=LS.get('kb-sync')==='on';
   const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
-  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;setTimeout(()=>no(new Error('offline')),12000);document.head.appendChild(s)});
   let fbLoaded=null;
   const loadFB=()=>fbLoaded||(fbLoaded=(async()=>{
     await load(BASE+'firebase-app-compat.js');
@@ -33,11 +33,14 @@ window.FB_CONFIG={
   const prep=async()=>{await loadFB();const a=firebase.auth();await new Promise(r=>{const un=a.onAuthStateChanged(()=>{un();r()})});return a};
   const state={st:CFG?(WANT?'wait':'off'):'nocfg',email:''};
   const ready=(CFG&&WANT)?(async()=>{
+    if(navigator.onLine===false)throw new Error('offline');
     await loadFB();try{performance.mark('firebase')}catch(e){};
     const auth=firebase.auth();
     const user=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u)})});
     try{performance.mark('auth')}catch(e){};if(!user){state.st='signin';return null}
     const fs=firebase.firestore();
+    /* 서버에 정말 닿는지 확인. 안 닿으면 이 기기에 저장해 뒀다가 다음에 합침 */
+    await Promise.race([fs.doc('data/users/'+user.uid+'/app').get({source:'server'}),new Promise((_,no)=>setTimeout(()=>no(new Error('offline')),9000))]).catch(e=>{if(String(e&&e.code).includes('permission'))return;throw new Error('offline')});
     state.st='on';state.email=user.email||'';
     return{fs,user};
   })().catch(e=>{state.st='err';state.err=String(e&&(e.code||e.message)||e);return null}):Promise.resolve(null);
@@ -104,6 +107,7 @@ window.FB_CONFIG={
   /* 설정 화면에서 쓰는 함수 */
   window.__SYNC={
     get st(){return state.st},get email(){return state.email},get err(){return state.err||''},
+    get offline(){return state.st==='err'},
     get hasCfg(){return!!CFG},get want(){return WANT},
     setCfg(o){if(o)LS.set('kb-fbcfg',JSON.stringify(o));else LS.del('kb-fbcfg')},
     prep(){return CFG?prep().catch(()=>null):Promise.resolve(null)},
@@ -562,6 +566,7 @@ body.k-inapp #k-cfs{opacity:.75;pointer-events:auto;z-index:61;top:max(12px,env(
 #k-dhandle{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:160px;height:40px;border:0;background:none;padding:0;z-index:29;touch-action:none;cursor:pointer}
 #k-dhandle::before{content:'';position:absolute;left:50%;top:50%;width:96px;height:6px;border-radius:3px;transform:translate(-50%,-50%);background:var(--ink,#222);opacity:.28}
 .k-dauto:not(.k-edit) #k-dhandle{display:block}
+@media (max-width:600px){#k-dock{max-width:calc(100vw - 16px);box-sizing:border-box;gap:0;justify-content:space-between;padding-left:8px;padding-right:8px}#k-dock .k-app{flex:0 1 auto;min-width:0;padding:4px 2px}#k-dock .k-ic{width:min(48px,9.6vw);height:min(48px,9.6vw);border-radius:min(12px,2.4vw)}#k-dock .k-docksep{margin:0 2px}}
 body:not(.k-touch) #k-dhandle{bottom:0;height:30px}body:not(.k-touch) #k-dhandle::before{opacity:.36;width:120px}
 .k-dockwrap.k-peek~#k-dhandle{display:none!important}
 /* 생일·급식 */
@@ -818,6 +823,11 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-strip span{font:max(14px,min(2.4cqw,3.6cqh)) var(--hd);border:2px solid var(--line);border-radius:12px;padding:.3em .7em;background:var(--bg)}
 .k-strip span.k-on{background:var(--hl);color:var(--hlon);border-color:var(--hl)}.k-strip span.k-done{opacity:.4}
 .k-vdd{max-width:1300px;margin:0 auto}
+/* 비어 있을 때: 가운데에 바로 누를 버튼 */
+.k-none,.k-ddnone{height:100%;min-height:50cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vh,34px);text-align:center;box-sizing:border-box}
+.k-none>b,.k-ddnone>b{font:clamp(28px,3.4vw,60px)/1.1 var(--hd);color:var(--muted)}
+.k-none>.k-b{font-size:clamp(20px,1.7vw,32px);min-height:clamp(60px,7.5vh,84px);padding:0 1.6em;border-radius:18px}
+.k-ddnone .k-ddlist{display:none}.k-ddnone .k-ddadd{margin:0;width:min(760px,92%)}
 .k-ddmain{text-align:center;padding:2cqh 0 3cqh}
 .k-ddname{font:max(18px,min(6cqw,7cqh)) var(--hd)}
 .k-ddbig{font:min(21cqw,28cqh)/.95 var(--hd);color:var(--ink);text-shadow:6px 6px 0 var(--hl)}
@@ -1488,6 +1498,17 @@ const fmtDate=s=>{ if(!s) return ''; const [y,m,d]=s.split('-'); return `${+m}�
 function showCls(){ { const e=$('rosN'); if(e) e.textContent=names.length?names.length+'명':'없음'; } const t=(clsName||'').trim()||'우리 반'; $('clsTitle').textContent=t;  if(document.activeElement!==$('clsName')) $('clsName').value=clsName||''; }
 function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem(LKEY)||'null'); if(s){ if(typeof s.cls==='string') clsName=s.cls; if(Array.isArray(s.names)&&s.names.length){ names=s.names; nums=s.nums||{}; gens=s.gens||{}; } if(Array.isArray(s.lists)) lists=s.lists; } }catch(e){} }
 /* 이 기기에만 저장할 때: 다른 창이 먼저 저장한 내용을 합친 다음 저장 */
+/* 동기화를 켠 기기에서 인터넷이 끊겼을 때: LC=마지막으로 받은 내용, LO=끊긴 동안 고친 내용(연결되면 합침) */
+const LC='class-checklist-cache', LO='class-checklist-off'; let offB=null, lcT=0;
+const lsJ=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+function cacheL(){ clearTimeout(lcT); lcT=setTimeout(()=>{ if(mode!=='db') return; try{ localStorage.setItem(LC,JSON.stringify({b:[...base],r:{names,nums,gens,cls:clsName}})); }catch(e){} },600); }
+function offStart(){ const c=lsJ(LC), o=lsJ(LO); if(!c) return; offB=o?{b:o.b,r:o.r0}:c; const r=o?o.r:c.r;
+  lists=o?o.lists:c.b.map(([id,b])=>fromDoc(id,b)).sort((a,b)=>(b.created||0)-(a.created||0)); if(r&&Array.isArray(r.names)&&r.names.length){ names=r.names; nums=r.nums||{}; gens=r.gens||{}; clsName=r.cls||''; }
+  curId=lists[0]?lists[0].id:null; $('names').value=rosterText(); renderAll(); }
+/* 다시 연결됨: 끊긴 동안 고친 것만 서버 내용에 얹음 */
+function offMerge(o,docs){ base.clear(); o.b.forEach(([id,b])=>base.set(id,b)); const del=o.b.map(x=>x[0]).filter(id=>!o.lists.some(l=>l.id===id));
+  lists=combine(o.lists,docs,false).filter(l=>!del.includes(l.id)); del.filter(id=>docs.some(d=>d.id===id)).forEach(id=>removeList(id));
+  lists.forEach(l=>{ if(!base.has(l.id)||!same(base.get(l.id),bodyOf(l))) writeList(l); }); }
 let lSeen=null, lRos=null; const rosPack=()=>JSON.stringify({names,nums,gens,cls:clsName});
 function lMark(raw){ lSeen=raw; lRos=rosPack(); base.clear(); gone.clear(); lists.forEach(l=>base.set(l.id,bodyOf(l))); }
 function lMerge(raw){ let o; try{ o=JSON.parse(raw||'null'); }catch(e){} if(!o||raw===lSeen) return false;
@@ -1496,7 +1517,7 @@ function lMerge(raw){ let o; try{ o=JSON.parse(raw||'null'); }catch(e){} if(!o||
   if(rosPack()===lRos&&Array.isArray(o.names)&&o.names.length){ names=o.names; nums=o.nums||{}; gens=o.gens||{}; clsName=o.cls||''; }
   if(!lists.some(l=>l.id===curId)) curId=lists[0]?lists[0].id:null; return true; }
 function saveLocal(){ if(mode!=='local') return; try{ const cur=localStorage.getItem(LKEY); const m=cur!==lSeen&&lMerge(cur);
-  const raw=JSON.stringify({names,nums,gens,lists,cls:clsName}); localStorage.setItem(LKEY,raw); lMark(raw); if(m) setTimeout(()=>renderAll(),0); }catch(e){} }
+  const raw=JSON.stringify({names,nums,gens,lists,cls:clsName}); localStorage.setItem(LKEY,raw); lMark(raw); if(offB) localStorage.setItem(LO,JSON.stringify({b:offB.b,r0:offB.r,r:{names,nums,gens,cls:clsName},lists})); if(m) setTimeout(()=>renderAll(),0); }catch(e){} }
 window.addEventListener('storage',e=>{ if(mode!=='local'||e.key!==LKEY||!e.newValue||!lMerge(e.newValue)) return; lMark(e.newValue);
   if(document.activeElement!==$('names')) $('names').value=rosterText();
   if(!typing()){ stale=false; renderAll(); } else { stale=true; renderLists(); renderDuo(); refreshCells(); }
@@ -1621,7 +1642,7 @@ function renderLists(){
 }
 function renderCur(){
   const sec=$('cur'), l=lists.find(x=>x.id===curId);
-  if(!l){ sec.innerHTML='<div class="nolist"><b>체크리스트 선택</b></div>'; return; }
+  if(!l){ sec.innerHTML=lists.length?'<div class="nolist"><b>체크리스트 선택</b></div>':'<div class="k-none"><b>체크리스트 없음</b><button class="k-b k-pri" type="button" id="noneNew">새 체크리스트</button></div>'; const nb=$('noneNew'); if(nb) nb.onclick=()=>$('newName').focus(); return; }
   const c=stats(l), full=isFull(l);
   sec.innerHTML=`
     <div class="head">
@@ -4111,19 +4132,22 @@ const lock=v=>{ main.inert=v; below.inert=v; };
 lock(true);
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id():null;
-  if(!uid){ mode='local'; try{ lMark(localStorage.getItem(LKEY)); }catch(e){} setSync(); lock(false); return; }
+  if(!uid){ if(window.__SYNC&&window.__SYNC.offline) offStart(); mode='local'; try{ lMark(localStorage.getItem(LKEY)); }catch(e){} setSync(); lock(false); return; }
   db=d; base.clear(); gone.clear(); root='data/users/'+uid+'/app'; lists=[]; curId=null; names=DEFAULT_NAMES.slice(); nums=Object.assign({},DEFAULT_NUMS); renderAll();
   let moved=0;
   try{ moved=await migrate(await u.isOwner()); }
   catch(e){ $('sync').textContent='기록을 불러오지 못했습니다'; return; }
   mode='db'; setSync(); lock(false);
   if(moved) toast(`체크리스트 ${moved}개 가져옴`);
-  rosterDoc().onSnapshot(s=>{ setTimeout(()=>{ if(window.__rosterChanged) window.__rosterChanged(); },0); const v=s.exists&&s.data(); if(v&&Array.isArray(v.names)&&v.names.length){ names=v.names.slice(); nums=Object.assign({},v.nums||{}); gens=Object.assign({},v.gens||{}); } else { names=DEFAULT_NAMES.slice(); nums=Object.assign({},DEFAULT_NUMS); }
+  let offL=lsJ(LO), offR=offL; try{ localStorage.removeItem(LO); }catch(e){}
+  rosterDoc().onSnapshot(s=>{ cacheL(); if(offR){ const o=offR; offR=null; if(!same(o.r,o.r0)){ names=o.r.names; nums=o.r.nums||{}; gens=o.r.gens||{}; clsName=o.r.cls||''; showCls(); $('names').value=rosterText(); renderAll(); writeRoster(); return; } }
+    setTimeout(()=>{ if(window.__rosterChanged) window.__rosterChanged(); },0); const v=s.exists&&s.data(); if(v&&Array.isArray(v.names)&&v.names.length){ names=v.names.slice(); nums=Object.assign({},v.nums||{}); gens=Object.assign({},v.gens||{}); } else { names=DEFAULT_NAMES.slice(); nums=Object.assign({},DEFAULT_NUMS); }
     clsName=(v&&typeof v.cls==='string')?v.cls:''; showCls();
     if(document.activeElement!==$('names')) $('names').value=rosterText(); renderAll(); }, ()=>{});
   listsCol().onSnapshot(snap=>{
-    lists=combine(lists,snap.docs,!!(snap.metadata&&snap.metadata.fromCache));
-    if(!lists.some(l=>l.id===curId)) curId=lists[0]?lists[0].id:null;
+    if(offL&&!(snap.metadata&&snap.metadata.fromCache)){ const o=offL; offL=null; offMerge(o,snap.docs); }
+    else lists=combine(lists,snap.docs,!!(snap.metadata&&snap.metadata.fromCache));
+    cacheL(); if(!lists.some(l=>l.id===curId)) curId=lists[0]?lists[0].id:null;
     if(!typing()){ stale=false; renderAll(); } else { stale=true; renderLists(); renderDuo(); refreshCells(); }
     if(!$('tmodal').hidden&&TM.l){ const nl=lists.find(x=>x.id===TM.l.id); if(nl){ TM.l=nl; if(document.activeElement!==$('tIn')) drawMemo(); } }
   }, ()=>{ toast('저장소 연결 끊김'); });
@@ -4413,11 +4437,15 @@ const nameOf=id=>{const m=typeOf(id);return INST.includes(m)?((S.wd[id]&&S.wd[id
 /* 저장: 체크리스트와 같은 방식 — 로그인 계정 저장소(data/users/<id>/app/config/board), 안 되면 이 브라우저 */
 let mode='wait',bdoc=null,saveT=0,lastEdit=0;
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)adoptData(v)}catch(e){}}
-let bSeen=null;
+let bSeen=null,offBase=null;   /* offBase: 동기화 중 인터넷이 끊겼을 때, 마지막으로 서버와 맞춘 내용 */
 /* 이 기기에만 저장할 때: 다른 창이 먼저 저장한 내용이 있으면 합친 다음 저장 */
 function saveLocal(){if(mode!=='local')return;
   try{const cur=localStorage.getItem(KEY);if(bSeen!==null&&cur&&cur!==bSeen){adoptData(mergeSrv(JSON.parse(cur)));setTimeout(()=>boardShow(),0)}}catch(e){}
-  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);bSeen=raw;srv=JSON.parse(raw)}catch(e){toast('이 기기 저장 공간 부족 · 저장 안 됨')}}
+  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);bSeen=raw;srv=JSON.parse(raw);if(offBase&&lastEdit)localStorage.setItem('kb-off',JSON.stringify({base:offBase,mine:S}))}catch(e){toast('이 기기 저장 공간 부족 · 저장 안 됨')}}
+/* 다시 연결되면: 홈 화면이면 바로 새로 열어 동기화, 다른 걸 쓰는 중이면 알려만 줌 */
+function backOnline(){let done=false;const go=()=>{if(done)return;done=true;const C=CL(),busy=document.body.classList.contains('k-inapp')||!q('#k-dlg').hidden||editing||deco||location.hash.length>1||(C&&(C.T.endAt||C.U.at));
+    if(!busy){location.reload();return}toast('인터넷 연결됨 · 새로고침하면 동기화됨');const w=setInterval(()=>{if(!(document.body.classList.contains('k-inapp')||!q('#k-dlg').hidden||editing||deco||location.hash.length>1||(CL().T.endAt||CL().U.at))){clearInterval(w);location.reload()}},5000)};
+  addEventListener('online',()=>setTimeout(go,1500));}
 function boardShow(){syncIn();if(!H.u.length)hBase();else H.base=JSON.stringify(S);applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome()}
 window.addEventListener('storage',e=>{if(mode!=='local'||e.key!==KEY||!e.newValue||e.newValue===bSeen)return;
   try{const o=JSON.parse(e.newValue),before=JSON.stringify(S);adoptData(srv?mergeSrv(o):o);srv=o;bSeen=e.newValue;if(JSON.stringify(S)!==before)boardShow()}catch(x){}});
@@ -5038,7 +5066,8 @@ async function mealSync(force){if(!WEB||!S.msch||mealBusyW)return;
   finally{mealBusyW=false}}
 if(WEB){setTimeout(()=>mealSync(),4000);setInterval(()=>mealSync(),36e5)}
 /* ---------- 웹앱: 기기 동기화(파이어베이스) ---------- */
-function syncLabel(){const Y=window.__SYNC;if(!Y)return'';return Y.st==='on'?'켜짐':Y.st==='signin'?'로그인 필요':Y.st==='err'?'오류':Y.st==='wait'?'연결 중':'꺼짐'}
+const noneBox=(t,k,l)=>`<div class="k-none"><b>${t}</b><button class="k-b k-pri" data-k="${k}">${l}</button></div>`;
+function syncLabel(){const Y=window.__SYNC;if(!Y)return'';return Y.st==='on'?'켜짐':Y.st==='signin'?'로그인 필요':Y.st==='err'?(Y.err==='offline'?'인터넷 끊김':'오류'):Y.st==='wait'?'연결 중':'꺼짐'}
 function openSync(){const Y=window.__SYNC;let h='';
   if(Y.st==='on')h=`<p class="k-ph">동기화 켜짐 · ${esc(Y.email)}</p><div class="k-row"><button class="k-b" data-k="syncoff">이 기기에서 동기화 끄기</button></div>`;
   else if(!Y.hasCfg)h=`<label>파이어베이스 웹앱 설정 붙여 넣기<textarea class="k-in" id="k-syCfg" rows="8" spellcheck="false" placeholder="const firebaseConfig = { apiKey: ... }"></textarea></label><div class="k-row"><button class="k-b k-pri" data-k="synccfg">저장</button></div>`;
@@ -5243,13 +5272,14 @@ function renderPane(p){
   if(ty==='birthday'){
     tools=`<button class="k-b" data-k="bdroster">생일 넣기</button>`;
     const L=bdList();
-    body=`<div class="k-vbd">${L.length?Array.from({length:12},(_,i)=>{const mo=(now.getMonth()+i)%12+1,it=L.filter(x=>+x.b.slice(0,2)===mo).sort((a,b)=>a.b.localeCompare(b.b));if(!it.length)return'';return`<section><h3>${mo}월</h3>${it.map(x=>`<div class="${x.n===0?'k-on':''}"><b>${esc(x.name)}</b><span>${+x.b.slice(3)}일</span><em>${x.n===0?'오늘':'D-'+x.n}</em></div>`).join('')}</section>`}).join(''):`<div class="k-ph">등록된 생일 없음</div>`}</div>`;
+    body=`<div class="k-vbd">${L.length?Array.from({length:12},(_,i)=>{const mo=(now.getMonth()+i)%12+1,it=L.filter(x=>+x.b.slice(0,2)===mo).sort((a,b)=>a.b.localeCompare(b.b));if(!it.length)return'';return`<section><h3>${mo}월</h3>${it.map(x=>`<div class="${x.n===0?'k-on':''}"><b>${esc(x.name)}</b><span>${+x.b.slice(3)}일</span><em>${x.n===0?'오늘':'D-'+x.n}</em></div>`).join('')}</section>`}).join(''):''}</div>`;if(!L.length){tools='';body=noneBox('생일 없음','bdroster','생일 넣기')}
     pt.innerHTML=tools;pb.innerHTML=body;return;
   }
   if(ty==='meal'){
     tools=`<button class="k-b" data-k="mealw" data-d="-1" aria-label="이전 주">◀</button><button class="k-b" data-k="mealw" data-d="0">이번 주</button><button class="k-b" data-k="mealw" data-d="1" aria-label="다음 주">▶</button>${WEB?`<button class="k-b" data-k="mealschool">${S.msch?esc(S.msch.n):'학교 정하기'}</button>${S.msch?'<button class="k-b k-pri" data-k="mealsync">새로 불러오기</button>':''}`:`<button class="k-b k-pri" data-k="mealphoto">${MEALBUSY?'읽는 중':'메뉴표 사진 넣기'}</button>`}`;
     const mon=mealMon(),td=ymd(now),M=S.meal||{};
     const dual=panes.length===2,big=(d,act)=>{const L=(M[ymd(d)]||[]).filter(x=>String(x).trim());return`<div class="k-dmeal" ${act} style="--n:${Math.max(4,L.length)};--w:${Math.max(6,...L.map(x=>String(x).length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):'<p class="k-ph">급식 없음</p>'}</div>`};
+    if(WEB&&!S.msch&&!mealEd&&!Object.keys(M).length){pt.innerHTML=dual?'':'<button class="k-b" data-k="mealed">직접 입력</button>';pb.innerHTML=noneBox('급식 없음','mealschool','학교 정하기');return}
     if(dual&&!dTools){pt.innerHTML='';pb.innerHTML=big(now.getDay()%6?now:mon,'');return}
     /* 날짜를 누르면 그날만 크게, 다시 누르면 한 주 */
     if(!dual&&mealDay){pt.innerHTML='<button class="k-b" data-k="mealday" data-d="">한 주 보기</button>';pb.innerHTML=big(new Date(mealDay+'T00:00'),'data-k="mealday" data-d=""');return}
@@ -5261,7 +5291,7 @@ function renderPane(p){
   if(ty==='weather'){
     tools=`<button class="k-b" data-k="wxloc">지역 바꾸기</button>`;
     const c=WX.cur&&WX.cur.currentConditions,D=(WX.day&&WX.day.dailyForecast)||[];
-    if(!S.wloc)body=`<div class="k-vwx"><div class="k-ph">지역 없음</div><div><button class="k-b" data-k="wxloc">지역 정하기</button></div></div>`;
+    if(!S.wloc){tools='';body=noneBox('지역 없음','wxloc','지역 정하기')}
     else if(!c)body=`<div class="k-vwx"><div class="k-ph">${esc(S.wloc.name)}</div><div class="k-dt">${esc(wxStatus())}</div>${WX.st==='approval_required'?'<div><button class="k-b" data-k="wxload">날씨 불러오기</button></div>':''}</div>`;
     else{const aq=WX.cur.currentAirQuality,x=c.extended||{},tips=wxTip();
       body=`<div class="k-vwx"><div class="k-now">${wxIcon(c.iconCode)}<div class="k-tmp">${Math.round(c.temperatureValue)}°</div><div><div class="k-ph">${esc(S.wloc.name)} · ${esc(c.phrase||'')}</div>
@@ -5285,7 +5315,7 @@ function renderPane(p){
   if(ty==='dday'){
     const sorted=[...S.dday].sort((a,b)=>a.date.localeCompare(b.date));
     const main=S.dday.find(x=>x.id==S.ddMain)||sorted.find(x=>ddN(x.date)>=0)||sorted[0];
-    body=`<div class="k-vdd">${main?`<div class="k-ddmain"><div class="k-ddname">${esc(main.name)}까지</div><div class="k-ddbig">${ddLab(main.date)}</div><div class="k-dddate">${fmtD(main.date)}</div></div>`:''}
+    body=`<div class="k-vdd${sorted.length?'':' k-ddnone'}">${sorted.length?'':'<b>디데이 없음</b>'}${main?`<div class="k-ddmain"><div class="k-ddname">${esc(main.name)}까지</div><div class="k-ddbig">${ddLab(main.date)}</div><div class="k-dddate">${fmtD(main.date)}</div></div>`:''}
     <div class="k-ddlist">${sorted.map(x=>`<div class="k-ddi ${main&&x.id==main.id?'k-on':''}" data-k="ddmain" data-id="${x.id}"><span>${esc(x.name)}</span><b>${ddLab(x.date)}</b><small>${fmtD(x.date)}</small><button class="k-x" data-k="dddel" data-id="${x.id}" aria-label="삭제">×</button></div>`).join('')}</div>
     <form class="k-ddadd" id="k-ddForm"><input class="k-in" id="k-ddN" placeholder="이름" required maxlength="30"><input class="k-in" id="k-ddD" type="date" required><button class="k-b k-pri">추가</button></form></div>`;
   }
@@ -5873,6 +5903,9 @@ function saveSetup(){
   if(rs){const C=CL();if(C){const nm=t||C.cls||'우리 반';if(ensureRosters())window.__rosterTry('checklist',rs,nm);else{C.setRoster(rs,nm);if(ensureRosters())window.__rosterTry('checklist',rs,nm)}}}
 }
 let gotSnap=false;
+/* 인터넷이 끊겨도 열리게: 화면 파일을 이 기기에 저장 */
+if(WEB&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{let at=0;try{at=+localStorage.getItem('kb-swfill')||0}catch(e){}
+  if(navigator.onLine!==false&&Date.now()-at>432e5)setTimeout(()=>{if(r.active){r.active.postMessage('fill');try{localStorage.setItem('kb-swfill',Date.now())}catch(e){}}},20000)}).catch(()=>{})});
 /* 학생 관리 비밀번호를 잊었을 때: 주소 끝에 ?pin=reset 을 붙여 열면 비밀번호만 지움 */
 if(/[?&]pin=reset/.test(location.search))setTimeout(function rs(){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(rs,600);return}if(S.stuPin){delete S.stuPin;save()}history.replaceState(null,'',location.pathname+location.hash);toast('학생 관리 비밀번호 지움')},1500);
 setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}let seen=null;try{seen=localStorage.getItem('kb-setupseen')}catch(e){}if(seen)return;try{localStorage.setItem('kb-setupseen','1')}catch(e){}if(q('#k-dlg').hidden)openSetup()}},2500);
@@ -6130,7 +6163,7 @@ function renderDock(){
   S.dock=S.dock.filter(id=>allAppIds().includes(id));
   const g=q('#k-hApps');if(g)g.innerHTML=S.apps.length?S.apps.map(a=>iconHtml(a.id,true)).join(''):'<span class="k-sub">전체 앱에서 추가</span>';
   const w=q('#k-dockwrap');w.hidden=S.dockMode==='off';document.body.classList.toggle('k-dauto',S.dockMode==='auto');
-  q('#k-dock').innerHTML=S.dock.map(id=>iconHtml(id,false,true)).join('')+`<span class="k-docksep"></span><button class="k-app" data-k="lib" aria-label="전체 앱"><span class="k-ic k-ic-lib"><i></i><i></i><i></i><i></i></span><span class="k-tip">전체 앱</span></button><button class="k-app" data-k="edit" id="k-dmenu" aria-label="편집"><span class="k-ic k-ic-sys">${dockPen()}</span><span class="k-tip">편집</span></button>`;
+  q('#k-dock').innerHTML=S.dock.map(id=>iconHtml(id,false,true)).join('')+`<span class="k-docksep"></span><button class="k-app" data-k="lib" aria-label="전체 앱"><span class="k-ic k-ic-lib"><i></i><i></i><i></i><i></i></span><span class="k-tip">전체 앱</span></button><button class="k-app" data-k="edit" id="k-dmenu" aria-label="편집"><span class="k-ic k-ic-sys">${dockPen()}</span><span class="k-tip">편집</span></button><button class="k-app" data-k="look" id="k-dset" aria-label="설정"><span class="k-ic k-ic-sys">${GEAR}</span><span class="k-tip">설정</span></button>`;
   {const tl=q('#k-tools');if(tl)tl.hidden=S.dockMode!=='off'}
   document.documentElement.style.setProperty('--dockh',S.dockMode==='show'?w.offsetHeight+'px':'0px');
   updateBadges();
@@ -6505,15 +6538,20 @@ function mergeSrv(o){
 }
 Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   const uid=d&&u?await u.id().catch(()=>null):null;
-  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';try{const raw=localStorage.getItem(KEY);if(raw){srv=JSON.parse(raw);bSeen=raw}}catch(e){}saveLocal();if(WEB&&CLOUD)toast('동기화 연결 안 됨 · 지금 고친 내용은 다른 기기에 저장되지 않음');return}
+  if(!uid){document.documentElement.classList.remove('k-boot');mode='local';try{const raw=localStorage.getItem(KEY);if(raw){srv=JSON.parse(raw);bSeen=raw}}catch(e){}
+    const off=WEB&&CLOUD&&window.__SYNC.offline;
+    if(off){let o=null;try{o=JSON.parse(localStorage.getItem('kb-off')||'null');offBase=o?o.base:JSON.parse(localStorage.getItem('kb-board-base')||'null')}catch(e){}if(o){adoptData(o.mine);boardShow()}backOnline()}
+    saveLocal();if(off)toast(offBase?'인터넷 끊김 · 고친 내용은 연결되면 동기화됨':'인터넷 끊김');else if(WEB&&CLOUD)toast('동기화 연결 안 됨 · 지금 고친 내용은 다른 기기에 저장되지 않음');return}
   bdoc=d.doc('data/users/'+uid+'/app/config/board');mode='db';
   let first=true;
   bdoc.onSnapshot(s=>{if(!gotSnap)try{performance.mark('cloud')}catch(e){};gotSnap=true;document.documentElement.classList.remove('k-boot');
     const v=s.exists&&s.data();
     if(v&&v.json){
       let o;try{o=JSON.parse(v.json)}catch(e){return}
-      const raw=JSON.parse(v.json),before=JSON.stringify(S),m=first||!srv?o:mergeSrv(o),kept=Object.keys(m).filter(k=>J(m[k])!==J(raw[k]));
-      adoptData(m);srv=JSON.parse(J(S));kept.forEach(k=>{if(raw[k]===undefined)delete srv[k];else srv[k]=raw[k]});
+      const raw=JSON.parse(v.json),before=JSON.stringify(S);
+      let off=null;if(first){try{off=JSON.parse(localStorage.getItem('kb-off')||'null');localStorage.removeItem('kb-off')}catch(e){}if(off&&off.base&&off.mine){srv=off.base;adoptData(off.mine)}else off=null}
+      const m=(first&&!off)||!srv?o:mergeSrv(o),kept=Object.keys(m).filter(k=>J(m[k])!==J(raw[k]));
+      adoptData(m);srv=JSON.parse(J(S));kept.forEach(k=>{if(raw[k]===undefined)delete srv[k];else srv[k]=raw[k]});try{localStorage.setItem('kb-board-base',J(srv))}catch(e){}
       if(kept.length&&!saveT){H.mute=true;save();H.mute=false}   /* 합친 내용을 서버에도 */
       syncIn();cacheW();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
       applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome();
