@@ -605,6 +605,11 @@ body:not(.k-touch) #k-dhandle{bottom:0;height:30px}body:not(.k-touch) #k-dhandle
 .k-plist button{border:0;background:none;color:inherit;text-align:left;font:500 16px var(--fb);padding:14px 16px;border-bottom:1px solid color-mix(in srgb,currentColor 8%,transparent)}
 .k-plist button:last-child{border-bottom:0}
 .k-plist button::after{content:'›';float:right;opacity:.4}
+.k-top .k-tnote{margin-left:auto;margin-right:64px;position:relative;z-index:12}.k-tnote[hidden]{display:none}
+.k-use{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;font:500 16px var(--fb)}.k-use b{font-weight:700}
+.k-use i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden}.k-use i::after{content:'';display:block;height:100%;width:var(--u);min-width:3px;border-radius:3px;background:var(--acc)}
+.k-yr{display:grid;margin:4px 0 16px}.k-yr div{display:flex;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);font:500 18px var(--fb)}.k-yr b{font-weight:700}
+#k-yrP{max-width:9em;letter-spacing:.3em}
 .k-mi:hover,.k-mi:focus-visible{background:color-mix(in srgb,currentColor 8%,transparent);outline:none}
 .k-b{font:clamp(16px,1.25vw,24px)/1 var(--hd);min-height:44px;padding:.55em 1.05em;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;white-space:nowrap}
 .k-b.k-pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -658,6 +663,7 @@ body:not(.k-touch) #k-dhandle{bottom:0;height:30px}body:not(.k-touch) #k-dhandle
   <div class="k-title" id="k-title">우리 반 보드</div>
   <div class="k-today" id="k-today"></div>
   <div class="k-tools" id="k-tools"><button class="k-ib" data-k="lib" aria-label="전체 앱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x='3.5' y='3.5' width='7' height='7' rx='2'/><rect x='13.5' y='3.5' width='7' height='7' rx='2'/><rect x='3.5' y='13.5' width='7' height='7' rx='2'/><rect x='13.5' y='13.5' width='7' height='7' rx='2'/></svg></button><button class="k-ib" data-k="edit" aria-label="편집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z'/><path d='M13.5 6.5l4 4'/></svg></button></div>
+  <button class="k-b k-tnote" id="k-note" type="button" hidden></button>
   <div class="k-tray" id="k-tray"></div>
 </header>
 
@@ -1072,6 +1078,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-pick button{font:24px var(--hd);min-height:90px;border:0;border-radius:18px;background:var(--pc);color:var(--po)}
 .k-msg{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;align-items:center}
 .k-msg span{font:20px var(--hd)}
+.k-note2{margin:0 0 14px;font:500 16px/1.5 var(--fb);color:var(--muted)}
 .k-err{color:#e5383b;font-size:15px;min-height:1em;margin:0}
 </style>
 <div id="k-dlg" class="k-dlg" hidden><div class="k-box"><button class="k-dx" data-k="dx" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="k-dTitle">설정</h3><div id="k-dBody" style="display:grid;gap:14px"></div><div class="k-row k-end"><button class="k-b" data-k="dno" id="k-dNo">취소</button><button class="k-b k-pri" data-k="dok" id="k-dOk">저장</button></div></div></div>
@@ -4271,7 +4278,7 @@ function wheelSync(){ if(UP||T.endAt||!$('timer').classList.contains('tw-on')) r
   const s=Math.min(ms/1000,59*60+59); wSync=true; wheelTo('m',Math.floor(s/60)); wheelTo('s',s%60); setTimeout(()=>{ wSync=false; },200); }
 new ResizeObserver(()=>{ wShown=-1; wheelSync(); Object.values(TWC).forEach(W=>wheelLook(W.sc)); }).observe($('timer'));
 tRender();
-window.__CL={mountTimer,closeTimer:()=>{ if(!$('timer').hidden) closeTimer(); },openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },side:()=>renderSide(),pick:id=>{ curId=id; renderAll(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),renameIn:ps=>renameIn(ps),setRoster:(txt,cls)=>{ applyRoster(txt,cls); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
+window.__CL={mountTimer,closeTimer:()=>{ if(!$('timer').hidden) closeTimer(); },openDuo:()=>{ if(!lists.some(x=>x.id===curId)&&lists[0]){ curId=lists[0].id; renderAll(); } openDuo(); },side:()=>renderSide(),pick:id=>{ curId=id; renderAll(); },get duoOpen(){return !$('duo').hidden},tApply:s=>tApply(s),tState:()=>tState(),T,U,uEl,fmtUp,get up(){return UP},uStart,uPause,uReset,setMode,tZero:()=>tZero(),get gens(){return gens},get cls(){return clsName},rosterText:()=>rosterText(),renameIn:ps=>renameIn(ps),setRoster:(txt,cls)=>{ applyRoster(txt,cls); if(window.__rosterChanged) window.__rosterChanged(); },stats,openTimer,tStart,tPause,tAdd,tSet,tReset,get lists(){return lists},attSync:d=>attSync(d),dropLists:ids=>{ const k=new Set(ids); lists=lists.filter(l=>!k.has(l.id)); if(k.has(curId)) curId=lists[0]?lists[0].id:null; ids.forEach(id=>removeList(id)); if(mode==='db') cacheL(); renderAll(); },todoToggle:(id,n,j)=>{ const l=lists.find(x=>x.id===id); if(!l) return; setTodo(l,n,j,(arr,k)=>{ arr[k]={...arr[k],d:arr[k].d?0:1}; }); renderAll(); },get curId(){return curId},get names(){return names},get nums(){return nums},get mode(){return mode}};
 })();
 </script>
 
@@ -4464,7 +4471,7 @@ const H={u:[],r:[],base:null,t:0,bs:0,mute:false};
 const UNDO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 const undoBtns=()=>`<button class="k-b k-bi" data-k="undo" aria-label="되돌리기" ${H.u.length?'':'disabled'}>${UNDO}</button><button class="k-b k-bi k-flip" data-k="redo" aria-label="다시 하기" ${H.r.length?'':'disabled'}>${UNDO}</button>`;
 /* 학생 기록·명단·비밀번호는 되돌리기에서 뺌 (메모를 되돌리다 출결이 지워지지 않게) */
-const H_SKIP=['tmr','cmd','att','attOk','attOkFrom','stu','stuPin','rosters','ract','ren','gsk'];
+const H_SKIP=['tmr','cmd','att','attOk','attOkFrom','stu','stuPin','rosters','ract','ren','gsk','yrEnd','yrLater'];
 const hJ=()=>{const o=Object.assign({},S);H_SKIP.forEach(k=>delete o[k]);return JSON.stringify(o)};
 function hBase(){H.base=hJ()}
 function hRecord(){const now=hJ();if(H.base===null){H.base=now;return}if(now===H.base)return;
@@ -5089,6 +5096,51 @@ function openSync(){const Y=window.__SYNC;let h='';
 function syncSaveCfg(){const t=(q('#k-syCfg')||{}).value||'';const o={};t.replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v});
   if(!o.apiKey||!o.projectId||!o.appId){set('#k-syE','apiKey, projectId, appId가 포함된 설정이 필요합니다');return}
   window.__SYNC.setCfg(o);toast('저장됨');setTimeout(()=>location.reload(),500)}
+/* ---------- 학년 마무리 · 저장 공간 ---------- */
+/* 비울 기준일: 2월에는 다가오는 3월 1일, 그 밖에는 지금 학년이 시작된 3월 1일. 이보다 앞선 기록만 비움 */
+function yrInfo(){const n=new Date(),m=n.getMonth(),y=m>=1?n.getFullYear():n.getFullYear()-1;return{feb:m===1,cut:y+'-03-01',yy:y-1}}
+function yrOld(cut){const C=CL(),t=parseD(cut).getTime();let att=0,note=0;
+  Object.entries(S.att||{}).forEach(([d,D])=>{if(d<cut)att+=Object.keys(D).length});
+  Object.values(S.stu||{}).forEach(v=>(v.notes||[]).forEach(x=>{if((x.at||0)<t)note++}));
+  const L=(C&&C.lists||[]).filter(l=>l.date?l.date<cut:(l.created||0)<t).map(l=>l.id);
+  return{att,note,L,n:att+note+L.length+Object.keys(S.attOk||{}).filter(d=>d<cut).length}}
+/* 동기화: 보드 문서 하나 1MB. 기기 저장: 브라우저가 주는 약 5MB */
+function useInfo(){if(!WEB)return null;try{if(mode==='db')return Math.ceil(new Blob([JSON.stringify({json:JSON.stringify(S)})]).size/1048576*100);
+  let c=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);c+=k.length+(localStorage.getItem(k)||'').length}return Math.ceil(c/5242880*100)}catch(e){return null}}
+let ntT=0;
+function noteTick(force){if(!force&&Date.now()-ntT<30000)return;ntT=Date.now();const b=q('#k-note');if(!b)return;let t='',k='';
+  if(WEB&&mode!=='wait'&&!(mode==='db'&&!gotSnap)){const Y=yrInfo(),u=useInfo();
+    if(Y.feb&&S.yrEnd!==Y.yy&&!((S.yrLater||0)>Date.now())&&yrOld(Y.cut).n){t='학년 마무리';k='yrend'}
+    else if(u>=70){t='저장 공간 '+u+'%';k='setcls'}}
+  b.dataset.k=k;b.hidden=!t||editing||deco;if(b.textContent!==t)b.textContent=t}
+let yrBk=false,yrBusy=false,yrBad=0,yrTill=0;
+function openYr(){yrBk=false;yrDraw()}
+function yrDraw(){const Y=yrInfo(),o=yrOld(Y.cut),later=Y.feb&&S.yrEnd!==Y.yy;
+  q('#k-dBody').innerHTML=`<div class="k-yr"><div><span>출결</span><b>${o.att}건</b></div><div><span>학생 메모</span><b>${o.note}개</b></div><div><span>체크리스트</span><b>${o.L.length}개</b></div></div>
+  <p class="k-note2">${Y.cut.slice(0,4)}년 2월까지의 기록을 백업 파일로 저장한 뒤 보드에서 비움. 명단·시간표·메모·자리표는 그대로 남음.</p>
+  <div class="k-row"><button class="k-b ${yrBk?'':'k-pri'}" data-k="yrbk">${yrBk?'백업 다시 저장':'백업 파일 저장'}</button>${later&&!yrBk?'<button class="k-b" data-k="yrlater">일주일 뒤에</button>':''}</div>
+  ${yrBk?`${S.stuPin?'<label for="k-yrP">비밀번호</label><input class="k-in" id="k-yrP" type="password" inputmode="numeric" maxlength="4" autocomplete="off">':''}<div class="k-row" style="margin-top:14px"><button class="k-b k-warn" data-k="yrgo" data-again="한 번 더 눌러 비우기">기록 비우기</button></div>`:''}<p class="k-err" id="k-yrE"></p>`;
+  dlg(Y.yy+'학년도 마무리','닫기','dno',false)}
+const yrOff=()=>CLOUD&&mode!=='db';
+async function yrBackup(){if(yrBusy)return;if(yrOff()){set('#k-yrE','동기화 연결 안 됨 · 인터넷 연결 후 다시 열기');return}
+  yrBusy=true;set('#k-yrE','저장하는 중');
+  try{await new Promise(r=>setTimeout(r,900));const o=await bkCollect(),ids=new Set(((o.checklist||{}).lists||[]).map(l=>l.id));
+    if(CL().lists.some(l=>!ids.has(l.id)))throw 0;
+    bkSave(o);yrBk=true;if(!q('#k-dlg').hidden&&q('.k-yr'))yrDraw()}
+  catch(e){set('#k-yrE','백업 실패 · 기록은 그대로 있음')}
+  yrBusy=false}
+async function yrClear(){if(!yrBk||yrBusy)return;if(yrOff()){set('#k-yrE','동기화 연결 안 됨 · 인터넷 연결 후 다시 열기');return}
+  if(S.stuPin){if(Date.now()<yrTill){set('#k-yrE',Math.ceil((yrTill-Date.now())/1000)+'초 뒤에 다시 입력');return}
+    const v=q('#k-yrP').value,h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.stuPin.s+v)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(h!==S.stuPin.h){if(++yrBad>=5){yrBad=0;yrTill=Date.now()+30000}q('#k-yrP').value='';set('#k-yrE','비밀번호 틀림');return}yrBad=0}
+  const Y=yrInfo(),o=yrOld(Y.cut),t=parseD(Y.cut).getTime();
+  const strip=B=>{const f=m=>Object.fromEntries(Object.entries(m||{}).filter(([d])=>d>=Y.cut));B.att=f(B.att);B.attOk=f(B.attOk);
+    const U={};Object.entries(B.stu||{}).forEach(([n,v])=>{const a=(v.notes||[]).filter(x=>(x.at||0)>=t);if(a.length)U[n]=Object.assign({},v,{notes:a})});B.stu=U};
+  strip(S);S.yrEnd=Y.yy;delete S.yrLater;save();CL().dropLists(o.L);
+  /* 동기화 켜기 전에 이 기기에 남아 있던 옛 사본에서도 비움 */
+  if(CLOUD){const ed=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v){f(v);localStorage.setItem(k,JSON.stringify(v))}}catch(e){}};
+    ed(KEY,strip);ed(BK_L.ck,v=>{v.lists=(v.lists||[]).filter(l=>l.date?l.date>=Y.cut:(l.created||0)>=t)})}
+  yrBk=false;q('#k-dlg').hidden=true;dlgSnap=null;noteTick(true);ckTile(true);renderHome();toast(Y.yy+'학년도 기록 비움')}
 /* ---------- 백업 파일 (명단·디데이·시간표·체크리스트·자리·역할 전부) ---------- */
 const BK_L={ck:'class-checklist-v1',seat:'seat-draw-slide-v1',role:'fairy-race-v1'};
 async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now(),board:JSON.parse(JSON.stringify(S)),checklist:null,seat:{},role:{}};
@@ -5101,7 +5153,8 @@ async function bkCollect(){const out={kind:'classboard-backup',v:1,at:Date.now()
   else{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};out.checklist=g(BK_L.ck);
     for(const sf of sufs){const a=g(BK_L.seat+sf);if(a)out.seat[sf]=a;const b=g(BK_L.role+sf);if(b)out.role[sf]=b}}
   return out}
-async function bkExport(){try{const o=await bkCollect();const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일 저장됨')}catch(e){toast('백업 실패')}}
+function bkSave(o){const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='우리반보드-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('백업 파일 저장됨')}
+async function bkExport(){try{bkSave(await bkCollect())}catch(e){toast('백업 실패')}}
 async function bkImport(f){if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽을 수 없습니다');return}await bkApplyObj(o)}
 /* 링크로 옮기기: 주소 뒤 #import=... (gzip+base64url). 주소의 # 뒤는 서버로 안 감 */
 async function bkFromHash(){const m=location.hash.match(/^#import=([\w-]+)/);if(!m)return;
@@ -5539,6 +5592,11 @@ function act(k,el){
     case 'syncon':set('#k-syE','');window.__SYNC.on().catch(e=>{const c=(e&&(e.code||e.message))||'';set('#k-syE',/popup-blocked/.test(c)?'팝업 차단됨. 한 번 더 누르세요':/popup-closed|cancelled-popup/.test(c)?'로그인 취소됨':'로그인 실패: '+c)});break;
     case 'syncoff':window.__SYNC.off();break;
     case 'syncreset':window.__SYNC.setCfg(null);toast('동기화 설정 삭제됨');setTimeout(()=>location.reload(),600);break;
+    case 'yrend':openYr();break;
+    case 'setcls':openSet();break;
+    case 'yrbk':yrBackup();break;
+    case 'yrgo':yrClear();break;
+    case 'yrlater':S.yrLater=Date.now()+7*864e5;save();q('#k-dlg').hidden=true;dlgSnap=null;noteTick(true);break;
     case 'bkout':bkExport();break;
     case 'bkin':pickFiles('backup');break;
     case 'wxload':wxLoadOnce();break;
@@ -5734,7 +5792,7 @@ function openLook(tab){
   <div class="k-row"><input class="k-in" id="k-fIn" style="flex:1 1 260px;width:auto" placeholder="구글 폰트 이름·링크, @font-face 코드"><button class="k-b" data-k="fadd">넣기</button><button class="k-b" data-k="ffile">파일로 넣기</button></div>`;
   }else{
     body=`<label>반 이름<input class="k-in" id="k-sTitle" value="${esc(S.title)}" maxlength="30"></label>
-    ${WEB?`<div class="k-plist"><button data-k="syncbox">기기 동기화 <small>${esc(syncLabel())}</small></button><button data-k="bkout">백업 파일 저장</button><button data-k="bkin">백업 파일 불러오기</button></div>`:''}
+    ${WEB?`<div class="k-plist"><button data-k="syncbox">기기 동기화 <small>${esc(syncLabel())}</small></button><button data-k="bkout">백업 파일 저장</button><button data-k="bkin">백업 파일 불러오기</button>${yrOld(yrInfo().cut).n?'<button data-k="yrend">학년 마무리</button>':''}${useInfo()!=null?`<div class="k-use"><span>저장 공간</span><i style="--u:${Math.min(100,useInfo())}%"></i><b>${useInfo()}%</b></div>`:''}</div>`:''}
     <div class="k-plist"><button data-k="roster">학생 명단</button><button data-k="msg">시계 아래 문구</button><button data-k="share">보드 모양 공유</button><button data-k="setup">처음 설정 다시 하기</button></div>
     <div class="k-row"><button class="k-b k-warn" data-k="reset" data-again="한 번 더 누르면 디데이·시간표·메모·문구를 처음으로">게시판 처음 상태로</button></div>`;
   }
@@ -5980,7 +6038,7 @@ function tick(force){
   tmTile();updateBadges();
   if(q('#k-vTime')){set('#k-vAp',ap);set('#k-vTime',hmv);set('#k-vSec',pad(now.getSeconds()));set('#k-vK',st.k);set('#k-vT',st.t?' · '+st.t:'');set('#k-vTo',sub);set('#k-vDate',fmtToday(now))}
   S.layout.forEach(x=>{if(x.m==='photo'&&!x.h){const t=tileOf(x.id);if(t)photoTick(t,S.wd[x.id]||instDef('photo'),false)}});
-  const mi=h*60+now.getMinutes();if(!tick.dk)tick.dk=ymd(now);
+  noteTick();const mi=h*60+now.getMinutes();if(!tick.dk)tick.dk=ymd(now);
   if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);const dk=ymd(now);if(tick.dk!==dk){if(panes.includes('meal')&&!mealEd&&!dTools)renderPane('meal');const od=parseD(tick.dk),V=CAL.view;if(V&&V.y===od.getFullYear()&&V.m===od.getMonth())CAL.view={y:now.getFullYear(),m:now.getMonth()};if(panes.includes('calendar'))renderPane('calendar');if(panes.includes('birthday'))renderPane('birthday');calWant();tick.dk=dk}if(now.getHours()===0&&now.getMinutes()===0)calWant()}
 }
 
@@ -6014,6 +6072,7 @@ function renderStickers(){
 function renderDecoTray(){renderBar()}
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function renderBar(){
+  noteTick(true);
   const bar=q('#k-tray');if(!editing&&!deco){bar.innerHTML='';return}
   const sep='<i class="k-bsep"></i>';
   let h=`<button class="k-bi" data-k="undo" aria-label="되돌리기" ${H.u.length?'':'disabled'}>${UNDO}</button><button class="k-bi k-flip" data-k="redo" aria-label="다시 하기" ${H.r.length?'':'disabled'}>${UNDO}</button>${sep}<span class="k-seg"><button class="${editing?'k-on':''}" data-k="emode" data-v="w">위젯</button><button class="${deco?'k-on':''}" data-k="emode" data-v="s">스티커</button></span>${sep}`;
