@@ -240,9 +240,9 @@ const VS={rise:.2,br:.09,oq:.55,tl:1,pre:.8,lo:.14};
 function voice(f,w,L){const key=[f,w,L.toFixed(3),VS.rise,VS.br].join();if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.05)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=[1,1.1,.93,1.05][w%4],Z=[[0,0],[0,0],[0,0],[0,0]],K=[[],[],[],[]];
   let ph=0,per=1,am=1,tl=0,pv=0,po=0,mx=0,fr=f,nz=0,wd=(w*1.7)%6.283;const OQ=VS.oq,PK=VS.oq*.78;
   for(let i=0;i<n;i++){const q=i/sr,u=Math.min(1,q/L);
-    if(i%32===0){const o=sstep(0,.075,q)*(1-.55*sstep(L-.05,L+.04,q)),F=[(430+520*o)*sh,(1180+330*o)*sh,(2950+200*o)*sh,4200*sh],B=[120+70*(1-o),150,150,260];
+    if(i%32===0){const o=sstep(0,Math.min(.075,L*.35),q)*(1-.55*sstep(L-.05,L+.04,q)),F=[(430+520*o)*sh,(1180+330*o)*sh,(2950+200*o)*sh,4200*sh],B=[120+70*(1-o),150,150,260];
       F.forEach((x,k)=>{const r=Math.exp(-Math.PI*B[k]/sr),c=2*r*Math.cos(2*Math.PI*x/sr);K[k]=[1-c+r*r,c,-r*r];});
-      fr=f*(1-.05*Math.exp(-q/.035)+VS.rise*Math.pow(u,1.6)+.007*Math.sin(q*33+wd));}
+      fr=f*(1-.05*Math.exp(-q/.035)+VS.rise*Math.min(1,L/.28)*Math.pow(u,1.6)+.007*Math.sin(q*33+wd));}
     ph+=fr*per/sr;if(ph>=1){ph-=1;per=1+(Math.random()-.5)*.022;am=1+(Math.random()-.5)*.1;}
     /* 성대 바람의 변화량: 천천히 열리고 빨리 닫힘 */
     let g=0,op=0;if(ph<PK){op=.5-.5*Math.cos(Math.PI*ph/PK);g=.5*Math.PI/PK*Math.sin(Math.PI*ph/PK);}else if(ph<OQ){const y=(ph-PK)/(OQ-PK)*Math.PI/2;op=Math.cos(y);g=-Math.PI/2/(OQ-PK)*Math.sin(y);}
@@ -254,8 +254,8 @@ function voice(f,w,L){const key=[f,w,L.toFixed(3),VS.rise,VS.br].join();if(VO[ke
 /* 교실에서 울리는 느낌. 여러 목소리가 따로 놀지 않고 섞임 */
 let RM=null;function room(){if(RM&&RM.context===ac)return RM;const c=RM=ac.createGain(),lp=ac.createBiquadFilter(),cv=ac.createConvolver(),wt=ac.createGain(),n=Math.floor(ac.sampleRate*.45),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.35;d[i]=y*Math.exp(-i/ac.sampleRate/.09);}
   c.gain.value=1.4;lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.5;cv.buffer=b;wt.gain.value=.35;c.connect(lp);lp.connect(bus());lp.connect(cv);cv.connect(wt);wt.connect(bus());return c;}
-const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i,e.d);});}};
-function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
+const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i%7,e.d);});}};
+function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i%7,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*.8,n+A);g.gain.linearRampToValueAtTime(v*(up?1.6:1.1),n+d*.75);if(up)g.gain.setValueAtTime(v*1.6,n+d-.02);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.04));o.connect(g);g.connect(room());o.start(n);o.stop(n+d+.08);}
 function chu(when){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),out=ac.createGain();out.gain.value=.95;out.connect(master);
   const B=bus();if(!B.dk){B.dk=ac.createGain();B.disconnect();B.connect(B.dk);B.dk.connect(master);}B.dk.gain.setTargetAtTime(.45,n,.01);B.dk.gain.setTargetAtTime(1,n+.42,.06);
@@ -412,20 +412,26 @@ function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   if(!init3D()){toast('3D를 열 수 없음');return;}
   mode='run';$('win').hidden=true;$('start').hidden=true;closeM();refreshKeep();
   const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;shown=false;FA=!!S.fast;T0=FA?R(1,4):R(4,10);
-  /* 입 벌리기(bu): s시작 d들이마심 e끝 drop헛재채기. 한 박자에 '아' 한 번, 벌린 입은 모두 소리가 남.
-     동시에 몇 명(SL)만 이어 가며 벌림. 뽑힌 학생도 같은 규칙으로 섞여 있고, 그중 하나가 재채기로 끝날 뿐이라 미리 알 수 있는 신호가 없음 */
-  const O=kids.filter(k=>k.on&&k!==W),PU=FA?.3:.42;
+  /* 숨 들이마시기(bu): s시작 d들이마심 e끝 drop헛재채기.
+     모두가 처음부터 끝까지 같은 규칙으로 제각각 반복하고, 뽑힌 학생은 그중 하나가 재채기로 끝날 뿐이라 미리 알 수 있는 신호가 없음 */
+  const O=kids.filter(k=>k.on&&k!==W),TK=FA?.075:.13,PU=FA?TK*2:TK*3,CAP=FA?4:4,q=x=>Math.round(x/TK)*TK;T0=q(T0);
+  /* 모두 같은 박자에 맞춰 벌림 → 아! 아! 하고 끊어지는 화음 */
+  const qb=x=>{const y=T0-Math.round((T0-x)/PU)*PU;return y<.04?y+PU:y;};
+  const mk=(s,e)=>({s:qb(s),e,P:PU,d:FA?.3:.8,a:R(.86,1),drop:Math.random()<.3});
+  const fill=(k,end,cut)=>{let x=FA?R(.05,1.1):R(.2,3.4);while(x<end){const e=x+(FA?R(.4,1):R(1,2.4));if(cut&&e>end)break;k.bu.push(mk(x,e));x=e+(FA?R(.3,1.3):R(.7,4.2));}};
   kids.forEach(k=>{k.bu=[];k.fl=[];k.look=0;k.dl=.58+(k.ph%1)*.24;});
-  const mk=(s,n)=>({s,e:s+n*PU,P:PU,d:FA?.3:.8,a:R(.86,1),drop:Math.random()<.3}),nb=()=>FA?1+Math.floor(R(3)):1+Math.floor(R(4));
-  const fw=Math.min(FA?2+Math.floor(R(2)):2+Math.floor(R(3)),Math.floor((T0-.1)/PU)),ws=T0-fw*PU;{const b=mk(ws,fw);b.e=T0;W.bu.push(b);}
-  const SL=Math.min(O.length+1,FA?3:4),free=(k,a,z)=>!k.bu.some(b=>b.s<z+PU*.9&&b.e+PU*.9>a);
-  for(let j=0;j<SL;j++){const of=j?R(FA?.03:.05):0,end=j?T0+.9:ws;let x=T0-of-Math.floor((T0-of-.06)/PU)*PU;
-    while(x<end-.05){let n=nb(),e=x+n*PU;if(!j){n=Math.min(n,Math.round((end-x)/PU));}else if(x<T0&&e>T0-PU*1.4&&e<T0+PU)n=Math.ceil((T0+PU-x)/PU);
-      const L=(j&&x+n*PU<T0-.05||!j?O.concat(W):O).filter(k=>free(k,x,x+n*PU));if(L.length){const k=L[Math.floor(R(L.length))];k.bu.push(mk(x,n));x+=n*PU;}else x+=PU;}}
-  kids.forEach(k=>k.bu.sort((a,b)=>a.s-b.s));
+  const ws=T0-PU*(FA?2+Math.floor(R(4)):1+Math.floor(R(4)));fill(W,ws-(FA?.2:.5),true);W.bu.push(mk(ws,T0));
+  O.forEach(k=>fill(k,T0+k.dl));
+  const busy=k=>k.bu.some(b=>b.s<T0-.15&&b.e>T0),need=Math.min(O.length,4)-O.filter(busy).length; /* 남은 학생이 적을 때도 혼자 벌리고 있지 않게 */
+  for(let n=need,L=O.filter(k=>!busy(k));n>0&&L.length;n--){const k=L.splice(Math.floor(R(L.length)),1)[0],y=T0-(FA?R(.2,.7):R(.3,1.8));k.bu=k.bu.filter(b=>b.e+.2<y);k.bu.push(mk(Math.max(TK,y),T0+R(.3,1)));}
   O.forEach(k=>k.bu.forEach(b=>{if(b.e>T0)b.e=Math.min(b.e,T0+k.dl);}));
-  EV=[];kids.forEach(k=>k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.1;i++){const y=b.s+i*PU,up=k===W&&Math.abs(y-(T0-PU))<.02;
-    EV.push({t:y,k,d:up?T0-y:PU*.76,v:(.13+Math.min(.04,i*.012))*(y>T0-.02&&y<T0+.36?.35:1),up});}}));
+  /* 뻐끔: 박자마다 몇 명씩 같이 벌림. 벌린 입 하나에 소리 하나 */
+  const all=kids.filter(k=>k.on),free=(k,a,b)=>!k.bu.some(x=>x.s<b+.02&&x.e+(FA?.14:.24)>a)&&!(k.fl.length&&k.fl[k.fl.length-1].e+TK*.45>a)&&b<(k===W?T0:T0+k.dl);
+  for(let x=TK;x<T0+.8;x+=TK){let n=1+Math.floor(R(CAP));const L=all.slice();while(n>0&&L.length){const k=L.splice(Math.floor(R(L.length)),1)[0],d=TK*(Math.random()<.22?1.7:.72);if(free(k,x,x+d)){k.fl.push({s:x,e:x+d,a:R(.6,1)});n--;}}}
+  /* 벌린 입은 하나도 빠짐없이 소리가 남. 길이는 몇 가지로 맞춰서 만들어 둔 소리를 돌려씀 */
+  const dq=d=>Math.max(.13,Math.round(d/.05)*.05);EV=[];
+  all.forEach(k=>{k.fl.forEach(f=>EV.push({t:f.s,k,d:dq(f.e-f.s),v:.075}));k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.04;i++){const y=b.s+i*PU,up=k===W&&Math.abs(y-(T0-PU))<.02;EV.push({t:y,k,d:up?T0-y:dq(Math.min(PU*.72,b.e-y)),v:Math.min(.14,.1+i*.013),up});}});});
+  EV.forEach(e=>{if(FA)e.v*=.68;if(e.t>T0-.02&&e.t<T0+.36)e.v*=.35;}); /* 츄가 묻히지 않게 */
   EV.push({t:T0,chu:1});EV.sort((a,b)=>a.t-b.t);ei=0;LAT=0;A0=0;
   if(ac){warm();LAT=clamp(ac.outputLatency||ac.baseLatency||0,0,.4);A0=ac.currentTime+.06;}
   view('all');}
