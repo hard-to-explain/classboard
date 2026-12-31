@@ -232,22 +232,25 @@ function play(){if(!ac)return;while(ei<EV.length&&EV[ei].t<t+LAT+.25){const e=EV
 function bus(){if(BUS&&BUS.context===ac)return BUS;BUS=ac.createDynamicsCompressor();BUS.threshold.value=-16;BUS.ratio.value=5;BUS.attack.value=.004;BUS.release.value=.15;BUS.connect(master);return BUS;}
 /* 입 모양에 맞는 울림(포먼트) 세 개에 통과시킴 · 츄에만 씀 */
 function mouth(o,F,out){F.forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.Q.value=q;if(Array.isArray(f)){b.frequency.setValueAtTime(f[0],f[2]);b.frequency.exponentialRampToValueAtTime(f[1],f[3]);}else b.frequency.value=f;g.gain.value=v;o.connect(b);b.connect(g);g.connect(out);});}
-/* 학생마다 자기 음이 하나씩 있어서, 같이 입을 벌린 학생들 소리가 합쳐지면 화음이 됨 (도미솔라는 어떻게 섞여도 어울림) */
-const CHORD=[262,392,330,523,440,659,784],VO={};
-/* '아' 한 음(합성): 다문 입이 벌어지며 울림이 바뀌고, 음이 살짝 밑에서 올라붙고, 숨소리가 섞임 */
-function voice(f,w){const key=f+'-'+w;if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*.6),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=w?1.16:1,N=Math.floor(4800/f),A=new Float32Array(N+1),G=new Float32Array(N+1);
-  let ph=0,jt=0,mx=0,z=[0,0,0,0];const rs=(F,B)=>{const r=Math.exp(-Math.PI*B/sr);return[2*r*Math.cos(2*Math.PI*F/sr),-r*r,(1-r)*1.6];},n1=rs(880*sh,220),n2=rs(1400*sh,320);
+/* 학생마다 자기 음이 하나씩 있어서, 같이 입을 벌린 학생들 소리가 합쳐지면 화음이 됨 (도레미솔라는 어떻게 섞여도 어울림) */
+const CHORD=[262,392,330,523,440,294,392],VO={};
+/* '아' 한 번(합성). 음은 끝으로 갈수록 올라가지만 입 모양 울림(F1·F2)은 그대로라 목소리가 얇아지지 않음.
+   높은 배음을 줄여 부드럽게, 떨림과 숨소리를 조금 섞음 */
+function voice(f,w,L){const key=f+'-'+w+'-'+L.toFixed(3);if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.09)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=w?1.12:1,N=Math.floor(3800/f),A=new Float32Array(N+1),G=new Float32Array(N+1),P=new Float32Array(N+1).map(()=>Math.random()*6.283);
+  let ph=0,jt=0,mx=0,z=[0,0,0,0],fr=f;const rs=(F,B)=>{const r=Math.exp(-Math.PI*B/sr);return[2*r*Math.cos(2*Math.PI*F/sr),-r*r,(1-r)*1.6];},n1=rs(850*sh,260),n2=rs(1350*sh,360);
   for(let i=0;i<n;i++){const q=i/sr;
-    if(i%64===0){const o=1-Math.exp(-q/.028),F1=(430+440*o)*sh,F2=(1080+260*o)*sh;jt=jt*.96+(Math.random()-.5)*.0022;for(let h=1;h<=N;h++){const x=h*f;G[h]=(.07+1/(1+((x-F1)/150)**2)+.55/(1+((x-F2)/170)**2)+.12*o/(1+((x-2900*sh)/280)**2))/Math.pow(h,.85);if(!i)A[h]=G[h];}}
-    ph+=2*Math.PI*f*(1-.13*Math.exp(-q/.035)+.02*Math.min(1,q/.3)+jt)/sr;let v=0;for(let h=1;h<=N;h++){A[h]+=(G[h]-A[h])*.02;v+=A[h]*Math.sin(ph*h);}
+    if(i%64===0){const u=Math.min(1,q/L);jt=jt*.95+(Math.random()-.5)*.003;fr=f*(1-.05*Math.exp(-q/.04)+.2*Math.pow(u,1.5)+.006*Math.sin(q*36)+jt);
+      const o=1-Math.exp(-q/.045),F1=(450+400*o)*sh,F2=(1050+250*o)*sh;for(let h=1;h<=N;h++){const x=h*fr;G[h]=(.1+1/(1+((x-F1)/210)**2)+.4/(1+((x-F2)/230)**2))/Math.pow(h,1.15);if(!i)A[h]=G[h];}}
+    ph+=2*Math.PI*fr/sr;let v=0;for(let h=1;h<=N;h++){A[h]+=(G[h]-A[h])*.01;v+=A[h]*Math.sin(ph*h+P[h]);}
     const x=Math.random()*2-1,a=n1[0]*z[0]+n1[1]*z[1]+x*n1[2],c=n2[0]*z[2]+n2[1]*z[3]+x*n2[2];z=[a,z[0],c,z[2]];
-    d[i]=v+(a+c)*(.15+.15*2.2*Math.exp(-q/.05));mx=Math.max(mx,Math.abs(d[i]));}
+    d[i]=v+(a+c)*(.07+.16*Math.exp(-q/.06));mx=Math.max(mx,Math.abs(d[i]));}
   for(let i=0;i<n;i++)d[i]/=mx;return VO[key]=b;}
-const warm=()=>{if(ac)CHORD.forEach(f=>[0,1].forEach(w=>voice(f,w)));};
-function aah(k,when,d,v,up){if(!ac||!S.snd)return;v*=.85;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime);o.buffer=voice(CHORD[k.p.i%7],k.p.i%2);
-  /* 모든 '아'가 끝으로 갈수록 음이 올라감. 다 같은 비율이라 겹쳐도 화음이 유지됨. 마지막 '아'(up)만 더 크게 커짐 */
-  if(!up)d=Math.max(d,.16);o.playbackRate.setValueAtTime(1,n);o.playbackRate.linearRampToValueAtTime(1.22,n+d);
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(up?v:v*.8,n+.026);g.gain.linearRampToValueAtTime(v*(up?2.1:1.15),n+d-.03);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.05));o.connect(g);g.connect(bus());o.start(n);o.stop(n+d+.07);}
+/* 교실에서 울리는 느낌. 여러 목소리가 따로 놀지 않고 섞임 */
+let RM=null;function room(){if(RM&&RM.context===ac)return RM;const c=RM=ac.createGain(),lp=ac.createBiquadFilter(),cv=ac.createConvolver(),wt=ac.createGain(),n=Math.floor(ac.sampleRate*.45),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.35;d[i]=y*Math.exp(-i/ac.sampleRate/.09);}
+  c.gain.value=1.4;lp.type='lowpass';lp.frequency.value=3000;lp.Q.value=.5;cv.buffer=b;wt.gain.value=.5;c.connect(lp);lp.connect(bus());lp.connect(cv);cv.connect(wt);wt.connect(bus());return c;}
+const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i%2,e.d);});}};
+function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i%2,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*.75,n+A);g.gain.linearRampToValueAtTime(v*(up?1.7:1.1),n+d-.04);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.07));o.connect(g);g.connect(room());o.start(n);o.stop(n+d+.08);}
 function chu(when){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),out=ac.createGain();out.gain.value=.95;out.connect(master);
   const B=bus();if(!B.dk){B.dk=ac.createGain();B.disconnect();B.connect(B.dk);B.dk.connect(master);}B.dk.gain.setTargetAtTime(.45,n,.01);B.dk.gain.setTargetAtTime(1,n+.42,.06);
   const L=Math.floor(ac.sampleRate*.16),b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++){const q=i/L;d[i]=(Math.random()*2-1)*Math.min(1,q*14)*Math.pow(1-q,1.1);}
@@ -419,10 +422,15 @@ function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   /* 뻐끔: 박자마다 몇 명씩 같이 벌림. 벌린 입 하나에 소리 하나 */
   const all=kids.filter(k=>k.on),free=(k,a,b)=>!k.bu.some(x=>x.s<b+.02&&x.e+(FA?.14:.24)>a)&&!(k.fl.length&&k.fl[k.fl.length-1].e+TK*.45>a)&&b<(k===W?T0:T0+k.dl);
   for(let x=TK;x<T0+.8;x+=TK){let n=1+Math.floor(R(CAP));const L=all.slice();while(n>0&&L.length){const k=L.splice(Math.floor(R(L.length)),1)[0],d=TK*(Math.random()<.22?1.7:.72);if(free(k,x,x+d)){k.fl.push({s:x,e:x+d,a:R(.6,1)});n--;}}}
-  EV=[];all.forEach(k=>{k.fl.forEach(f=>EV.push({t:f.s,k,d:f.e-f.s,v:.065}));k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.04;i++){const y=b.s+i*PU;EV.push({t:y,k,d:Math.min(PU*.72,b.e-y),v:Math.min(.15,.095+i*.016)});}});});
-  if(FA)EV.forEach(e=>e.v*=.68);
-  EV.forEach(e=>{if(e.t>T0-.02&&e.t<T0+.36)e.v*=.4;}); /* 츄가 묻히지 않게 */
-  EV.forEach(e=>{if(e.k===W&&Math.abs(e.t-(T0-PU))<.02){e.up=1;e.d=T0-e.t;}}); /* 마지막 '아'는 올라가며 '츄'에 바로 붙음 */
+  /* 소리: 벌린 입마다 다 내면 시끄러워서, 한 번에 두세 명만 골라 길게 냄. 소리가 나는 순간엔 꼭 누가 입을 벌림 */
+  const DM=FA?.21:.32,MX=FA?2:3,ALL=[];all.forEach(k=>{k.fl.forEach(f=>ALL.push({t:f.s,k,w:R(1),f}));k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.04;i++)ALL.push({t:b.s+i*PU,k,w:R(1)-.7,i});});});
+  ALL.sort((a,b)=>Math.abs(a.t-b.t)<.01?a.w-b.w:a.t-b.t);EV=[];
+  EV.push({t:T0-PU,k:W,d:PU,v:.17,up:1}); /* 마지막 '아'는 '츄'에 바로 붙음 */
+  ALL.forEach(e=>{if(e.f&&e.f.x)return;if(e.k===W&&Math.abs(e.t-(T0-PU))<.02)return;const on=EV.filter(x=>x.t<e.t+DM-.03&&x.t+x.d>e.t+.03);
+    if(on.length>=MX||on.some(x=>x.k===e.k||CHORD[x.k.p.i%7]===CHORD[e.k.p.i%7]))return;if(e.t<T0&&e.t+DM>T0+.02)return;
+    /* 소리 나는 동안 입도 벌리고 있게 */
+    if(e.f){const f=e.f,k=e.k;let z=e.t+DM*.95;k.bu.forEach(b=>{if(b.s>e.t)z=Math.min(z,b.s-.06);});if(z<e.t+DM*.6)return;f.e=Math.max(f.e,z);k.fl=k.fl.filter(g=>{if(g!==f&&g.s>f.s&&g.s<f.e+TK*.6){g.x=1;return false;}return true;});}
+    EV.push({t:e.t,k:e.k,d:DM,v:(.12+Math.min(.03,(e.i||0)*.008))*(e.t>T0-.02&&e.t<T0+.36?.35:1)});});
   EV.push({t:T0,chu:1});EV.sort((a,b)=>a.t-b.t);ei=0;LAT=0;A0=0;
   if(ac){warm();LAT=clamp(ac.outputLatency||ac.baseLatency||0,0,.4);A0=ac.currentTime+.06;}
   view('all');}
