@@ -234,23 +234,29 @@ function bus(){if(BUS&&BUS.context===ac)return BUS;BUS=ac.createDynamicsCompress
 function mouth(o,F,out){F.forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.Q.value=q;if(Array.isArray(f)){b.frequency.setValueAtTime(f[0],f[2]);b.frequency.exponentialRampToValueAtTime(f[1],f[3]);}else b.frequency.value=f;g.gain.value=v;o.connect(b);b.connect(g);g.connect(out);});}
 /* 학생마다 자기 음이 하나씩 있어서, 같이 입을 벌린 학생들 소리가 합쳐지면 화음이 됨 (도레미솔라는 어떻게 섞여도 어울림) */
 const CHORD=[262,392,330,523,440,294,392],VO={};
-/* '아' 한 번(합성). 음은 끝으로 갈수록 올라가지만 입 모양 울림(F1·F2)은 그대로라 목소리가 얇아지지 않음.
-   높은 배음을 줄여 부드럽게, 떨림과 숨소리를 조금 섞음 */
-function voice(f,w,L){const key=f+'-'+w+'-'+L.toFixed(3);if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.09)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=w?1.12:1,N=Math.floor(3800/f),A=new Float32Array(N+1),G=new Float32Array(N+1),P=new Float32Array(N+1).map(()=>Math.random()*6.283);
-  let ph=0,jt=0,mx=0,z=[0,0,0,0],fr=f;const rs=(F,B)=>{const r=Math.exp(-Math.PI*B/sr);return[2*r*Math.cos(2*Math.PI*F/sr),-r*r,(1-r)*1.6];},n1=rs(850*sh,260),n2=rs(1350*sh,360);
-  for(let i=0;i<n;i++){const q=i/sr;
-    if(i%64===0){const u=Math.min(1,q/L);jt=jt*.95+(Math.random()-.5)*.003;fr=f*(1-.05*Math.exp(-q/.04)+.2*Math.pow(u,1.5)+.006*Math.sin(q*36)+jt);
-      const o=1-Math.exp(-q/.045),F1=(450+400*o)*sh,F2=(1050+250*o)*sh;for(let h=1;h<=N;h++){const x=h*fr;G[h]=(.1+1/(1+((x-F1)/210)**2)+.4/(1+((x-F2)/230)**2))/Math.pow(h,1.15);if(!i)A[h]=G[h];}}
-    ph+=2*Math.PI*fr/sr;let v=0;for(let h=1;h<=N;h++){A[h]+=(G[h]-A[h])*.01;v+=A[h]*Math.sin(ph*h+P[h]);}
-    const x=Math.random()*2-1,a=n1[0]*z[0]+n1[1]*z[1]+x*n1[2],c=n2[0]*z[2]+n2[1]*z[3]+x*n2[2];z=[a,z[0],c,z[2]];
-    d[i]=v+(a+c)*(.07+.16*Math.exp(-q/.06));mx=Math.max(mx,Math.abs(d[i]));}
+/* '아' 한 번(합성): 성대가 열렸다 닫히는 바람(+숨소리)을 아이 입안 울림 네 개에 차례로 통과시킴.
+   입이 벌어지고 닫히는 동안 울림이 같이 움직이고, 한 번 떨릴 때마다 높이·세기가 조금씩 달라 사람 목소리에 가까움 */
+const VS={rise:.2,br:.09,oq:.55,tl:1,pre:.8,lo:.14};
+function voice(f,w,L){const key=[f,w,L.toFixed(3),VS.rise,VS.br].join();if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.05)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=[1,1.1,.93,1.05][w%4],Z=[[0,0],[0,0],[0,0],[0,0]],K=[[],[],[],[]];
+  let ph=0,per=1,am=1,tl=0,pv=0,po=0,mx=0,fr=f,nz=0,wd=(w*1.7)%6.283;const OQ=VS.oq,PK=VS.oq*.78;
+  for(let i=0;i<n;i++){const q=i/sr,u=Math.min(1,q/L);
+    if(i%32===0){const o=sstep(0,.075,q)*(1-.55*sstep(L-.05,L+.04,q)),F=[(430+520*o)*sh,(1180+330*o)*sh,(2950+200*o)*sh,4200*sh],B=[120+70*(1-o),150,150,260];
+      F.forEach((x,k)=>{const r=Math.exp(-Math.PI*B[k]/sr),c=2*r*Math.cos(2*Math.PI*x/sr);K[k]=[1-c+r*r,c,-r*r];});
+      fr=f*(1-.05*Math.exp(-q/.035)+VS.rise*Math.pow(u,1.6)+.007*Math.sin(q*33+wd));}
+    ph+=fr*per/sr;if(ph>=1){ph-=1;per=1+(Math.random()-.5)*.022;am=1+(Math.random()-.5)*.1;}
+    /* 성대 바람의 변화량: 천천히 열리고 빨리 닫힘 */
+    let g=0,op=0;if(ph<PK){op=.5-.5*Math.cos(Math.PI*ph/PK);g=.5*Math.PI/PK*Math.sin(Math.PI*ph/PK);}else if(ph<OQ){const y=(ph-PK)/(OQ-PK)*Math.PI/2;op=Math.cos(y);g=-Math.PI/2/(OQ-PK)*Math.sin(y);}
+    nz=nz*.3+(Math.random()*2-1);{const y=g*am;tl+=(y-tl)*VS.tl;}
+    let x=tl-VS.pre*pv+nz*(.25+op)*VS.br*10*(1+1.6*Math.exp(-q/.05));pv=tl;
+    for(let k=0;k<4;k++){const y=K[k][0]*x+K[k][1]*Z[k][0]+K[k][2]*Z[k][1];Z[k][1]=Z[k][0];Z[k][0]=y;x=y;}
+    const y=VS.lo*x+x-po;po=x;d[i]=y;mx=Math.max(mx,Math.abs(y));}
   for(let i=0;i<n;i++)d[i]/=mx;return VO[key]=b;}
 /* 교실에서 울리는 느낌. 여러 목소리가 따로 놀지 않고 섞임 */
 let RM=null;function room(){if(RM&&RM.context===ac)return RM;const c=RM=ac.createGain(),lp=ac.createBiquadFilter(),cv=ac.createConvolver(),wt=ac.createGain(),n=Math.floor(ac.sampleRate*.45),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.35;d[i]=y*Math.exp(-i/ac.sampleRate/.09);}
-  c.gain.value=1.4;lp.type='lowpass';lp.frequency.value=3000;lp.Q.value=.5;cv.buffer=b;wt.gain.value=.5;c.connect(lp);lp.connect(bus());lp.connect(cv);cv.connect(wt);wt.connect(bus());return c;}
-const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i%2,e.d);});}};
-function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i%2,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*.75,n+A);g.gain.linearRampToValueAtTime(v*(up?1.7:1.1),n+d-.04);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.07));o.connect(g);g.connect(room());o.start(n);o.stop(n+d+.08);}
+  c.gain.value=1.4;lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.5;cv.buffer=b;wt.gain.value=.35;c.connect(lp);lp.connect(bus());lp.connect(cv);cv.connect(wt);wt.connect(bus());return c;}
+const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i,e.d);});}};
+function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*.8,n+A);g.gain.linearRampToValueAtTime(v*(up?1.6:1.1),n+d*.75);if(up)g.gain.setValueAtTime(v*1.6,n+d-.02);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.04));o.connect(g);g.connect(room());o.start(n);o.stop(n+d+.08);}
 function chu(when){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),out=ac.createGain();out.gain.value=.95;out.connect(master);
   const B=bus();if(!B.dk){B.dk=ac.createGain();B.disconnect();B.connect(B.dk);B.dk.connect(master);}B.dk.gain.setTargetAtTime(.45,n,.01);B.dk.gain.setTargetAtTime(1,n+.42,.06);
   const L=Math.floor(ac.sampleRate*.16),b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++){const q=i/L;d[i]=(Math.random()*2-1)*Math.min(1,q*14)*Math.pow(1-q,1.1);}
@@ -406,31 +412,20 @@ function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   if(!init3D()){toast('3D를 열 수 없음');return;}
   mode='run';$('win').hidden=true;$('start').hidden=true;closeM();refreshKeep();
   const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;shown=false;FA=!!S.fast;T0=FA?R(1,4):R(4,10);
-  /* 숨 들이마시기(bu): s시작 d들이마심 e끝 drop헛재채기.
-     모두가 처음부터 끝까지 같은 규칙으로 제각각 반복하고, 뽑힌 학생은 그중 하나가 재채기로 끝날 뿐이라 미리 알 수 있는 신호가 없음 */
-  const O=kids.filter(k=>k.on&&k!==W),TK=FA?.075:.13,PU=FA?TK*2:TK*3,CAP=FA?4:4,q=x=>Math.round(x/TK)*TK;T0=q(T0);
-  /* 모두 같은 박자에 맞춰 벌림 → 아! 아! 하고 끊어지는 화음 */
-  const qb=x=>{const y=T0-Math.round((T0-x)/PU)*PU;return y<.04?y+PU:y;};
-  const mk=(s,e)=>({s:qb(s),e,P:PU,d:FA?.3:.8,a:R(.86,1),drop:Math.random()<.3});
-  const fill=(k,end,cut)=>{let x=FA?R(.05,1.1):R(.2,3.4);while(x<end){const e=x+(FA?R(.4,1):R(1,2.4));if(cut&&e>end)break;k.bu.push(mk(x,e));x=e+(FA?R(.3,1.3):R(.7,4.2));}};
+  /* 입 벌리기(bu): s시작 d들이마심 e끝 drop헛재채기. 한 박자에 '아' 한 번, 벌린 입은 모두 소리가 남.
+     동시에 몇 명(SL)만 이어 가며 벌림. 뽑힌 학생도 같은 규칙으로 섞여 있고, 그중 하나가 재채기로 끝날 뿐이라 미리 알 수 있는 신호가 없음 */
+  const O=kids.filter(k=>k.on&&k!==W),PU=FA?.3:.42;
   kids.forEach(k=>{k.bu=[];k.fl=[];k.look=0;k.dl=.58+(k.ph%1)*.24;});
-  const ws=T0-PU*(2+Math.floor(R(4)));fill(W,ws-(FA?.2:.5),true);W.bu.push(mk(ws,T0));
-  O.forEach(k=>fill(k,T0+k.dl));
-  const busy=k=>k.bu.some(b=>b.s<T0-.15&&b.e>T0),need=Math.min(O.length,4)-O.filter(busy).length; /* 남은 학생이 적을 때도 혼자 벌리고 있지 않게 */
-  for(let n=need,L=O.filter(k=>!busy(k));n>0&&L.length;n--){const k=L.splice(Math.floor(R(L.length)),1)[0],y=T0-(FA?R(.2,.7):R(.3,1.8));k.bu=k.bu.filter(b=>b.e+.2<y);k.bu.push(mk(Math.max(TK,y),T0+R(.3,1)));}
+  const mk=(s,n)=>({s,e:s+n*PU,P:PU,d:FA?.3:.8,a:R(.86,1),drop:Math.random()<.3}),nb=()=>FA?1+Math.floor(R(3)):1+Math.floor(R(4));
+  const fw=Math.min(FA?2+Math.floor(R(2)):2+Math.floor(R(3)),Math.floor((T0-.1)/PU)),ws=T0-fw*PU;{const b=mk(ws,fw);b.e=T0;W.bu.push(b);}
+  const SL=Math.min(O.length+1,FA?3:4),free=(k,a,z)=>!k.bu.some(b=>b.s<z+PU*.9&&b.e+PU*.9>a);
+  for(let j=0;j<SL;j++){const of=j?R(FA?.03:.05):0,end=j?T0+.9:ws;let x=T0-of-Math.floor((T0-of-.06)/PU)*PU;
+    while(x<end-.05){let n=nb(),e=x+n*PU;if(!j){n=Math.min(n,Math.round((end-x)/PU));}else if(x<T0&&e>T0-PU*1.4&&e<T0+PU)n=Math.ceil((T0+PU-x)/PU);
+      const L=(j&&x+n*PU<T0-.05||!j?O.concat(W):O).filter(k=>free(k,x,x+n*PU));if(L.length){const k=L[Math.floor(R(L.length))];k.bu.push(mk(x,n));x+=n*PU;}else x+=PU;}}
+  kids.forEach(k=>k.bu.sort((a,b)=>a.s-b.s));
   O.forEach(k=>k.bu.forEach(b=>{if(b.e>T0)b.e=Math.min(b.e,T0+k.dl);}));
-  /* 뻐끔: 박자마다 몇 명씩 같이 벌림. 벌린 입 하나에 소리 하나 */
-  const all=kids.filter(k=>k.on),free=(k,a,b)=>!k.bu.some(x=>x.s<b+.02&&x.e+(FA?.14:.24)>a)&&!(k.fl.length&&k.fl[k.fl.length-1].e+TK*.45>a)&&b<(k===W?T0:T0+k.dl);
-  for(let x=TK;x<T0+.8;x+=TK){let n=1+Math.floor(R(CAP));const L=all.slice();while(n>0&&L.length){const k=L.splice(Math.floor(R(L.length)),1)[0],d=TK*(Math.random()<.22?1.7:.72);if(free(k,x,x+d)){k.fl.push({s:x,e:x+d,a:R(.6,1)});n--;}}}
-  /* 소리: 벌린 입마다 다 내면 시끄러워서, 한 번에 두세 명만 골라 길게 냄. 소리가 나는 순간엔 꼭 누가 입을 벌림 */
-  const DM=FA?.21:.32,MX=FA?2:3,ALL=[];all.forEach(k=>{k.fl.forEach(f=>ALL.push({t:f.s,k,w:R(1),f}));k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.04;i++)ALL.push({t:b.s+i*PU,k,w:R(1)-.7,i});});});
-  ALL.sort((a,b)=>Math.abs(a.t-b.t)<.01?a.w-b.w:a.t-b.t);EV=[];
-  EV.push({t:T0-PU,k:W,d:PU,v:.17,up:1}); /* 마지막 '아'는 '츄'에 바로 붙음 */
-  ALL.forEach(e=>{if(e.f&&e.f.x)return;if(e.k===W&&Math.abs(e.t-(T0-PU))<.02)return;const on=EV.filter(x=>x.t<e.t+DM-.03&&x.t+x.d>e.t+.03);
-    if(on.length>=MX||on.some(x=>x.k===e.k||CHORD[x.k.p.i%7]===CHORD[e.k.p.i%7]))return;if(e.t<T0&&e.t+DM>T0+.02)return;
-    /* 소리 나는 동안 입도 벌리고 있게 */
-    if(e.f){const f=e.f,k=e.k;let z=e.t+DM*.95;k.bu.forEach(b=>{if(b.s>e.t)z=Math.min(z,b.s-.06);});if(z<e.t+DM*.6)return;f.e=Math.max(f.e,z);k.fl=k.fl.filter(g=>{if(g!==f&&g.s>f.s&&g.s<f.e+TK*.6){g.x=1;return false;}return true;});}
-    EV.push({t:e.t,k:e.k,d:DM,v:(.12+Math.min(.03,(e.i||0)*.008))*(e.t>T0-.02&&e.t<T0+.36?.35:1)});});
+  EV=[];kids.forEach(k=>k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.1;i++){const y=b.s+i*PU,up=k===W&&Math.abs(y-(T0-PU))<.02;
+    EV.push({t:y,k,d:up?T0-y:PU*.76,v:(.13+Math.min(.04,i*.012))*(y>T0-.02&&y<T0+.36?.35:1),up});}}));
   EV.push({t:T0,chu:1});EV.sort((a,b)=>a.t-b.t);ei=0;LAT=0;A0=0;
   if(ac){warm();LAT=clamp(ac.outputLatency||ac.baseLatency||0,0,.4);A0=ac.currentTime+.06;}
   view('all');}
