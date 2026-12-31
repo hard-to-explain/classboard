@@ -981,7 +981,7 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-dmeal p{margin:0;font:700 max(18px,min(9.5cqw,calc(88cqw/var(--w)),calc(68cqh/var(--n))))/1.15 var(--hd);word-break:keep-all}
 .k-dmeal .k-ph{color:var(--muted)}
 .k-ttb [data-k]{cursor:pointer}.k-ttb th>button{all:unset;display:block;width:100%;cursor:pointer}.k-ttb th>button:focus-visible{outline:3px solid currentColor;border-radius:8px}
-.k-dtt{height:100%;display:flex;flex-direction:column;gap:2cqh;text-align:center;cursor:pointer}
+.k-dtt{height:100%;display:flex;flex-direction:column;gap:2cqh;text-align:center}.k-dtt[data-k]{cursor:pointer}
 .k-dtt h3{margin:0;font:600 max(20px,min(5.4cqw,7cqh))/1.2 var(--hd);color:var(--hl)}
 .k-dtt ol{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(4px,1cqh,10px)}
 .k-dtt li{display:grid;grid-template-columns:27% 1fr;align-items:center;background:var(--bg);border-radius:12px;min-height:0}
@@ -5334,16 +5334,17 @@ function renderPane(p){
     tools=`<button class="k-b" data-k="ttx">날짜별 변경</button><button class="k-b ${ttEdit?'k-on':''}" data-k="ttedit">${ttEdit?'편집 끝':'편집'}</button>`;
     const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7)+(now.getDay()===6||now.getDay()===0?7:0));
     const WX=[0,1,2,3,4].map(d=>{const x=new Date(mon);x.setDate(mon.getDate()+d);return ttxOf(x)});
-    /* 요일을 누르면 그날만 크게, 다시 누르면 한 주 */
-    if(ttDay>=0&&!ttEdit){
-      const d=new Date(mon);d.setDate(mon.getDate()+ttDay);const X=WX[ttDay],all=X&&X.t!=='swap',L=all?[]:S.tt.p.map((_,i)=>String((X?(X.d||[])[i]:S.tt.d[ttDay][i])||'').trim());
+    /* 요일을 누르면 그날만 크게, 다시 누르면 한 주. 나란히 보기는 급식처럼 오늘만(주말이면 월요일) */
+    const dual=panes.length===2,dy=dual?(dTools?-1:wd%6?wd-1:0):ttDay;
+    if(dy>=0&&!ttEdit){
+      const d=new Date(mon);d.setDate(mon.getDate()+dy);const X=WX[dy],all=X&&X.t!=='swap',L=all?[]:S.tt.p.map((_,i)=>String((X?(X.d||[])[i]:S.tt.d[dy][i])||'').trim());
       while(L.length&&!L[L.length-1])L.pop();
       const one=all?(X.name||(X.t==='off'?'쉬는 날':'행사')):'수업 없음';
-      pt.innerHTML='<button class="k-b" data-k="ttday" data-d="">한 주 보기</button>';
-      pb.innerHTML=`<div class="k-dtt" data-k="ttday" data-d="" style="--n:${Math.max(4,L.length)};--w:${Math.max(4,...(L.length?L:[one]).map(x=>x.length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?`<ol>${L.map((x,i)=>`<li class="${wd===ttDay+1&&st.cur===i?'k-now':''}"><span>${i+1}교시<small>${esc(S.tt.p[i][0])} ~ ${esc(S.tt.p[i][1])}</small></span><b>${esc(x)}</b></li>`).join('')}</ol>`:`<p>${esc(one)}</p>`}</div>`;return}
-    const tap=d=>ttEdit?'':` data-k="ttday" data-d="${d}"`;
+      pt.innerHTML=dual?'':'<button class="k-b" data-k="ttday" data-d="">한 주 보기</button>';
+      pb.innerHTML=`<div class="k-dtt" ${dual?'':'data-k="ttday" data-d=""'} style="--n:${Math.max(4,L.length)};--w:${Math.max(4,...(L.length?L:[one]).map(x=>x.length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?`<ol>${L.map((x,i)=>`<li class="${wd===dy+1&&st.cur===i?'k-now':''}"><span>${i+1}교시<small>${esc(S.tt.p[i][0])} ~ ${esc(S.tt.p[i][1])}</small></span><b>${esc(x)}</b></li>`).join('')}</ol>`:`<p>${esc(one)}</p>`}</div>`;return}
+    const tap=d=>ttEdit||dual?'':` data-k="ttday" data-d="${d}"`;
     const ttW=Math.max(2,...S.tt.d.flat().map(x=>String(x||'').length),...WX.flatMap(X=>X?[...(X.t==='swap'?(X.d||[]):[])].map(x=>String(x||'').length):[]));
-    body=`<table class="k-ttb" style="--w:${Math.min(5,ttW)};--n:${S.tt.p.length}"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}"${tap(i)}>${ttEdit?d:`<button type="button">${d}</button>`}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+    body=`<table class="k-ttb" style="--w:${Math.min(5,ttW)};--n:${S.tt.p.length}"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}"${tap(i)}>${ttEdit||dual?d:`<button type="button">${d}</button>`}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
     ${ttEdit?`<div class="k-row" style="margin-top:10px"><button class="k-b" data-k="ttadd">+ 교시</button><button class="k-b" data-k="ttdel">− 마지막 교시</button></div>`:''}${ttxList()}`;
   }
   if(ty==='memo'){
@@ -5978,7 +5979,7 @@ function tick(force){
   if(q('#k-vTime')){set('#k-vAp',ap);set('#k-vTime',hmv);set('#k-vSec',pad(now.getSeconds()));set('#k-vK',st.k);set('#k-vT',st.t?' · '+st.t:'');set('#k-vTo',sub);set('#k-vDate',fmtToday(now))}
   S.layout.forEach(x=>{if(x.m==='photo'&&!x.h){const t=tileOf(x.id);if(t)photoTick(t,S.wd[x.id]||instDef('photo'),false)}});
   const mi=h*60+now.getMinutes();
-  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);if(now.getHours()===0&&now.getMinutes()===0)calWant()}
+  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);const dk=ymd(now);if(tick.dk!==dk){if(tick.dk&&panes.includes('meal')&&!mealEd&&!dTools)renderPane('meal');tick.dk=dk}if(now.getHours()===0&&now.getMinutes()===0)calWant()}
 }
 
 /* ---------- 다꾸: 스티커 붙이기 ---------- */
