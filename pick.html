@@ -245,8 +245,9 @@ function voice(f,w){const key=f+'-'+w;if(VO[key]&&VO[key].sampleRate===ac.sample
   for(let i=0;i<n;i++)d[i]/=mx;return VO[key]=b;}
 const warm=()=>{if(ac)CHORD.forEach(f=>[0,1].forEach(w=>voice(f,w)));};
 function aah(k,when,d,v,up){if(!ac||!S.snd)return;v*=.85;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime);o.buffer=voice(CHORD[k.p.i%7],k.p.i%2);
-  if(up){o.playbackRate.setValueAtTime(1,n);o.playbackRate.linearRampToValueAtTime(1.22,n+d);}else d=Math.max(d,.13);
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.026);if(up)g.gain.linearRampToValueAtTime(v*2.1,n+d-.03);else{g.gain.setValueAtTime(v,n+d*.3);g.gain.linearRampToValueAtTime(v*.45,n+d*.8);}g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.05));o.connect(g);g.connect(bus());o.start(n);o.stop(n+d+.07);}
+  /* 모든 '아'가 끝으로 갈수록 음이 올라감. 다 같은 비율이라 겹쳐도 화음이 유지됨. 마지막 '아'(up)만 더 크게 커짐 */
+  if(!up)d=Math.max(d,.16);o.playbackRate.setValueAtTime(1,n);o.playbackRate.linearRampToValueAtTime(1.22,n+d);
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(up?v:v*.8,n+.026);g.gain.linearRampToValueAtTime(v*(up?2.1:1.15),n+d-.03);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.05));o.connect(g);g.connect(bus());o.start(n);o.stop(n+d+.07);}
 function chu(when){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),out=ac.createGain();out.gain.value=.95;out.connect(master);
   const B=bus();if(!B.dk){B.dk=ac.createGain();B.disconnect();B.connect(B.dk);B.dk.connect(master);}B.dk.gain.setTargetAtTime(.45,n,.01);B.dk.gain.setTargetAtTime(1,n+.42,.06);
   const L=Math.floor(ac.sampleRate*.16),b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++){const q=i/L;d[i]=(Math.random()*2-1)*Math.min(1,q*14)*Math.pow(1-q,1.1);}
