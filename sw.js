@@ -1,7 +1,7 @@
 /* 인터넷이 되면 새 화면을 받고, 끊기면 이 기기에 저장해 둔 화면을 보여 줌.
    학생 기록은 여기 저장하지 않음 (기록은 브라우저 저장소에 따로 있음) */
 const C='board-v1';
-const ALL=['./','seat.html','role.html','order.html','pick.html','att.html','student.html','baseball.js','app-theme.js','three.min.js','PretendardVariable.woff2','WantedSansVariable.woff2','DoHyeon.woff2','emoji-ko.json','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const ALL=['./','seat.html','role.html','order.html','pick.html','att.html','student.html','lock.js','baseball.js','app-theme.js','three.min.js','PretendardVariable.woff2','WantedSansVariable.woff2','DoHyeon.woff2','emoji-ko.json','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const FIX=/\.(woff2|png)$|three\.min\.js$|emoji-ko\.json$/;   /* 거의 안 바뀌는 파일은 저장해 둔 것 먼저 */
 const FONT=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 const fill=async()=>{const c=await caches.open(C);await Promise.all(ALL.map(async u=>{try{const r=await fetch(u,{cache:'no-cache'});if(r.ok)await c.put(u,r)}catch(e){}}))};

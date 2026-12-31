@@ -27,17 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .kr .c.t{color:var(--acc)}
 .kr.on{background:var(--ink);color:var(--card)}.kr.on small,.kr.on .c{color:color-mix(in srgb,var(--card) 60%,var(--ink))}.kr.on .c.t{color:var(--acc)}
 
-/* 비밀번호 */
-.lock{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center}
-.lbox{display:grid;gap:22px;justify-items:center;text-align:center}
-.lbox h2{margin:0;font:800 32px/1.1 var(--hd);letter-spacing:-.03em}
-.ldot{display:flex;gap:18px}.ldot i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2.5px var(--ink) inset}.ldot i.on{background:var(--ink)}
-.lmsg{min-height:1.4em;color:#d6403f;font-weight:700}
-.lpad{display:grid;grid-template-columns:repeat(3,92px);gap:12px}
-.lpad button{height:76px;border-radius:20px;background:var(--card);font:800 32px var(--hd)}.lpad button:active{background:var(--soft2)}.lpad button.s{font-size:19px;background:none}
-.lbox.no .ldot{animation:lno .3s}@keyframes lno{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .lkb{display:flex;gap:6px;padding:8px 4px 0;border-top:1px solid var(--line);margin-top:8px}.lkb button{flex:1;height:46px;border-radius:12px;font:700 16px var(--hd);color:var(--sub)}.lkb button:hover{background:var(--soft)}
-@media(max-height:640px){.lbox{gap:12px}.lpad button{height:56px}}
 @media(max-width:760px){.lkb{border:0;padding:4px 0 0;margin:0}}
 
 /* 본문 */
@@ -76,6 +66,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .note.pin .pi{color:var(--ink)}
 .note.pin .pi svg{fill:currentColor}
 
+.undo{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:18px;background:var(--ink);color:var(--card);border-radius:16px;padding:10px 12px 10px 22px;font:700 18px var(--hd);white-space:nowrap}
+.undo button{height:44px;padding:0 18px;border-radius:11px;background:color-mix(in srgb,var(--card) 18%,var(--ink));font:inherit}
+
 /* 목록 */
 .rows{display:grid}
 .row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);font-size:18px}
@@ -96,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.stats{margin-left:0}}
 @media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;padding:16px}.side{max-height:none}.list{display:flex;overflow-x:auto;gap:4px}.kr{flex:none;height:46px}.kr .c{display:none}.main{overflow:visible}.head h2{font-size:40px}.stats{width:100%;justify-content:space-between}.stats div{padding:0 10px}}
 </style>
-<script src="app-theme.js"></script>
+<script src="app-theme.js"></script><script src="lock.js"></script>
 </head><body>
 <div class="app" id="app">
   <aside class="side"><div class="list" id="list"></div><div class="lkb"><button id="lkNow" type="button">잠그기</button><button id="lkCh" type="button">비밀번호 변경</button></div></aside>
@@ -124,7 +117,7 @@ function roster(){const R=BR();return R&&R.rows?R.rows.map(r=>({num:+r.num||0,na
 function schoolYear(){const t=new Date();const y=t.getMonth()>=2?t.getFullYear():t.getFullYear()-1;return[`${y}-03-01`,`${y+1}-02-31`,y];}
 
 function render(){const B=BD();if(!B){$('app').innerHTML='<div class="nob">보드 안에서 열기</div>';return;}
-  if(!open1){$('list').innerHTML='';$('main').innerHTML='';lockDraw();return;}
+  if(!LK.open){LK.draw();return;}
   const R=roster();if(!R.length){$('list').innerHTML='<div class="empty" style="padding:10px">명단 없음</div>';$('main').innerHTML='';return;}
   if(!sel||!R.some(r=>r.name===sel))sel=R[0].name;
   const all=B.allNotes(),L=B.lists();
@@ -133,34 +126,17 @@ function render(){const B=BD();if(!B){$('app').innerHTML='<div class="nob">보�
     return`<button class="kr${r.name===sel?' on':''}" data-n="${esc(r.name)}" type="button"><small>${r.num||''}</small><span class="nm">${esc(r.name)}</span>${o?`<span class="c t" title="할 일">${o}</span>`:''}${nn?`<span class="c" title="메모">${nn}</span>`:''}</button>`}).join('');
   drawMain(B,R.find(r=>r.name===sel),L);}
 
-/* ---------- 비밀번호: 앱을 열 때마다, 3분 동안 안 만지면 다시 잠김 ---------- */
-let open1=false,lkIn='',lkNew=null,lkMode='',lkBad=0,lkTill=0,lkMsg='',lkBusy=false,idleT=0;
-const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');};
-function lockNow(){open1=false;lkIn='';lkNew=null;lkMode='';lkMsg='';editId=null;render();}
-function bump(){clearTimeout(idleT);if(open1)idleT=setTimeout(()=>{saveEdit();lockNow();},180000);}
-['pointerdown','keydown'].forEach(n=>document.addEventListener(n,bump,true));
-function lockDraw(shake){let k=document.querySelector('.lock');if(open1&&!lkMode){k&&k.remove();return;}
-  const P=BD().pin(),mk=!P||lkMode==='new';
-  if(!k){k=document.createElement('div');k.className='lock';document.body.appendChild(k);}
-  k.innerHTML=`<div class="lbox${shake?' no':''}"><h2>${mk?(lkNew?'한 번 더 입력':'새 비밀번호 4자리'):'비밀번호'}</h2><div class="ldot">${[0,1,2,3].map(i=>`<i class="${i<lkIn.length?'on':''}"></i>`).join('')}</div><div class="lmsg" role="status">${lkMsg}</div>
-    <div class="lpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-pk="${n}">${n}</button>`).join('')}<button class="s" type="button" data-pk="x">${lkMode==='new'?'취소':''}</button><button type="button" data-pk="0">0</button><button class="s" type="button" data-pk="b">지우기</button></div></div>`;}
-async function lockKey(v){if(lkBusy)return;
-  if(v==='x'){if(lkMode==='new'){lkMode='';lkIn='';lkNew=null;lkMsg='';lockDraw();}return;}
-  if(v==='b'){lkIn=lkIn.slice(0,-1);lockDraw();return;}
-  if(Date.now()<lkTill){lkMsg=`${Math.ceil((lkTill-Date.now())/1000)}초 뒤에 다시 입력`;lockDraw();return;}
-  lkMsg='';lkIn=(lkIn+v).slice(0,4);lockDraw();if(lkIn.length<4)return;
-  lkBusy=true;const B=BD(),P=B.pin(),pw=lkIn;await new Promise(r=>setTimeout(r,120));lkIn='';
-  if(!P||lkMode==='new'){
-    if(!lkNew){lkNew=pw;lkBusy=false;lockDraw();return;}
-    if(lkNew!==pw){lkNew=null;lkMsg='번호가 서로 다름';lkBusy=false;lockDraw(true);return;}
-    const s=Math.random().toString(36).slice(2,10);B.setPin({s,h:await sha(s+pw)});open1=true;lkMode='';lkNew=null;
-  }else if(await sha(P.s+pw)===P.h){open1=true;lkBad=0;}
-  else{lkMsg='비밀번호 틀림';if(++lkBad>=5){lkBad=0;lkTill=Date.now()+30000;lkMsg='30초 뒤에 다시 입력';}lkBusy=false;lockDraw(true);return;}
-  lkBusy=false;render();lockDraw();bump();}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){lockKey(b.dataset.pk);return;}
-  if(e.target.closest('#lkNow')){saveEdit();lockNow();}
-  else if(e.target.closest('#lkCh')){lkMode='new';lkIn='';lkNew=null;lkMsg='';lockDraw();}});
-document.addEventListener('keydown',e=>{if(!document.querySelector('.lock'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key);}else if(e.key==='Backspace'){e.preventDefault();lockKey('b');}});
+/* ---------- 비밀번호 (lock.js) ---------- */
+const LK=BD()&&makeLock({onOpen:()=>render(),onLock:()=>{saveEdit();editId=null;delHide();$('list').innerHTML='';$('main').innerHTML='';}});
+document.addEventListener('click',e=>{if(e.target.closest('#lkNow'))LK.lock();else if(e.target.closest('#lkCh'))LK.change();});
+
+/* 지운 메모는 10초 동안 되돌릴 수 있음 */
+let delT=0;
+function delHide(){clearTimeout(delT);const x=document.querySelector('.undo');if(x)x.remove();}
+function delShow(n,note,i){delHide();const u=document.createElement('div');u.className='undo';u.setAttribute('role','status');u.innerHTML='<span>메모 삭제됨</span><button type="button">되돌리기</button>';
+  u.querySelector('button').onclick=()=>{delHide();const a=BD().notes(n);if(!a.some(x=>x.id===note.id))a.splice(Math.min(i,a.length),0,note);BD().setNotes(n,a);render();};
+  document.body.appendChild(u);delT=setTimeout(delHide,10000);}
+function delNote(id){const a=notesOf(),i=a.findIndex(x=>x.id===id);if(i<0)return;const [note]=a.splice(i,1);setNotes(a);delShow(sel,note,i);}
 
 function drawMain(B,r,L){const n=r.name,[y0,y1,yy]=schoolYear();
   const notes=B.notes(n).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);
@@ -202,13 +178,13 @@ document.addEventListener('submit',e=>{if(e.target.id!=='addF')return;e.preventD
   const a=notesOf();a.push({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,at:Date.now()});setNotes(a);render();setTimeout(()=>$('addT')&&$('addT').focus(),0);});
 document.addEventListener('keydown',e=>{if(e.target.id==='addT'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('addF').requestSubmit();}
   if(e.target.id==='edT'&&e.key==='Escape'){editId=null;render();}
-  if(open1&&!lkMode&&!/TEXTAREA|INPUT/.test(e.target.tagName)&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const R=roster(),i=R.findIndex(r=>r.name===sel);const j=i+(e.key==='ArrowDown'?1:-1);if(R[j]){e.preventDefault();sel=R[j].name;editId=null;showAllNotes=showAllHw=false;render();const b=document.querySelector('.kr.on');b&&b.scrollIntoView({block:'nearest'});}}});
-function saveEdit(){const t=$('edT');if(!t)return;const id=t.dataset.id,v=t.value.trim();const a=notesOf();const i=a.findIndex(x=>x.id===id);if(i>=0){if(v)a[i].t=v;else a.splice(i,1);setNotes(a);}editId=null;}
+  if(LK&&LK.open&&!/TEXTAREA|INPUT/.test(e.target.tagName)&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const R=roster(),i=R.findIndex(r=>r.name===sel);const j=i+(e.key==='ArrowDown'?1:-1);if(R[j]){e.preventDefault();sel=R[j].name;editId=null;showAllNotes=showAllHw=false;render();const b=document.querySelector('.kr.on');b&&b.scrollIntoView({block:'nearest'});}}});
+function saveEdit(){const t=$('edT');if(!t)return;const id=t.dataset.id,v=t.value.trim();const a=notesOf();const i=a.findIndex(x=>x.id===id);editId=null;if(i>=0){if(v){a[i].t=v;setNotes(a);}else delNote(id);}}
 document.addEventListener('focusout',e=>{if(e.target.id==='edT'){saveEdit();setTimeout(render,0);}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-n],[data-ed],[data-del],[data-pin],[data-tg],[data-more]');if(!b)return;
   if(b.dataset.n){sel=b.dataset.n;editId=null;showAllNotes=showAllHw=false;render();}
   else if(b.dataset.ed){editId=b.dataset.ed;render();}
-  else if(b.dataset.del){const a=notesOf().filter(x=>x.id!==b.dataset.del);editId=null;setNotes(a);render();}
+  else if(b.dataset.del){editId=null;delNote(b.dataset.del);render();}
   else if(b.dataset.pin){const a=notesOf();const x=a.find(x=>x.id===b.dataset.pin);if(x){x.pin=!x.pin;setNotes(a);render();}}
   else if(b.dataset.tg){const [id,j]=b.dataset.tg.split('|');BD().todoToggle(id,sel,+j);setTimeout(render,50);}
   else if(b.dataset.more){if(b.dataset.more==='notes')showAllNotes=!showAllNotes;else showAllHw=!showAllHw;render();}});

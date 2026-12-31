@@ -103,6 +103,8 @@
       const auth=window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth?firebase.auth():await prep();
       if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       LS.set('kb-sync','on');location.reload()},
+    async reauth(){const u=firebase.auth().currentUser;if(!u)throw new Error('signin');
+      const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account',login_hint:u.email||''});await u.reauthenticateWithPopup(p)},
     async off(){LS.del('kb-sync');try{await loadFB();await firebase.auth().signOut()}catch(e){}location.reload()},
     ready
   };

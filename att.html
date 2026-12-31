@@ -172,13 +172,14 @@ td.last b{font-weight:750;margin-right:6px}
   .kid{grid-template-columns:1fr;overflow:auto}.tbl{overflow:visible}.kdet{overflow:visible}}
 @media(max-width:700px){.app{padding:16px;overflow:auto}.dnav h1{font-size:30px}.sum{flex-wrap:wrap}.sum .who{flex-basis:100%;border-left:0!important;padding-top:12px}.kids{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}td.last{display:none}th.last{display:none}}
 </style>
-<script src="app-theme.js"></script>
+<script src="app-theme.js"></script><script src="lock.js"></script>
 </head><body>
 <div class="app" id="app">
   <header class="top">
     <div class="dnav" id="dnav"><button class="arw" id="dPrev" type="button" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="dT"></h1><button class="arw" id="dNext" type="button" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button class="chip" id="todayB" type="button">오늘</button>
     <div class="sp"></div>
+    <button class="chip" id="lkNow" type="button">잠그기</button>
     <div class="seg" id="tabs"><button data-t="day" class="on" type="button">날짜별</button><button data-t="kid" type="button">학생별</button></div>
   </header>
   <main class="day" id="vDay">
@@ -224,7 +225,7 @@ const legend=()=>K.map(([k,n])=>`<div class="lr"><b>${n}</b>${WHY.map(w=>`<span>
 const MARK=['·','○','△','✕'];
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const WD='일월화수목금토';
-const today=ymd(new Date());
+let today=ymd(new Date());
 let view='day',sel=today,cur=new Date(),kidSel=null;cur.setDate(1);
 {const h=(location.hash.match(/d=(\d{4}-\d{2}-\d{2})/)||[])[1];if(h){sel=h;const d=new Date(h+'T00:00');cur=new Date(d.getFullYear(),d.getMonth(),1);}}
 
@@ -238,7 +239,13 @@ const dLabel=s=>{const d=dObj(s);return`${d.getMonth()+1}월 ${d.getDate()}일 $
 const dShort=s=>{const d=dObj(s);return`${d.getMonth()+1}/${d.getDate()} ${WD[d.getDay()]}`};
 const why=v=>v.m||'';
 
+/* 비밀번호 (lock.js). 밤새 켜 둔 화면이면 오늘 날짜로 옮김 */
+const LK=BD()&&makeLock({onLock:()=>{closePop();['dSum','hwL','kids','ktbl','kdet','cal','mSum'].forEach(i=>$(i).innerHTML='');},
+  onOpen:()=>{const t=ymd(new Date());if(t!==today){if(sel===today){sel=t;cur=new Date();cur.setDate(1);}today=t;}render();}});
+$('lkNow').onclick=()=>LK.lock();
+
 function render(){if(!BD()){$('app').innerHTML='<div class="nob">보드 안에서 열기</div>';return;}
+  if(!LK.open){LK.draw();return;}
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===view));
   $('vDay').hidden=view!=='day';$('vKid').hidden=view!=='kid';
   $('dnav').hidden=$('todayB').hidden=view!=='day';
@@ -330,7 +337,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 $('dPrev').onclick=()=>stepDay(-1);$('dNext').onclick=()=>stepDay(1);
 $('todayB').onclick=()=>{sel=today;cur=new Date();cur.setDate(1);render();};
 $('legend').innerHTML=legend();
-window.syncRoster=()=>{try{window.pullTheme&&pullTheme()}catch(e){}render();if(!$('pop').hidden)drawPop();};
+window.syncRoster=()=>{try{window.pullTheme&&pullTheme()}catch(e){}render();if(LK.open&&!$('pop').hidden)drawPop();};
 render();
 }
 </script>

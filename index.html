@@ -4456,18 +4456,20 @@ function saveLocal(){if(mode!=='local')return;
 function backOnline(){let done=false;const go=()=>{if(done)return;done=true;const C=CL(),busy=document.body.classList.contains('k-inapp')||!q('#k-dlg').hidden||editing||deco||location.hash.length>1||(C&&(C.T.endAt||C.U.at));
     if(!busy){location.reload();return}toast('인터넷 연결됨 · 새로고침하면 동기화됨');const w=setInterval(()=>{if(!(document.body.classList.contains('k-inapp')||!q('#k-dlg').hidden||editing||deco||location.hash.length>1||(CL().T.endAt||CL().U.at))){clearInterval(w);location.reload()}},5000)};
   addEventListener('online',()=>setTimeout(go,1500));}
-function boardShow(){syncIn();if(!H.u.length)hBase();else H.base=JSON.stringify(S);applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome()}
+function boardShow(){syncIn();hBase();applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome()}
 window.addEventListener('storage',e=>{if(mode!=='local'||e.key!==KEY||!e.newValue||e.newValue===bSeen)return;
   try{const o=JSON.parse(e.newValue),before=JSON.stringify(S);adoptData(srv?mergeSrv(o):o);srv=o;bSeen=e.newValue;if(JSON.stringify(S)!==before)boardShow()}catch(x){}});
 /* 되돌리기: 저장될 때마다 바로 앞 상태를 쌓아 둠 (연달아 고친 건 한 번으로 묶음) */
 const H={u:[],r:[],base:null,t:0,bs:0,mute:false};
 const UNDO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 const undoBtns=()=>`<button class="k-b k-bi" data-k="undo" aria-label="되돌리기" ${H.u.length?'':'disabled'}>${UNDO}</button><button class="k-b k-bi k-flip" data-k="redo" aria-label="다시 하기" ${H.r.length?'':'disabled'}>${UNDO}</button>`;
-const hJ=()=>JSON.stringify(S,(k,v)=>k==='tmr'||k==='cmd'?undefined:v);
+/* 학생 기록·명단·비밀번호는 되돌리기에서 뺌 (메모를 되돌리다 출결이 지워지지 않게) */
+const H_SKIP=['tmr','cmd','att','attOk','attOkFrom','stu','stuPin','rosters','ract','ren','gsk'];
+const hJ=()=>{const o=Object.assign({},S);H_SKIP.forEach(k=>delete o[k]);return JSON.stringify(o)};
 function hBase(){H.base=hJ()}
 function hRecord(){const now=hJ();if(H.base===null){H.base=now;return}if(now===H.base)return;
   const n=Date.now();if(!H.u.length||n-H.t>900||n-H.bs>2500){H.u.push(H.base);H.bs=n;if(H.u.length>80)H.u.shift()}H.t=Date.now();H.base=now;H.r=[];hBtns()}
-function hRestore(s){const kt=S.tmr,kc=S.cmd;adoptData(JSON.parse(s));S.tmr=kt;S.cmd=kc;hBase();H.mute=true;save();H.mute=false;H.t=0;
+function hRestore(s){const keep=H_SKIP.filter(k=>S[k]!==undefined).map(k=>[k,S[k]]);const o=JSON.parse(s);H_SKIP.forEach(k=>delete o[k]);keep.forEach(([k,v])=>o[k]=v);adoptData(o);hBase();H.mute=true;save();H.mute=false;H.t=0;
   const me=document.activeElement&&document.activeElement.id==='k-memoE';applyLook();layoutHome();renderDock();renderLib();renderStickers();renderPanes();renderHome();hBtns();if(me){memoRange=null;memoRestore()}}
 function hUndo(){if(!H.u.length){toast('되돌릴 항목 없음');return}H.r.push(hJ());hRestore(H.u.pop())}
 function hRedo(){if(!H.r.length)return;H.u.push(hJ());hRestore(H.r.pop())}
@@ -5771,6 +5773,8 @@ window.__BOARD={
   setAttOk:(d,v)=>{S.attOk=Object.assign({},S.attOk||{});if(v)S.attOk[d]=1;else delete S.attOk[d];save()},
   hol:d=>holOf(parseD(d)),
   pin:()=>S.stuPin||null,setPin:v=>{S.stuPin=v;save()},
+  /* 비밀번호를 잊었을 때: 동기화 중이면 내 구글 계정을 다시 확인한 뒤 새로 정함 */
+  pinAsk:()=>!!(WEB&&window.__SYNC&&window.__SYNC.st==='on'),pinReauth:()=>window.__SYNC.reauth(),
   notes:n=>JSON.parse(JSON.stringify(((S.stu||{})[n]||{}).notes||[])),
   setNotes:(n,a)=>{S.stu=Object.assign({},S.stu||{});S.stu[n]=Object.assign({},S.stu[n]||{},{notes:a});save()},
   allNotes:()=>JSON.parse(JSON.stringify(S.stu||{})),
@@ -5926,8 +5930,6 @@ let gotSnap=false;
 /* 인터넷이 끊겨도 열리게: 화면 파일을 이 기기에 저장 */
 if(WEB&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{let at=0;try{at=+localStorage.getItem('kb-swfill')||0}catch(e){}
   if(navigator.onLine!==false&&Date.now()-at>432e5)setTimeout(()=>{if(r.active){r.active.postMessage('fill');try{localStorage.setItem('kb-swfill',Date.now())}catch(e){}}},20000)}).catch(()=>{})});
-/* 학생 관리 비밀번호를 잊었을 때: 주소 끝에 ?pin=reset 을 붙여 열면 비밀번호만 지움 */
-if(/[?&]pin=reset/.test(location.search))setTimeout(function rs(){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(rs,600);return}if(S.stuPin){delete S.stuPin;save()}history.replaceState(null,'',location.pathname+location.hash);toast('학생 관리 비밀번호 지움')},1500);
 setTimeout(function chk(){if(S.setup===false){if(mode==='wait'||(mode==='db'&&!gotSnap)){setTimeout(chk,800);return}let seen=null;try{seen=localStorage.getItem('kb-setupseen')}catch(e){}if(seen)return;try{localStorage.setItem('kb-setupseen','1')}catch(e){}if(q('#k-dlg').hidden)openSetup()}},2500);
 /* ---------- 보드 모양 공유 코드 (명단·메모·사진은 빼고) ---------- */
 const SHARE_KEYS=['layout','lay','cols','rows','theme','custom','font','ufonts','wall','wlook','caps','ui','dockOn','dockMode','msg','tt'];
@@ -5978,8 +5980,8 @@ function tick(force){
   tmTile();updateBadges();
   if(q('#k-vTime')){set('#k-vAp',ap);set('#k-vTime',hmv);set('#k-vSec',pad(now.getSeconds()));set('#k-vK',st.k);set('#k-vT',st.t?' · '+st.t:'');set('#k-vTo',sub);set('#k-vDate',fmtToday(now))}
   S.layout.forEach(x=>{if(x.m==='photo'&&!x.h){const t=tileOf(x.id);if(t)photoTick(t,S.wd[x.id]||instDef('photo'),false)}});
-  const mi=h*60+now.getMinutes();
-  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);const dk=ymd(now);if(tick.dk!==dk){if(tick.dk&&panes.includes('meal')&&!mealEd&&!dTools)renderPane('meal');tick.dk=dk}if(now.getHours()===0&&now.getMinutes()===0)calWant()}
+  const mi=h*60+now.getMinutes();if(!tick.dk)tick.dk=ymd(now);
+  if(mi!==lastMin&&!force){lastMin=mi;renderHome();renderDock();panes.forEach(p=>{if(p==='clock'||p==='dday'||(p==='timetable'&&!ttEdit))renderPane(p)});if(panes.includes('clock'))tick(true);const dk=ymd(now);if(tick.dk!==dk){if(panes.includes('meal')&&!mealEd&&!dTools)renderPane('meal');const od=parseD(tick.dk),V=CAL.view;if(V&&V.y===od.getFullYear()&&V.m===od.getMonth())CAL.view={y:now.getFullYear(),m:now.getMonth()};if(panes.includes('calendar'))renderPane('calendar');if(panes.includes('birthday'))renderPane('birthday');calWant();tick.dk=dk}if(now.getHours()===0&&now.getMinutes()===0)calWant()}
 }
 
 /* ---------- 다꾸: 스티커 붙이기 ---------- */
@@ -6573,7 +6575,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
       const m=(first&&!off)||!srv?o:mergeSrv(o),kept=Object.keys(m).filter(k=>J(m[k])!==J(raw[k]));
       adoptData(m);srv=JSON.parse(J(S));kept.forEach(k=>{if(raw[k]===undefined)delete srv[k];else srv[k]=raw[k]});try{localStorage.setItem('kb-board-base',J(srv))}catch(e){}
       if(kept.length&&!saveT){H.mute=true;save();H.mute=false}   /* 합친 내용을 서버에도 */
-      syncIn();cacheW();if(JSON.stringify(S)===before)return;if(!H.u.length)hBase();else H.base=JSON.stringify(S);
+      syncIn();cacheW();if(JSON.stringify(S)===before)return;hBase();
       applyLook();layoutHome();renderDock();renderLib();if(!skOp)renderStickers();if(!typingBoard())renderPanes(true);renderHome();
       if(first&&JSON.stringify(o)!==JSON.stringify(S))save();   /* 예전 데이터를 새 형식으로 한 번 고쳐 저장 */
     }else if(first){srv=JSON.parse(J(S));save()}
