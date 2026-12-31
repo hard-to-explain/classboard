@@ -980,6 +980,16 @@ body:not(.k-glass):not(.k-calm) .k-go{background:var(--on);color:var(--c)}
 .k-dmeal h3{margin:0;font:600 max(20px,min(5.4cqw,7cqh))/1.2 var(--hd);color:var(--hl)}
 .k-dmeal p{margin:0;font:700 max(18px,min(9.5cqw,calc(88cqw/var(--w)),calc(68cqh/var(--n))))/1.15 var(--hd);word-break:keep-all}
 .k-dmeal .k-ph{color:var(--muted)}
+.k-ttb [data-k]{cursor:pointer}.k-ttb th>button{all:unset;display:block;width:100%;cursor:pointer}.k-ttb th>button:focus-visible{outline:3px solid currentColor;border-radius:8px}
+.k-dtt{height:100%;display:flex;flex-direction:column;gap:2cqh;text-align:center;cursor:pointer}
+.k-dtt h3{margin:0;font:600 max(20px,min(5.4cqw,7cqh))/1.2 var(--hd);color:var(--hl)}
+.k-dtt ol{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(4px,1cqh,10px)}
+.k-dtt li{display:grid;grid-template-columns:27% 1fr;align-items:center;background:var(--bg);border-radius:12px;min-height:0}
+.k-dtt li.k-now{background:var(--hl);color:var(--hlon)}
+.k-dtt li>span{font:600 max(16px,min(4.6cqw,calc(27cqh/var(--n))))/1.15 var(--hd)}
+.k-dtt small{display:block;font:500 max(12px,min(2.6cqw,calc(15cqh/var(--n))))/1.2 var(--fb);color:var(--muted);white-space:nowrap}.k-dtt .k-now small{color:inherit}
+.k-dtt b{font:700 max(18px,min(calc(66cqw/var(--w)),calc(52cqh/var(--n))))/1.1 var(--hd);word-break:keep-all}
+.k-dtt p{margin:auto;font:700 max(24px,min(14cqw,calc(88cqw/var(--w)),24cqh))/1.2 var(--hd);word-break:keep-all}
 
 .k-dual .k-vwx{padding:2cqw;align-content:space-evenly;gap:3cqh}
 .k-dual .k-vwx .k-now{gap:4cqw;justify-content:center}
@@ -5199,7 +5209,7 @@ function renderCalTile(){
 }
 
 /* ---------- 크게 보기 · 나란히 보기 ---------- */
-let panes=[],ttEdit=false,dTools=false;
+let panes=[],ttEdit=false,ttDay=-1,dTools=false;
 const sideOn=()=>{const C=CL();return panes.length===2&&panes.includes('checklist')&&!dTools&&!!(C&&C.lists.length)};
 /* 체크리스트가 새로 생기거나 다 없어지면 칸을 바꿔 그림 */
 window.__sideSync=()=>{if(panes.length!==2||dTools||!panes.includes('checklist')||sideOn()===!!document.getElementById('sGrid'))return false;showPanes();return true};
@@ -5212,7 +5222,7 @@ function route(){
   /* 체크리스트 + 타이머 나란히: 체크리스트 앱의 '같이 보기' 화면(왼쪽 타이머 · 오른쪽 명단) */
   if(uniq.length===2&&uniq.includes('checklist')&&uniq.includes('timer')){const C=CL();if(C&&C.openDuo&&C.lists.length){panes=[];showPanes();C.openDuo();history.replaceState(null,'',location.pathname+location.search);return}}
   if(uniq.length!==2)dTools=false;
-  panes=uniq;ttEdit=false;mealDay='';mealEd=false;
+  panes=uniq;ttEdit=false;ttDay=-1;mealDay='';mealEd=false;
   if(panes.includes('calendar')&&!CAL.view){const n=new Date();CAL.view={y:n.getFullYear(),m:n.getMonth()}}
   showPanes();calWant();
 }
@@ -5324,8 +5334,16 @@ function renderPane(p){
     tools=`<button class="k-b" data-k="ttx">날짜별 변경</button><button class="k-b ${ttEdit?'k-on':''}" data-k="ttedit">${ttEdit?'편집 끝':'편집'}</button>`;
     const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7)+(now.getDay()===6||now.getDay()===0?7:0));
     const WX=[0,1,2,3,4].map(d=>{const x=new Date(mon);x.setDate(mon.getDate()+d);return ttxOf(x)});
+    /* 요일을 누르면 그날만 크게, 다시 누르면 한 주 */
+    if(ttDay>=0&&!ttEdit){
+      const d=new Date(mon);d.setDate(mon.getDate()+ttDay);const X=WX[ttDay],all=X&&X.t!=='swap',L=all?[]:S.tt.p.map((_,i)=>String((X?(X.d||[])[i]:S.tt.d[ttDay][i])||'').trim());
+      while(L.length&&!L[L.length-1])L.pop();
+      const one=all?(X.name||(X.t==='off'?'쉬는 날':'행사')):'수업 없음';
+      pt.innerHTML='<button class="k-b" data-k="ttday" data-d="">한 주 보기</button>';
+      pb.innerHTML=`<div class="k-dtt" data-k="ttday" data-d="" style="--n:${Math.max(4,L.length)};--w:${Math.max(4,...(L.length?L:[one]).map(x=>x.length))}"><h3>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h3>${L.length?`<ol>${L.map((x,i)=>`<li class="${wd===ttDay+1&&st.cur===i?'k-now':''}"><span>${i+1}교시<small>${esc(S.tt.p[i][0])} ~ ${esc(S.tt.p[i][1])}</small></span><b>${esc(x)}</b></li>`).join('')}</ol>`:`<p>${esc(one)}</p>`}</div>`;return}
+    const tap=d=>ttEdit?'':` data-k="ttday" data-d="${d}"`;
     const ttW=Math.max(2,...S.tt.d.flat().map(x=>String(x||'').length),...WX.flatMap(X=>X?[...(X.t==='swap'?(X.d||[]):[])].map(x=>String(x||'').length):[]));
-    body=`<table class="k-ttb" style="--w:${Math.min(5,ttW)};--n:${S.tt.p.length}"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}">${d}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}">${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}">${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+    body=`<table class="k-ttb" style="--w:${Math.min(5,ttW)};--n:${S.tt.p.length}"><thead><tr><th></th>${[...'월화수목금'].map((d,i)=>`<th class="${wd==i+1?'k-tdy':''}"${tap(i)}>${ttEdit?d:`<button type="button">${d}</button>`}</th>`).join('')}</tr></thead><tbody>${S.tt.p.map((pp,i)=>`<tr><th class="k-pl">${i+1}교시${ttEdit?`<span class="k-tin"><input type="time" data-tp="${i},0" value="${esc(pp[0])}" aria-label="${i+1}교시 시작"><input type="time" data-tp="${i},1" value="${esc(pp[1])}" aria-label="${i+1}교시 끝"></span>`:`<small>${esc(pp[0])} ~ ${esc(pp[1])}</small>`}</th>${[0,1,2,3,4].map(d=>{const X=WX[d],v=S.tt.d[d][i]||'';if(!ttEdit&&X){const sv=X.t==='swap'?((X.d||[])[i]||''):(i===0?(X.name||(X.t==='off'?'쉬는 날':'행사')):'');return`<td class="k-ttx ${wd==d+1?'k-tdy':''} ${X.t!=='swap'?'k-ttx-all':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${esc(sv)}</td>`}return`<td class="${wd==d+1?'k-tdy':''} ${wd==d+1&&st.cur===i?'k-now':''}"${tap(d)}>${ttEdit?`<input data-tt="${d},${i}" value="${esc(v)}"  aria-label="${'월화수목금'[d]} ${i+1}교시">`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
     ${ttEdit?`<div class="k-row" style="margin-top:10px"><button class="k-b" data-k="ttadd">+ 교시</button><button class="k-b" data-k="ttdel">− 마지막 교시</button></div>`:''}${ttxList()}`;
   }
   if(ty==='memo'){
@@ -5574,7 +5592,7 @@ function act(k,el){
     case 'wreset':S.layout=DEF_LAYOUT();S.wd={};save();layoutHome();break;
     /* 나란히 보기 */
     case 'dual':openPick();break;
-    case 'dtools':{const sl=q('#sList');if(sl&&sl.value&&CL().curId!==sl.value)CL().pick(sl.value)}dTools=!dTools;ttEdit=false;showPanes();break;
+    case 'dtools':{const sl=q('#sList');if(sl&&sl.value&&CL().curId!==sl.value)CL().pick(sl.value)}dTools=!dTools;ttEdit=false;ttDay=-1;showPanes();break;
     case 'pick':{const to=el.dataset.m2,h=hashOf([pickFrom,to]);q('#k-dlg').hidden=true;dlgSnap=null;
       if(pickFrom==='timer'&&C&&!(to==='checklist'&&C.lists.length))C.closeTimer();
       if(location.hash==='#'+h)route();else location.hash=h;break}
@@ -5640,6 +5658,7 @@ function act(k,el){
     case 'ttxsave':{const k=q('#k-xD').value;if(!k){toast('날짜 선택');break}const t=(q('#k-xT .k-on')||{}).dataset?.v||'event';const o=q('#k-dBody').dataset.orig;S.ttx=S.ttx||{};if(o&&o!==k)delete S.ttx[o];
       S.ttx[k]=t==='swap'?{t,d:[...q('#k-dBody').querySelectorAll('[data-xp]')].map(i=>i.value.trim())}:{t,name:q('#k-xN').value.trim()};q('#k-dlg').hidden=true;dlgSnap=null;changed();break}
     case 'ttxdel':{if(S.ttx)delete S.ttx[el.dataset.d];q('#k-dlg').hidden=true;dlgSnap=null;changed();break}
+    case 'ttday':ttDay=el.dataset.d===''?-1:+el.dataset.d;renderPane('timetable');break;
     case 'ttedit':ttEdit=!ttEdit;renderPane('timetable');break;
     case 'ttadd':{const l=S.tt.p[S.tt.p.length-1]||['08:10','08:50'];const s=toMin(l[1])+10,e=s+40,f=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);S.tt.p.push([f(s),f(e)]);fixTT();changed();break}
     case 'ttdel':if(S.tt.p.length>1){S.tt.p.pop();fixTT();changed()}break;
@@ -6474,7 +6493,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zy]$/i.test(e.key)){const a=document.activeElement,tag=a&&a.tagName;
     if((a&&a.id==='k-memoE')||(tag!=='INPUT'&&tag!=='TEXTAREA'&&!(a&&a.isContentEditable)&&!oldOpen())){e.preventDefault();if(e.key.toLowerCase()==='y'||e.shiftKey)hRedo();else hUndo();return}}
   if(oldOpen())return;
-  if(e.key==='Escape'){if(!q('#k-dlg').hidden)dlgCancel();else if(libOpen)setLib(false);else if(mealDay&&panes.length===1){mealDay='';renderPane('meal')}else if(panes.length)location.hash='';else if(deco)setDeco(false);else if(editing){editing=false;layoutHome()}return}
+  if(e.key==='Escape'){if(!q('#k-dlg').hidden)dlgCancel();else if(libOpen)setLib(false);else if(mealDay&&panes.length===1){mealDay='';renderPane('meal')}else if(ttDay>=0&&panes.includes('timetable')){ttDay=-1;renderPane('timetable')}else if(panes.length)location.hash='';else if(deco)setDeco(false);else if(editing){editing=false;layoutHome()}return}
   const ae=document.activeElement;
   if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   if(deco&&selSk&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();S.stk=S.stk.filter(x=>x.id!==selSk);selSk=null;save();renderStickers();renderDecoTray();return}
