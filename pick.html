@@ -378,6 +378,10 @@ function buildRoom(L){const l=[],wl=[],hw=L.cols*SX/2+2.6,zb=(L.rows-1)*SZ+4.6,z
   const cz=(L.rows-1)*SZ/2,s=E.sun;s.position.set(-13,20,cz-13);s.target.position.set(0,0,cz);const c=s.shadow.camera,r=Math.max(hw,zb/2)+5;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=1;c.far=60;c.updateProjectionMatrix();if(s.shadow.map){s.shadow.map.dispose();s.shadow.map=null;}
   return g;}
 
+const LC=['#ffd83a','#3fc4f5','#ff5fa2','#6fdc5a','#ff9a3a'];
+/* 이미 뽑힌 학생이 합창 때 드는 응원봉 */
+function stickOf(n,c){const g=new T.Group(),h=bake([[.34,.3,.34,0,0,0,c],[.13,.42,.13,0,.05,0,'#3a3d44'],[.19,.06,.19,0,.27,0,'#f4f6f7']]),m=new T.Mesh(E.box||(E.box=new T.BoxGeometry(.2,.85,.2)),new T.MeshBasicMaterial({color:LC[n%LC.length],toneMapped:false}));m.position.y=.72;g.add(h,m);g.position.set(1.06,1.3,-.7);g.visible=false;return g;}
+
 const SHIRT=KART;
 function buildKid(s,L){const p=s.p,sp=p.i%SPC.length,Q=SPC[sp],sh=SHIRT[(p.i*5+Math.floor(p.i/SPC.length)*3)%SHIRT.length];
   const g=new T.Group(),bod=new T.Group(),head=new T.Group(),top=new T.Group(),jaw=new T.Group();
@@ -385,12 +389,12 @@ function buildKid(s,L){const p=s.p,sp=p.i%SPC.length,Q=SPC[sp],sh=SHIRT[(p.i*5+M
   const b=[[1.4,1.2,1,0,.6,0,sh],[1.42,.14,1.02,0,1.13,0,sh==='#ece8df'?'#c4463a':'#f3efe6']];
   two(b,.32,.34,.95,.82,.84,-.45,sh);two(b,.34,.28,.34,.8,.84,-1.02,Q.c);b.push([1.1,.5,.9,0,.05,-.2,'#4a5160']);
   const H=headParts(sp);bod.add(bake(b));const eye=bake(H.e);eye.castShadow=false;top.add(bake(H.a),eye);jaw.add(bake(H.j));
-  head.add(top,jaw);head.scale.setScalar(1.1);bod.add(head);g.add(bod);E.room.add(g);
-  return{p,s,g,bod,head,top,jaw,eye,o:0,to:0,nx:R(.3),ph:R(9),side:Math.random()<.5?-1:1,pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
+  const ls=stickOf(p.i,Q.c);bod.add(ls);head.add(top,jaw);head.scale.setScalar(1.1);bod.add(head);g.add(bod);E.room.add(g);
+  return{p,s,g,bod,head,top,jaw,eye,ls,o:0,to:0,nx:R(.3),ph:R(9),side:Math.random()<.5?-1:1,pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
 
 const plates=[];
 function drawPlates(){plates.forEach(q=>{const dim=!q.s.p||!joinIn(q.s.p.name)||(!S.dup&&S.done.includes(q.s.p.name));if(q.dim===dim)return;q.dim=dim;if(q.m.material.map)q.m.material.map.dispose();q.m.material.map=plate(q.s.p?q.s.p.name:'',dim);q.m.material.map.anisotropy=8;q.m.material.needsUpdate=true;});
-  const q=selS();kids.forEach(k=>{k.g.visible=joinIn(k.p.name,q);k.on=k.g.visible&&(!!S.dup||!S.done.includes(k.p.name));});}
+  const q=selS();kids.forEach(k=>{k.g.visible=joinIn(k.p.name,q);k.on=k.g.visible&&(!!S.dup||!S.done.includes(k.p.name));k.fan=k.g.visible&&!k.on;});}
 let laySig='';
 function refresh(){if(!init3D())return;const L=layout(),sig=JSON.stringify(L);if(sig!==laySig){laySig=sig;LAY=L;
     if(E.room){E.scene.remove(E.room);E.room.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==E.mat){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
@@ -604,7 +608,7 @@ const glance=q=>{q%=5.3;let v=GL[0];for(const g of GL)if(q>=g[0])v=g;return v.sl
 function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
   const idle=mode==='idle'||(!k.on&&t<T0+k.dl);
   if(idle){yaw=Math.sin(now*.6+k.ph)*.28;pitch=Math.sin(now*.9+k.ph*2)*.05;o=0;}
-  let turn=0,ex=0,roll=0;
+  let turn=0,ex=0,roll=0,cheer=0;k.ls.visible=k.fan&&SG&&mode!=='idle';
   if(mode!=='idle'){
     const a=t-T0,b=k.bu.find(q=>t>=q.s&&t<q.e+(FA?.16:.3));
     if(k===W&&a>=0){
@@ -617,6 +621,8 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
         yaw=clamp(y,-1.15,1.15);turn=clamp(y-yaw,-1,1);pitch=.03;if(!k.look){k.look=1;k.vy=2.1+R(.8);}
         }
       o=a<dl+.45?.34:0;
+    }else if(!k.on&&SG){ /* 이미 뽑힌 학생: 입은 다물고 응원봉을 박자에 맞춰 흔듦 */
+      const w=BT<.2?8*BT:BT<.4&&!FA?4*BT:2*BT,x=Math.sin(Math.PI*(t-.25)/w);roll=x*.14;cheer=x*.5;yaw=Math.sin(now*.8+k.ph)*.16;pitch=-.03;st=1+.025*Math.cos(2*Math.PI*(t-.25)/w);sp=24;
     }else if(k.on&&SG){ /* 합창: 음마다 입을 벌리고, 박자에 맞춰 다 같이 좌우로 몸을 흔듦 */
       const x=t-k.of,n=k.nt.find(q=>x>=q.s&&x<q.e),q=b&&t<b.e?b:null,u=q?sstep(0,1,(t-q.s)/Math.max(.7,q.d)):0;
       if(n){const y=x-n.s,w=y<n.e-n.s-(n.e-n.s>.6?.16:Math.min(.09,(n.e-n.s)*.35));o=w?lerp(k.am,1,u):.2;}
@@ -632,7 +638,7 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
   const f=1-Math.exp(-dt*sp),g=1-Math.exp(-dt*Math.min(sp,18));
   k.o=lerp(k.o,o,f);k.pitch=lerp(k.pitch,pitch,sp>40?f:g);k.yaw=lerp(k.yaw,yaw,1-Math.exp(-dt*9));k.lean=lerp(k.lean,lean,sp>40?f:g);k.sy=lerp(k.sy||1,st,g);
   if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
-  k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.ex=lerp(k.ex||0,ex,1-Math.exp(-dt*30));k.eye.position.x=k.ex*.075;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),k.roll=lerp(k.roll||0,roll,1-Math.exp(-dt*14)),'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
+  if(k.ls.visible)k.ls.rotation.set(-.12,0,k.ch=lerp(k.ch||0,-cheer,1-Math.exp(-dt*16)));k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.ex=lerp(k.ex||0,ex,1-Math.exp(-dt*30));k.eye.position.x=k.ex*.075;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),k.roll=lerp(k.roll||0,roll,1-Math.exp(-dt*14)),'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
 
 function step(dt,live){if(mode==='idle')return;t+=dt;if(ac&&TODO.length)makeOne(TODO.shift());
   /* 소리가 나는 중이면 오디오 시계에 맞춤 */
