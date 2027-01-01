@@ -416,7 +416,7 @@ function camera(dt){if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(
   const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4],V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
 
 /* ---------- 합창 ---------- */
-/* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=u박(기본 2)마다 화음(C 도미솔, F 파라도, G 솔시레), t=빠르기(작을수록 빠름) */
+/* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=u박(기본 2)마다 화음(C 도미솔, F 파라도, G 솔시레), t=빠르기(작을수록 빠름). c가 'C4 G2'처럼 숫자가 있으면 그 박만큼. n의 r=쉼 */
 const SONGS=[
  {k:65,c:'CCFCFCGCCFCGCFCGCCFCFCGC',n:'0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2'},          /* 작은 별 */
  {k:67,c:'CCGGCCCCCCGGCCCCGGGGCCCCCCGGCCCC',n:'7 4 4:2 5 2 2:2 0 2 4 5 7 7 7:2 7 4 4 4 5 2 2:2 0 4 7 7 4 4 4:2 2 2 2 2 2 4 5:2 4 4 4 4 4 5 7:2 7 4 4:2 5 2 2:2 0 4 7 7 4 4 4:2'}, /* 나비야 */
@@ -425,7 +425,7 @@ const SONGS=[
  {k:64,u:4,t:.62,c:'CCCCGGCCGGCCGGCCCCGFCGCC',n:'7 7 7 7 7 7 4:2 4 4 4 4 0:4 2 2 2 2 2 2 5:2 4 5 4 2 0:4 2 2 2 4 5 4 2:2 4 4 4 9 7:4 2 2 2 4 5 4 2:2 4:1.5 2:.5 4 9 7:4 12 12 12 12 12 7 4:2 2 4 5 7 9:4 7 7 7 7 7:2 9 11 12 12 12 12 12:4'}, /* 개구리 */
  {k:65,u:4,t:.64,c:'CCCCFF',n:'0 2 4 4 0 4 7:.5 9:.5 7 0 2 4 4 0 4 7:.5 9:.5 7 9:2 7 4 9:2 7 4'},   /* 퐁당퐁당(앞부분) */
  {k:70,t:.85,c:'CCFCCCGGCGCFCGCC',n:'-5 -5 -8:.5 -7:.5 -5 -3 -3 -5:2 -5 0 4 2:.5 0:.5 2:4 4 4 2 2 0 2:.5 0:.5 -3 -3 -5 -5 -5 -8:.5 -10:.5 -12:4'}, /* 고향의 봄(앞부분) */
- {k:67,u:1,c:'CCCCGGGGGGCCCCCCFFFCCGCC',n:'-5:.75 -5:.25 -3 -5 0 -1:2 -5:.75 -5:.25 -3 -5 2 0:2 -5:.75 -5:.25 7 4 0 -1 -3 5:.75 5:.25 4 0 2 0:2'}, /* 생일 축하 */
+ {k:67,u:1,bd:1,c:'CCCCGGGGGGCCCCCCFFFCCGCC',n:'-5:.75 -5:.25 -3 -5 0 -1:2 -5:.75 -5:.25 -3 -5 2 0:2 -5:.75 -5:.25 7 4 0 -1 -3 5:.75 5:.25 4 0 2 0:2'}, /* 생일 축하: 명단에 생일인 학생이 있는 날에만 */
  {k:67,t:.8,c:'CCCCCCCCFFCCGGGGCCCCCCCCFFCCGGCC',n:'4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 4 2 2 4 2:2 7:2 4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 7 7 5 2 0:4'}, /* 징글벨 */
  {k:65,c:'CCCGCCCGCCCGCCGCGCGCGCCGCCCGCCGC',n:'4 4 5 7 7 5 4 2 0 0 2 4 4:1.5 2:.5 2:2 4 4 5 7 7 5 4 2 0 0 2 4 2:1.5 0:.5 0:2 2 2 4 0 2 4:.5 5:.5 4 0 2 4:.5 5:.5 4 2 0 2 -5:2 4 4 5 7 7 5 4 2 0 0 2 4 2:1.5 0:.5 0:2'}, /* 환희의 송가 */
  {k:67,u:1,c:'CCCCCCCCCCGGGGGGCCCGGGCC',n:'0:.75 0:.25 0 -5 4:.75 4:.25 4 0 0:.75 4:.25 7 7 5:.75 4:.25 2:2 2:.75 4:.25 5 5 4:.75 2:.25 4 0 0:.75 4:.25 2 -5 -1:.75 2:.25 0:2'}, /* 클레멘타인 */
@@ -433,15 +433,33 @@ const SONGS=[
  {k:67,t:.75,c:'CCCCGGGCCCCCGGCC',n:'4:2 4 2 0:2 0:2 2:2 2:2 4 2 0:2 7:2 7 5 4:2 4:2 2 0 2 4 0:4'}, /* 주먹 쥐고 */
  {k:69,t:.75,c:'CCFCCGCCCCFCCGCC',n:'0 0 0 -5 -3 -3 -5:2 4 4 2 2 0:3 -5 0 0 0 -5 -3 -3 -5:2 4 4 2 2 0:4'}, /* 박첨지(맥도널드) */
  {k:62,u:3,t:.5,c:'CCCCCCCCCCCCGGCC',n:'0:3 0:3 0:2 2 4:3 4:2 2 4:2 5 7:6 12 12 12 7 7 7 4 4 4 0 0 0 7:2 5 4:2 2 0:6'}, /* 리자로 끝나는 말 */
- {k:65,t:.9,c:'CCCCCCCCCCCCCCCC',n:'0 2 4 0 0 2 4 0 4 5 7:2 4 5 7:2 7:.5 9:.5 7:.5 5:.5 4 0 7:.5 9:.5 7:.5 5:.5 4 0 0 -5 0:2 0 -5 0:2'} /* 프레르 자크 */
-],TRI={C:[0,4,7],F:[0,5,9],G:[2,7,11]};
+ {k:65,t:.9,c:'CCCCCCCCCCCCCCCC',n:'0 2 4 0 0 2 4 0 4 5 7:2 4 5 7:2 7:.5 9:.5 7:.5 5:.5 4 0 7:.5 9:.5 7:.5 5:.5 4 0 0 -5 0:2 0 -5 0:2'}, /* 프레르 자크 */
+ {k:65,c:'C6 G3 C3 G6 C12 G3 C3',n:'7:2 4 7:2 4 2 0 2 0:3 2 2 4 5:2 2 4 4 5 7:2 4 7:2 4 7:2 4 5 4 2 0:3'}, /* 뻐꾸기 */
+ {k:67,t:.7,c:'C27 G8 C8 F8 C6 G2 C5',n:'0 4 5 7:5 0 4 5 7:5 0 4 5 7:2 4:2 0:2 4:2 2:5 4 4 2 0:3 0 4:2 7 7 7 5:5 4 5 7:2 4:2 0:2 2:2 0:5'}, /* 성자의 행진 */
+ {k:60,t:.8,c:'C12 G6 C6 F6 C6 F6 C6 G6 C9 G3 C6',n:'7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 14:2 14 17:1.5 14:.5 11 12:3 16:3 12 7 4 7:1.5 5:.5 2 0:6'}, /* 고요한 밤 */
+ {k:65,t:1.05,c:'C4 G2 C4 F1 C2 G3',n:'-5 0:.75 0:.25 0:2 -5 2:.75 -1:.25 0:2 -5 0:.75 5:.25 5 4:.75 2:.25 0 -1:.75 0:.25 2:2'}, /* 결혼 행진곡 */
+ {k:62,t:.5,c:'C4 G4 C8 G8 C4 G4',n:'0:4 2 5 4 2 7:2 7:2 7 9 4 5 2:2 2:2 2 5 4 2 0 12 11 9 7 5 4 2'}, /* 캉캉 */
+ {k:62,t:.62,c:'G6 C6 G6 C4 G1 F1',n:'7 7 7 7 7 7 7 7 7 7 7 7 11 11 11 11 11 11 12 12 12 12 11 9'}, /* 젓가락 행진곡 */
+ {k:60,t:.5,c:'m9 G10 m16 G15',n:'r 7 7 7 3:5 5 5 5 2:7 r 7 7 7 3 8 8 8 7 15 15 15 12:4 7 7 7 2 8 8 8 7 17 17 17 14:4'}, /* 운명 교향곡 */
+ {k:60,t:.5,c:'a14 E6 a18 E6 a4',n:'16 15 16 15 16 11 14 12 9:3 0 4 9 11:3 4 8 11 12:3 4 16 15 16 15 16 11 14 12 9:3 0 4 9 11:3 4 12 11 9:4'}, /* 엘리제를 위하여 */
+ {k:65,c:'C8 G2 C3 D1 G2',n:'7 9:.75 7:.25 4 4 4:.75 2:.25 4:.75 5:.25 4:2 5 2:.75 7:.25 4:2 0 -3:.75 2:.25 -5:2'}, /* 투우사의 노래 */
+ {k:65,t:.7,c:'C12 G4 C12 G1 C3',n:'-5:.5 -5:.5 -5 -5:.5 -5:.5 -5 -5:.5 -5:.5 0 2 4 -5:.5 -5:.5 -5 -5:.5 -5:.5 0 4:.5 4:.5 2 -1 -5 -5:.5 -5:.5 -5 -5:.5 -5:.5 -5 -5:.5 -5:.5 0 2 4 0:.5 4:.5 7:2.5 5:.5 4:.5 2:.5 0 4 0'}, /* 윌리엄 텔 */
+ {k:64,t:.75,c:'a20 D4 a5 E3',n:'4:4 -3 -1 0 2 4:3 0 4:3 0 4:3 -3 0 -3 -7 0 -3:5 2 0 -1'}, /* 백조의 호수 */
+ {k:65,t:.8,c:'C19 G1 C1 G3',n:'0 4 4 4 2:.5 0:.5 7:3 7:.5 5:.5 4 4 4 2:.5 0:.5 7:3 7:.5 5:.5 4 5:.5 7:.5 5 4 2:3'}, /* 사계 봄 */
+ {k:67,t:.65,c:'C5 F2 C4 G2 C8 F4 G4 C8 G8 C3',n:'-5 0 0 -5 -5 -3 -3 -5 -5 0 0 2 2 4:2 0:2 4:2 4:2 5 5 5:2 2:2 2:2 4 4 4:2 0:2 0:2 2 2 2 0 -1 -5 -3 -1 0:2 0'}, /* 빙고 */
+ {k:65,t:.65,c:'C6 G2 C6 G2 C4 F4 G4 C4',n:'0 0 2 4 0 4 2:2 0 0 2 4 0:2 -1:2 0 0 2 4 5 4 2 0 -1 -5 -3 -1 0:2 0:2'} /* 양키 두들 */
+],TRI={C:[0,4,7],F:[0,5,9],G:[2,7,11],m:[0,3,7],a:[0,4,9],E:[4,8,11],D:[2,5,9]};
+/* 오늘이 생일인 학생이 명단에 있는지 (보드 생일 위젯과 같은 명단, 2월 29일은 평년에 3월 1일) */
+function bday(){try{const d=new Date(),y=d.getFullYear();return(BR().rows||[]).some(x=>{if(!x.b)return false;const b=new Date(y,+x.b.slice(0,2)-1,+x.b.slice(3));return b.getMonth()===d.getMonth()&&b.getDate()===d.getDate();});}catch(e){return false;}}
 let NT=[],BT=.48,song=-1,BAG=[];   /* BAG: 한 바퀴 다 나오기 전에는 같은 노래가 안 나옴 */
 /* 가락 아래로 화음 두 줄을 붙여 세 성부로 만듦 */
-function score(end){if(!BAG.length){BAG=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(BAG[0]===song)BAG.push(BAG.shift());}song=BAG.shift();const q=SONGS[song],u=q.u||2,hz=m=>440*Math.pow(2,(m-69)/12);NT=[];let b=0;const N=q.n.split(' ').map(x=>x.split(':')),all=q.c.length*u;BT=FA?Math.max(.25,.3*(q.t||1)):.48*(q.t||1);
-  for(let j=0;.25+b*BT<end;j=(j+1)%N.length){const m=+N[j][0],l=+(N[j][1]||1),H=TRI[q.c[Math.floor((b%all+1e-6)/u)]],lo=[];for(let x=m-3;lo.length<2;x--)if(H.includes((x%12+12)%12))lo.push(x);
+function score(end){const B=bday();BAG=BAG.filter(i=>B||!SONGS[i].bd);if(!BAG.length){BAG=SONGS.map((_,i)=>i).filter(i=>B||!SONGS[i].bd).sort(()=>Math.random()-.5);if(BAG[0]===song)BAG.push(BAG.shift());}
+  /* 생일인 날 첫 합창은 생일 축하 노래 */
+  if(B&&S.bd!==ymd()){const i=SONGS.findIndex(x=>x.bd);BAG=[i].concat(BAG.filter(x=>x!==i));S.bd=ymd();save();}song=BAG.shift();const q=SONGS[song],u=q.u||2,hz=m=>440*Math.pow(2,(m-69)/12);NT=[];let b=0;const N=q.n.split(' ').map(x=>x.split(':')),cs=/\d/.test(q.c)?q.c.split(' ').map(x=>[x[0],+x.slice(1)]):[...q.c].map(x=>[x,u]),all=cs.reduce((a,x)=>a+x[1],0),ch=x=>{for(const [c,n] of cs){if(x<n-1e-6)return c;x-=n;}return cs[0][0];};BT=FA?Math.max(.25,.3*(q.t||1)):.48*(q.t||1);
+  for(let j=0;.25+b*BT<end;j=(j+1)%N.length){const l=+(N[j][1]||1);if(N[j][0]==='r'){b+=l;continue;}const m=+N[j][0],H=TRI[ch(b%all)],lo=[];for(let x=m-3;lo.length<2;x--)if(H.includes((x%12+12)%12))lo.push(x);
     NT.push({s:.25+b*BT,e:.25+(b+l)*BT,l,f:[m,lo[0],lo[1]].map(x=>hz(q.k+(q.k+x<57?m:x)))});b+=l;}}
 /* 다 같이 부르다가 여럿이 번갈아 코가 간질간질해지고(고개가 젖혀짐), 그중 한 명이 재채기함. 누가 할지 미리 드러나는 차이는 없음 */
-function choir(){score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.forEach((n,i)=>{if(i>1&&n.s>=lo&&n.s<=hi&&NT[i-1].e-NT[i-1].s>(FA?.24:.28))C.push(i);});const z=C[Math.floor(R(C.length))];T0=NT[z].s;
+function choir(){score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.forEach((n,i)=>{if(i>1&&n.s>=lo&&n.s<=hi&&n.s-NT[i-1].e<.01&&NT[i-1].e-NT[i-1].s>(FA?.24:.23))C.push(i);});const z=C.length?C[Math.floor(R(C.length))]:Math.max(2,NT.findIndex(n=>n.s>=lo));T0=NT[z].s;
   const A=kids.filter(k=>k.on),O=A.filter(k=>k!==W),few=A.length<4,put=(k,a,b)=>k.bu.push({s:NT[a].s,e:NT[b-1].e,a:R(.86,1),d:NT[b-1].e-NT[a].s});
   A.slice().sort(()=>Math.random()-.5).forEach((k,i)=>{k.pt=few?0:[0,1,0,2,0][i%5];k.tn=1+R(-.006,.006);k.of=R(-.02,.025);k.am=R(.62,.95);});
   kids.forEach(k=>{k.bu=[];k.fl=[];k.look=0;k.dl=.58+(k.ph%1)*.24;});
