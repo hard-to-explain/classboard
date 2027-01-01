@@ -503,7 +503,8 @@ function choir(){score(T0+14);const lo=FA?2:4,hi=FA?4:10,sh=a=>a.map(x=>[Math.ra
   /* 어느 편이 먼저 부를지는 매번 다름 */
   const part=g=>VC?VC[g].filter(n=>n.s>=.249+g*EN*BT):RD?NT.map(n=>({s:n.s+g*RD*BT,e:n.e+g*RD*BT,l:n.l,f:[n.f[0],n.f[0],n.f[0]]})):alt?NT.filter(n=>n.g<0||n.g===g):NT;
   let P=[],C=[];for(let t=0;t<30&&!C.length;t++){const o=sh([...Array(G).keys()]);P=o.map(part);C=[];P[W.gp].forEach((n,i)=>{if(i>0&&n.e>=lo&&n.e<=hi&&n.e-n.s>(FA?.16:.23))C.push(i);});}
-  if(!C.length)P[W.gp].forEach((n,i)=>{if(i>0&&n.e>=lo&&n.e<=hi)C.push(i);});
+  /* 긴 음이 몇 개 없는 곡은 짧은 음에서도 재채기 → 터지는 순간이 매번 다르게 */
+  if(C.length<4){C=[];P[W.gp].forEach((n,i)=>{if(i>0&&n.e>=lo&&n.e<=hi)C.push(i);});}
   if(!C.length)C=[Math.max(1,P[W.gp].findIndex(n=>n.e>=lo))];
   const ct=[0,0,0];sh(A).forEach(k=>{k.nt=P[k.gp];const i=ct[k.gp]++;k.pt=few?0:[0,1,0,2,0][i%5];k.tn=1+R(-.006,.006);k.of=R(-.02,.025);k.am=R(.62,.95);});
   const z=C[Math.floor(R(C.length))];T0=W.nt[z].e;
