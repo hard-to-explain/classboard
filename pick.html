@@ -95,6 +95,7 @@ html,body{background:#d8d2c4}
 .btn2:disabled{opacity:.35;cursor:default}
 .nm.done{color:#a9acb1}
 @media (max-width:900px){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-top:18px;padding-bottom:12px}.k-emb #start h1{font-size:44px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
+@media (min-width:901px) and (max-height:720px){#start,.k-emb #start{padding-bottom:10px}.k-emb #start{padding-top:56px}#start h1,.k-emb #start h1{font-size:clamp(40px,11vh,76px);margin-bottom:14px}#start .row{min-height:44px}#goBtn,.k-emb #start #goBtn{margin-top:14px;height:clamp(48px,9vh,64px)}.sub{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas>
@@ -103,6 +104,7 @@ html,body{background:#d8d2c4}
   <h1>발표자 <br>뽑기</h1>
   <div class="row"><span>참가</span><button class="val" id="whoBtn" type="button"></button></div>
   <div class="row"><span>중복</span><div class="pick" id="dupSeg"><button data-d="0" type="button">제외</button><button data-d="1" type="button">허용</button></div></div>
+  <div class="row"><span>버전</span><div class="pick" id="verSeg"><button data-g="0" type="button">기본</button><button data-g="1" type="button">합창</button></div></div>
   <div class="row"><span>속도</span><div class="pick" id="spdSeg"><button data-s="0" type="button">보통</button><button data-s="1" type="button">빠르게</button></div></div>
   <div class="row"><span>소리</span><div class="pick" id="sndSeg"><button data-v="1" type="button">켜기</button><button data-v="0" type="button">끄기</button></div></div>
   <button id="goBtn" type="button">뽑기</button>
@@ -137,7 +139,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout
 
 /* ---------- 저장 ---------- */
 const KEY='pick-sneeze-v1'+BRSUF();
-let S={dup:0,fast:0,done:[],hist:[],snd:1};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let S={dup:0,fast:0,song:0,done:[],hist:[],snd:1};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!Array.isArray(S.done))S.done=[];if(!Array.isArray(S.hist))S.hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -228,7 +230,7 @@ function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioConte
 let AT=0,BUS=null;const now0=()=>ac.currentTime+AT;
 /* 소리와 움직임이 같은 시간표(EV)를 씀. A0=시작한 오디오 시각, LAT=스피커로 나오기까지 걸리는 시간 → 화면을 그만큼 늦춤 */
 let EV=[],ei=0,A0=0,LAT=0;
-function play(){if(!ac)return;while(ei<EV.length&&EV[ei].t<t+LAT+.25){const e=EV[ei++];if(e.chu)chu(A0+e.t);else aah(e.k,A0+e.t,e.d,e.v,e.up);}}
+function play(){if(!ac)return;while(ei<EV.length&&EV[ei].t<t+LAT+.25){const e=EV[ei++];if(e.chu)chu(A0+e.t);else if(e.f&&!e.up)sing(e.k,A0+e.t,e.d,e.v,e.f);else aah(e.k,A0+e.t,e.d,e.v,e.up,e.f);}}
 function bus(){if(BUS&&BUS.context===ac)return BUS;BUS=ac.createDynamicsCompressor();BUS.threshold.value=-16;BUS.ratio.value=5;BUS.attack.value=.004;BUS.release.value=.15;BUS.connect(master);return BUS;}
 /* 입 모양에 맞는 울림(포먼트) 세 개에 통과시킴 · 츄에만 씀 */
 function mouth(o,F,out){F.forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.Q.value=q;if(Array.isArray(f)){b.frequency.setValueAtTime(f[0],f[2]);b.frequency.exponentialRampToValueAtTime(f[1],f[3]);}else b.frequency.value=f;g.gain.value=v;o.connect(b);b.connect(g);g.connect(out);});}
@@ -237,25 +239,31 @@ const CHORD=[262,392,330,523,440,294,392],VO={};
 /* '아' 한 번(합성): 성대가 열렸다 닫히는 바람(+숨소리)을 아이 입안 울림 네 개에 차례로 통과시킴.
    입이 벌어지고 닫히는 동안 울림이 같이 움직이고, 한 번 떨릴 때마다 높이·세기가 조금씩 달라 사람 목소리에 가까움 */
 const VS={rise:.2,br:.09,oq:.55,tl:1,pre:.8,lo:.14};
-function voice(f,w,L){const key=[f,w,L.toFixed(3),VS.rise,VS.br].join();if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.05)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=[1,1.1,.93,1.05][w%4],Z=[[0,0],[0,0],[0,0],[0,0]],K=[[],[],[],[]];
+function voice(f,w,L,sg){const key=[f,w,L.toFixed(3),VS.rise,VS.br,sg||0].join();if(VO[key]&&VO[key].sampleRate===ac.sampleRate)return VO[key];const sr=ac.sampleRate,n=Math.floor(sr*(L+.05)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),sh=[1,1.1,.93,1.05][w%4],Z=[[0,0],[0,0],[0,0],[0,0]],K=[[],[],[],[]];
   let ph=0,per=1,am=1,tl=0,pv=0,po=0,mx=0,fr=f,nz=0,wd=(w*1.7)%6.283;const OQ=VS.oq,PK=VS.oq*.78;
   for(let i=0;i<n;i++){const q=i/sr,u=Math.min(1,q/L);
-    if(i%32===0){const o=sstep(0,Math.min(.075,L*.35),q)*(1-.55*sstep(L-.05,L+.04,q)),F=[(430+520*o)*sh,(1180+330*o)*sh,(2950+200*o)*sh,4200*sh],B=[120+70*(1-o),150,150,260];
+    if(i%32===0){const o=sstep(0,Math.min(.075,L*.35),q)*(sg?1:1-.55*sstep(L-.05,L+.04,q)),F=[(430+520*o)*sh,(1180+330*o)*sh,(2950+200*o)*sh,4200*sh],B=[120+70*(1-o),150,150,260];
       F.forEach((x,k)=>{const r=Math.exp(-Math.PI*B[k]/sr),c=2*r*Math.cos(2*Math.PI*x/sr);K[k]=[1-c+r*r,c,-r*r];});
-      fr=f*(1-.05*Math.exp(-q/.035)+VS.rise*Math.min(1,L/.28)*Math.pow(u,1.6)+.007*Math.sin(q*33+wd));}
+      fr=sg?f*(1-.035*Math.exp(-q/.04)+.006*sstep(.2,.5,q)*Math.sin(q*(33+w)+wd)+.0025*Math.sin(q*9+wd)):f*(1-.05*Math.exp(-q/.035)+VS.rise*Math.min(1,L/.28)*Math.pow(u,1.6)+.007*Math.sin(q*33+wd));}
     ph+=fr*per/sr;if(ph>=1){ph-=1;per=1+(Math.random()-.5)*.022;am=1+(Math.random()-.5)*.1;}
     /* 성대 바람의 변화량: 천천히 열리고 빨리 닫힘 */
     let g=0,op=0;if(ph<PK){op=.5-.5*Math.cos(Math.PI*ph/PK);g=.5*Math.PI/PK*Math.sin(Math.PI*ph/PK);}else if(ph<OQ){const y=(ph-PK)/(OQ-PK)*Math.PI/2;op=Math.cos(y);g=-Math.PI/2/(OQ-PK)*Math.sin(y);}
     nz=nz*.3+(Math.random()*2-1);{const y=g*am;tl+=(y-tl)*VS.tl;}
-    let x=tl-VS.pre*pv+nz*(.25+op)*VS.br*10*(1+1.6*Math.exp(-q/.05));pv=tl;
+    let x=tl-VS.pre*pv+nz*(.25+op)*VS.br*(sg?7:10)*(1+1.6*Math.exp(-q/.05));pv=tl;
     for(let k=0;k<4;k++){const y=K[k][0]*x+K[k][1]*Z[k][0]+K[k][2]*Z[k][1];Z[k][1]=Z[k][0];Z[k][0]=y;x=y;}
     const y=VS.lo*x+x-po;po=x;d[i]=y;mx=Math.max(mx,Math.abs(y));}
   for(let i=0;i<n;i++)d[i]/=mx;return VO[key]=b;}
 /* 교실에서 울리는 느낌. 여러 목소리가 따로 놀지 않고 섞임 */
 let RM=null;function room(){if(RM&&RM.context===ac)return RM;const c=RM=ac.createGain(),lp=ac.createBiquadFilter(),cv=ac.createConvolver(),wt=ac.createGain(),n=Math.floor(ac.sampleRate*.45),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.35;d[i]=y*Math.exp(-i/ac.sampleRate/.09);}
   c.gain.value=1.4;lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.5;cv.buffer=b;wt.gain.value=.35;c.connect(lp);lp.connect(bus());lp.connect(cv);cv.connect(wt);wt.connect(bus());return c;}
-const warm=()=>{if(ac){room();EV.forEach(e=>{if(!e.chu)voice(CHORD[e.k.p.i%7],e.k.p.i%7,e.d);});}};
-function aah(k,when,d,v,up){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(CHORD[k.p.i%7],k.p.i%7,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
+const SL=d=>d>.6?1.6:.72;
+/* 합창은 음마다 목소리를 미리 만들어야 해서, 앞부분만 먼저 만들고 나머지는 부르는 동안 조금씩 만듦 */
+let TODO=[];const makeOne=e=>{if(e.chu)return;if(e.f&&!e.up)voice(e.f,e.k.p.i%3,SL(e.d),1);else voice(e.f||CHORD[e.k.p.i%7],e.k.p.i%7,e.d);};
+const warm=()=>{if(ac){room();const u={};TODO=[];EV.forEach(e=>{if(e.chu)return;if(!e.f){makeOne(e);return;}const k=[e.f,e.up?'u':e.k.p.i%3,SL(e.d)].join();if(u[k])return;u[k]=1;if(e.t<1)makeOne(e);else TODO.push(e);});}};
+/* 합창 한 음: 사람마다 음높이·들어가는 때가 아주 조금씩 달라야 여럿이 부르는 소리가 됨 */
+function sing(k,when,d,v,f){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),e=n+d;o.buffer=voice(f,k.p.i%3,SL(d),1);o.playbackRate.value=k.tn+R(-.002,.002);
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.055);g.gain.linearRampToValueAtTime(v*.82,Math.max(n+.06,e-.07));g.gain.linearRampToValueAtTime(0,e+.05);o.connect(g);g.connect(room());o.start(n);o.stop(e+.07);}
+function aah(k,when,d,v,up,f){if(!ac||!S.snd)return;const o=ac.createBufferSource(),g=ac.createGain(),n=Math.max(when,ac.currentTime),A=Math.min(.05,d*.25);o.buffer=voice(f||CHORD[k.p.i%7],k.p.i%7,d);if(!up)o.playbackRate.value=.988+Math.random()*.024;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*.8,n+A);g.gain.linearRampToValueAtTime(v*(up?1.6:1.1),n+d*.75);if(up)g.gain.setValueAtTime(v*1.6,n+d-.02);g.gain.linearRampToValueAtTime(0,n+d+(up?.012:.04));o.connect(g);g.connect(room());o.start(n);o.stop(n+d+.08);}
 function chu(when){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),out=ac.createGain();out.gain.value=.95;out.connect(master);
   const B=bus();if(!B.dk){B.dk=ac.createGain();B.disconnect();B.connect(B.dk);B.dk.connect(master);}B.dk.gain.setTargetAtTime(.45,n,.01);B.dk.gain.setTargetAtTime(1,n+.42,.06);
@@ -404,14 +412,42 @@ function view(w,cut,k){if(!E||!LAY)return;const wide=innerWidth>900;
 function camera(dt){if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(0,1,camT);for(let i=0;i<9;i++)V[i]=lerp(from[i],goal[i],e);
   const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4],V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
 
+/* ---------- 합창 ---------- */
+/* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=두 박마다 화음(C 도미솔, F 파라도, G 솔시레) */
+const SONGS=[
+ {k:65,c:'CCFCFCGCCFCGCFCGCCFCFCGC',n:'0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2'},          /* 작은 별 */
+ {k:67,c:'CCGGCCCCCCGGCCCCGGGGCCCCCCGGCCCC',n:'7 4 4:2 5 2 2:2 0 2 4 5 7 7 7:2 7 4 4 4 5 2 2:2 0 4 7 7 4 4 4:2 2 2 2 2 2 4 5:2 4 4 4 4 4 5 7:2 7 4 4:2 5 2 2:2 0 4 7 7 4 4 4:2'}, /* 나비야 */
+ {k:69,c:'CCCCGGCCCCCCGGCC',n:'4 2 0 2 4 4 4:2 2 2 2:2 4 4 4:2 4 2 0 2 4 4 4:2 2 2 4 2 0:4'},            /* 비행기 */
+ {k:65,c:'CCCCGGCCCCCCGGCC',n:'7:1.5 9:.5 7 5 4 5 7:2 2 4 5:2 4 5 7:2 7:1.5 9:.5 7 5 4 5 7:2 2:2 7:2 4 0:3'}  /* 런던 다리 */
+],TRI={C:[0,4,7],F:[0,5,9],G:[2,7,11]};
+let NT=[],BT=.48,song=-1;
+/* 가락 아래로 화음 두 줄을 붙여 세 성부로 만듦 */
+function score(end){let i;do i=Math.floor(R(SONGS.length));while(i===song);song=i;const q=SONGS[i],hz=m=>440*Math.pow(2,(m-69)/12);NT=[];let b=0;const N=q.n.split(' ').map(x=>x.split(':')),all=q.c.length*2;
+  for(let j=0;.25+b*BT<end;j=(j+1)%N.length){const m=+N[j][0],l=+(N[j][1]||1),H=TRI[q.c[Math.floor(b%all/2)]],lo=[];for(let x=m-3;lo.length<2;x--)if(H.includes((x%12+12)%12))lo.push(x);
+    NT.push({s:.25+b*BT,e:.25+(b+l)*BT,l,f:[m,lo[0],lo[1]].map(x=>hz(q.k+x))});b+=l;}}
+/* 다 같이 부르다가 여럿이 번갈아 코가 간질간질해지고(고개가 젖혀짐), 그중 한 명이 재채기함. 누가 할지 미리 드러나는 차이는 없음 */
+function choir(){BT=FA?.3:.48;score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.forEach((n,i)=>{if(i>1&&n.s>=lo&&n.s<=hi&&NT[i-1].l>=1)C.push(i);});const z=C[Math.floor(R(C.length))];T0=NT[z].s;
+  const A=kids.filter(k=>k.on),O=A.filter(k=>k!==W),few=A.length<4,put=(k,a,b)=>k.bu.push({s:NT[a].s,e:NT[b-1].e,a:R(.86,1),d:NT[b-1].e-NT[a].s});
+  A.slice().sort(()=>Math.random()-.5).forEach((k,i)=>{k.pt=few?0:[0,1,0,2,0][i%5];k.tn=1+R(-.006,.006);k.of=R(-.02,.025);k.am=R(.62,.95);});
+  kids.forEach(k=>{k.bu=[];k.fl=[];k.look=0;k.dl=.58+(k.ph%1)*.24;});
+  const len=()=>1+Math.floor(R(4)),run=(k,end)=>{let i=Math.floor(R(1,9));while(i<end){const n=len();if(i+n>end)break;put(k,i,i+n);i+=n+2+Math.floor(R(9));}};
+  const w=Math.max(0,z-len());run(W,w-1);put(W,w,z);
+  O.forEach((k,i)=>{run(k,z-5);});
+  /* 재채기하는 순간에도 여럿이 고개를 젖히고 있음 */
+  const X=O.slice().sort(()=>Math.random()-.5);X.forEach((k,i)=>{const a=Math.max(0,z-len());if(i<5)put(k,a,Math.min(NT.length,z+1+Math.floor(R(2))));else if(Math.random()<.35&&z-5>=0){const s=z-4+Math.floor(R(2));put(k,s,s+1+Math.floor(R(z-s)));}});
+  const v=.5/Math.sqrt(Math.max(4,A.length))*.9;EV=[];
+  A.forEach(k=>NT.forEach((n,i)=>{const end=k===W?T0:T0+k.dl;if(n.s>=end-.05)return;const up=k===W&&i===z-1,tk=k.bu.some(b=>b.s<=n.s&&b.e>n.s+.01),s=up?n.s:Math.max(0,n.s+k.of),e=up?T0:Math.min(end,n.e-(n.l>1?.12:.03));
+    EV.push({t:s,k,d:e-s,v:up?.14:v*(k.pt?.85:1)*(tk?1.25:1)*(n.s>T0-.02?.45:1),up,f:n.f[k.pt]});}));}
+
 /* ---------- 진행 ---------- */
-t=0;let mode='idle',FA=false,T0=0,W=null,shown=false;
+t=0;let mode='idle',FA=false,SG=false,T0=0,W=null,shown=false;
 function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   let P=pool();if(!P.length&&people().length&&!S.dup){const q=new Set(people().map(p=>p.name));S.done=S.done.filter(n=>!q.has(n));save();P=pool();toast('전원 뽑아서 초기화함');}
   if(!P.length){toast('참가 학생 없음');return;}
   if(!init3D()){toast('3D를 열 수 없음');return;}
   mode='run';$('win').hidden=true;$('start').hidden=true;closeM();refreshKeep();
-  const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;shown=false;FA=!!S.fast;T0=FA?R(1,4):R(4,10);
+  const p=P[fair(P.length)];W=kids.find(k=>k.p.name===p.name);t=0;shown=false;FA=!!S.fast;SG=!!S.song;T0=FA?R(1,4):R(4,10);
+  if(S.song)choir();else{
   /* 숨 들이마시기(bu): s시작 d들이마심 e끝 drop헛재채기.
      모두가 처음부터 끝까지 같은 규칙으로 제각각 반복하고, 뽑힌 학생은 그중 하나가 재채기로 끝날 뿐이라 미리 알 수 있는 신호가 없음 */
   const O=kids.filter(k=>k.on&&k!==W),TK=FA?.075:.13,PU=FA?TK*2:TK*3,CAP=FA?4:4,q=x=>Math.round(x/TK)*TK;T0=q(T0);
@@ -432,6 +468,7 @@ function go(){if(mode==='run')return;audio();if(stale){stale=false;laySig='';}
   const dq=d=>Math.max(.13,Math.round(d/.05)*.05);EV=[];
   all.forEach(k=>{k.fl.forEach(f=>EV.push({t:f.s,k,d:dq(f.e-f.s),v:.075}));k.bu.forEach(b=>{for(let i=0;b.s+i*PU<b.e-.04;i++){const y=b.s+i*PU,up=k===W&&Math.abs(y-(T0-PU))<.02;EV.push({t:y,k,d:up?T0-y:dq(Math.min(PU*.72,b.e-y)),v:Math.min(.14,.1+i*.013),up});}});});
   EV.forEach(e=>{if(FA)e.v*=.68;if(e.t>T0-.02&&e.t<T0+.36)e.v*=.35;}); /* 츄가 묻히지 않게 */
+  }
   EV.push({t:T0,chu:1});EV.sort((a,b)=>a.t-b.t);ei=0;LAT=0;A0=0;
   if(ac){warm();LAT=clamp(ac.outputLatency||ac.baseLatency||0,0,.4);A0=ac.currentTime+.06;}
   view('all');}
@@ -447,7 +484,7 @@ const glance=q=>{q%=5.3;let v=GL[0];for(const g of GL)if(q>=g[0])v=g;return v.sl
 function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
   const idle=mode==='idle'||(!k.on&&t<T0+k.dl);
   if(idle){yaw=Math.sin(now*.6+k.ph)*.28;pitch=Math.sin(now*.9+k.ph*2)*.05;o=0;}
-  let turn=0,ex=0;
+  let turn=0,ex=0,roll=0;
   if(mode!=='idle'){
     const a=t-T0,b=k.bu.find(q=>t>=q.s&&t<q.e+(FA?.16:.3));
     if(k===W&&a>=0){
@@ -460,6 +497,10 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
         yaw=clamp(y,-1.15,1.15);turn=clamp(y-yaw,-1,1);pitch=.03;if(!k.look){k.look=1;k.vy=2.1+R(.8);}
         }
       o=a<dl+.45?.34:0;
+    }else if(k.on&&SG){ /* 합창: 음마다 입을 벌리고, 박자에 맞춰 다 같이 좌우로 몸을 흔듦 */
+      const x=t-k.of,n=NT.find(q=>x>=q.s&&x<q.e),q=b&&t<b.e?b:null,u=q?sstep(0,1,(t-q.s)/Math.max(.7,q.d)):0;
+      if(n){const y=x-n.s,w=y<n.e-n.s-(n.l>1?.16:.09);o=w?lerp(k.am,1,u):.2;}
+      sp=FA?60:40;roll=Math.sin(Math.PI*(t-.25)/(2*BT))*.1;st=1+.02*Math.cos(2*Math.PI*(t-.25)/BT)+.05*u;yaw=Math.sin(now*.8+k.ph)*.14*(1-u);pitch=o*.1+.45*u;lean=.13*u;
     }else if(k.on){
       if(b){ /* 아, 아, 아: 소리 하나에 입 한 번. 갈수록 크게 벌리고 고개가 젖혀짐 */
         if(t<b.e){const x=t-b.s,u=sstep(0,1,x/b.d),y=(x%b.P)/b.P,w=y<.72?1:0;o=(.5+.5*u)*b.a*(w?1:.42);pitch=(.5*u+(w?.09:-.02))*b.a;lean=.14*u;st=1+.06*u;sp=FA?70:42;}
@@ -467,13 +508,13 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
       }else{const g=k.fl.find(q=>t>=q.s&&t<q.e);o=g?g.a:0;sp=FA?90:55;pitch=o*.14;yaw=Math.sin(now*2.3+k.ph)*.26;st=1+o*.02;} /* 뻐끔 */
     }}
   if(W&&k!==W&&mode!=='idle'&&k.s.c===W.s.c&&k.s.r===W.s.r-1&&t>T0+.26&&t<T0+.62){lean=-.35;pitch=-.3;yaw=turn=0;o=.1;} /* 바로 앞자리는 바람에 떠밀림 */
-  if(!isFinite(o+pitch+yaw+lean+st+turn+ex)){o=pitch=yaw=lean=turn=ex=0;st=1;} /* 값이 깨져도 머리가 사라지지 않게 */
+  if(!isFinite(o+pitch+yaw+lean+st+turn+ex+roll)){o=pitch=yaw=lean=turn=ex=roll=0;st=1;} /* 값이 깨져도 머리가 사라지지 않게 */
   const f=1-Math.exp(-dt*sp),g=1-Math.exp(-dt*Math.min(sp,18));
   k.o=lerp(k.o,o,f);k.pitch=lerp(k.pitch,pitch,sp>40?f:g);k.yaw=lerp(k.yaw,yaw,1-Math.exp(-dt*9));k.lean=lerp(k.lean,lean,sp>40?f:g);k.sy=lerp(k.sy||1,st,g);
   if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
-  k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.ex=lerp(k.ex||0,ex,1-Math.exp(-dt*30));k.eye.position.x=k.ex*.075;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),0,'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
+  k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.ex=lerp(k.ex||0,ex,1-Math.exp(-dt*30));k.eye.position.x=k.ex*.075;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(k.lean,k.turn=lerp(k.turn||0,turn,1-Math.exp(-dt*8)),k.roll=lerp(k.roll||0,roll,1-Math.exp(-dt*14)),'YXZ');k.bod.scale.y=k.sy;k.bod.position.y=1.08+k.hop;}
 
-function step(dt,live){if(mode==='idle')return;t+=dt;
+function step(dt,live){if(mode==='idle')return;t+=dt;if(ac&&TODO.length)makeOne(TODO.shift());
   /* 소리가 나는 중이면 오디오 시계에 맞춤 */
   if(live&&A0&&ac.state==='running'){const n=ac.currentTime-A0-LAT;if(Math.abs(n-t)<1.5)t=Math.max(t-dt,n);}
   play();
@@ -493,12 +534,14 @@ function frame(dt,now,real){step(real||dt,!!real&&mode==='run');kids.forEach(k=>
 function renderStart(){const A=roster().length,P=people().length,D=people().filter(p=>S.done.includes(p.name)).length;
   $('whoBtn').textContent=!A?'명단 없음':P<A?`${P} / ${A}명`:`${P}명`;$('goBtn').disabled=!P;
   document.querySelectorAll('#dupSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(S.dup?1:0)));
+  document.querySelectorAll('#verSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.g===(S.song?1:0)));
   document.querySelectorAll('#spdSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(S.fast?1:0)));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.snd?1:0)));
   $('rstBtn').hidden=!!S.dup||!D;$('rstBtn').textContent=`${D}명 뽑음 · 초기화`;}
 function home(){mode='idle';W=null;$('win').hidden=true;$('start').hidden=false;renderStart();if(stale){stale=false;laySig='';}if(E&&LAY&&laySig===JSON.stringify(layout())){drawPlates();view('home');}else refresh();}
 $('goBtn').onclick=go;$('againBtn').onclick=go;$('homeBtn').onclick=home;
 $('dupSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.dup=+b.dataset.d;save();renderStart();drawPlates();});
+$('verSeg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.song=+b.dataset.g;save();renderStart();});
 $('spdSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.fast=+b.dataset.s;save();renderStart();});
 $('rstBtn').onclick=()=>{S.done=[];save();renderStart();drawPlates();};
 function openM(id){document.querySelectorAll('.modal').forEach(m=>m.hidden=m.id!==id);}
