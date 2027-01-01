@@ -109,11 +109,38 @@ footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var
   .mo #app{max-width:1800px}.mo main{margin:0}.mo nav{justify-content:center;gap:16px}
   .wd{font-size:16px}.mon{grid-auto-rows:minmax(min-content,1fr)}
   .mon .col,.mon .col.today{padding:8px 12px 10px}.mon b{font-size:16px}
-  .mon li{font-size:clamp(14px,.95vw,20px);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .mon li{font-size:var(--mf,14px);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 }
 .mon .col.today+.col{border-color:var(--line)}
 /* 넓으면 메뉴를 두 줄로 나눠 한 달이 한 화면에 */
 @media(min-width:1200px){.mon ul{columns:2;column-gap:8px}.mon li{break-inside:avoid}.mo footer{min-height:0}.mo footer:not(:has(#st:not(:empty))){display:none}}
+/* 한 달이 화면 높이에 맞게 */
+.mo #app{height:100vh;height:100dvh;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.mo #view{min-height:0}
+.mo main{min-height:0;overflow-y:auto;overflow-x:hidden}
+.mon{flex:1 0 auto;grid-auto-rows:auto;align-content:stretch}
+.mon li{font-size:var(--mf,11.5px)}
+.mo footer:not(:has(#st:not(:empty))){display:none}
+@media(max-width:899px){
+  .mo #school{display:none}.mo header{justify-content:flex-end}
+  .mo nav{margin:-44px 0 0 -12px;align-self:flex-start;gap:2px}.mo nav>button{width:36px}
+  .mo main{padding-top:6px;margin:0 -14px}
+  .wd{padding-bottom:4px;font-size:12px}
+  .mon{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .mon .col{overflow:hidden}.mon i{float:right;font-style:normal;font-weight:500;font-size:10.5px}
+  .mon .col,.mon .col.today{padding:3px 2px 3px 3px}
+  .mon b{font-size:12px;line-height:1.15;margin-bottom:1px}
+  .mon li{line-height:1.2;padding:0;letter-spacing:-.05em}
+}
+@media(min-width:640px) and (max-width:899px){.mon ul{columns:2;column-gap:4px}.mon li{break-inside:avoid}}
+/* 폰: 하루 보기도 한 화면에 */
+@media(max-width:899px){
+  body:not(.big):not(.mo) #app{height:100vh;height:100dvh}
+  body:not(.big):not(.mo) #view{min-height:0}
+  body:not(.big):not(.mo) main{min-height:0;overflow-y:auto;padding:20px 0 12px}
+  body:not(.big):not(.mo) li{font-size:var(--df,28px)}
+  body:not(.big):not(.mo) li small{font-size:max(11px,.5em)}
+}
 </style>
 </head>
 <body>
@@ -173,12 +200,22 @@ function body(d,W,w){const x=W&&W[key(d)];
 function month(){const t=key(new Date()),L=weeks(sel),st=L.map(m=>state[key(m)]);let any=false;
   $('now').textContent='오늘';$('now').hidden=same(sel,base());$('school').textContent=sch.n;
   $('prev').setAttribute('aria-label','이전 달');$('next').setAttribute('aria-label','다음 달');
-  $('ttl').textContent=`${sel.getFullYear()}년 ${sel.getMonth()+1}월`;$('ttl').className='';
+  $('ttl').textContent=(wide.matches||sel.getFullYear()!==new Date().getFullYear()?sel.getFullYear()+(wide.matches?'년 ':'. '):'')+(sel.getMonth()+1)+(wide.matches||sel.getFullYear()===new Date().getFullYear()?'월':'');$('ttl').className='';
   const cells=L.flatMap(m=>[0,1,2,3,4].map(i=>{const d=day(m,i);if(!same(d,sel))return'<div class="col"></div>';
     const x=(cache[key(m)]||{})[key(d)];if(x)any=true;
-    return`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${x?` role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 크게 보기"`:''}><b>${d.getDate()}</b>${x?`<ul>${x.i.map(y=>`<li>${esc(y[0])}</li>`).join('')}</ul>`:''}</div>`})).join('');
+    return`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${x?` role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 크게 보기"`:''}><b>${d.getDate()}</b>${x?`<ul>${x.i.map(y=>`<li>${esc(wide.matches?y[0]:y[0].replace(/\([^)]*\)$/,'')||y[0])}</li>`).join('')}</ul>`:''}</div>`})).join('');
   $('m').innerHTML=`<div class="wd">${[...'월화수목금'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mon">${cells}</div>`;
-  $('st').innerHTML=st.includes('busy')?(any?'':'불러오는 중'):st.includes('err')?'불러오기 실패 <button id="re" style="margin-left:8px;text-decoration:underline">다시 시도</button>':any?'':'급식 없음'}
+  $('st').innerHTML=st.includes('busy')?(any?'':'불러오는 중'):st.includes('err')?'불러오기 실패 <button id="re" style="margin-left:8px;text-decoration:underline">다시 시도</button>':any?'':'급식 없음';fitMonth()}
+/* 칸이 넘칠 때 먼저 접는 메뉴: 우유 → 김치 → 기본 밥 → 뒤쪽 메뉴 */
+const PL=[/우유$/,/김치$|깍두기$/,/^(흰|쌀|백미|보리|차조|조|기장|수수|현미|흑미|찹쌀|율무|귀리|콩|검정콩|완두콩|.*잡곡|.*쌀|오곡)밥$/];
+function fitMonth(){const m=$('m'),W=wide.matches,C=[...m.querySelectorAll('.mon .col')],over=c=>c.scrollHeight>c.clientHeight+1;
+  let a=W?11:10.5,b=W?Math.min(20,Math.max(14,innerWidth*.0095)):13;
+  const ok=v=>{m.style.setProperty('--mf',v+'px');return W?m.scrollHeight<=m.clientHeight:!C.some(over)};
+  if(ok(b))return;while(b-a>.2){const c=(a+b)/2;if(ok(c))a=c;else b=c}ok(a);
+  if(!W)C.filter(over).forEach(c=>{const tag=document.createElement('i');c.querySelector('b').append(tag);let n=0;
+    while(over(c)){const L=[...c.querySelectorAll('li')];if(L.length<2)break;let x;for(const q of PL)if(x=L.find(e=>q.test(e.textContent)))break;(x||L[L.length-1]).remove();tag.textContent='+'+ ++n}})}
+function fitDay(){const m=$('m');if(wide.matches)return;let a=15,b=Math.min(32,Math.max(25,innerWidth*.072));const ok=v=>{m.style.setProperty('--df',v+'px');return m.scrollHeight<=m.clientHeight};
+  if(ok(b))return;while(b-a>.3){const c=(a+b)/2;if(ok(c))a=c;else b=c}ok(a)}
 
 const wide=matchMedia('(min-width:900px)');
 function render(){if(!sch)return;const B=document.body.classList;B.toggle('big',big);B.toggle('mo',mo&&!big);
@@ -193,7 +230,7 @@ function render(){if(!sch)return;const B=document.body.classList;B.toggle('big',
   const nm=d=>`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;$('ttl').textContent=nm(sel);$('ttl').className=key(sel)===t?'today':'';
   $('m').innerHTML=(wide.matches&&!big?D:[sel]).map(d=>`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${big||W&&W[key(d)]?` role="button" tabindex="0" aria-label="${nm(d)} ${big?'작게':'크게'} 보기"`:''}><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2>${body(d,W,w)}</div>`).join('');
   if(big)fit();
-  $('st').innerHTML=state[w]==='err'?'<button id="re">다시 시도</button>':''}
+  $('st').innerHTML=state[w]==='err'?'<button id="re">다시 시도</button>':'';if(!big)fitDay()}
 /* 화면에 꽉 차는 글자 크기 찾기 */
 function fit(){const m=$('m'),u=m.querySelector('ul');if(!u)return;let a=14,b=220;
   while(b-a>1){const c=(a+b)/2;u.style.fontSize=c+'px';if(u.offsetHeight<=m.clientHeight-10&&u.offsetWidth<=m.clientWidth&&u.scrollWidth<=m.clientWidth)a=c;else b=c}
@@ -201,7 +238,7 @@ function fit(){const m=$('m'),u=m.querySelector('ul');if(!u)return;let a=14,b=22
 function zoom(on){if(on===big)return;if(!on&&history.state&&history.state.big){history.back();return}
   if(on)history.pushState({big:1},'');big=on;render()}
 addEventListener('popstate',()=>{if(big){big=false;go(sel)}});
-addEventListener('resize',()=>{if(big&&sch)fit()});document.fonts.ready.then(()=>{if(big)fit()});
+addEventListener('resize',()=>{if(sch&&!$('view').hidden)render()});document.fonts.ready.then(()=>{if(sch&&!$('view').hidden)render()});
 addEventListener('keydown',e=>{if($('view').hidden)return;if(e.key==='Escape')zoom(false);else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='ArrowRight')$('next').click()});
 function tap(e){const c=e.target.closest('.col[role=button]');if(!c)return;if(!big)sel=new Date(+c.dataset.d);zoom(!big)}
 $('m').addEventListener('click',tap);$('m').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}});
