@@ -413,20 +413,32 @@ function camera(dt){if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(
   const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4],V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
 
 /* ---------- 합창 ---------- */
-/* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=두 박마다 화음(C 도미솔, F 파라도, G 솔시레) */
+/* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=u박(기본 2)마다 화음(C 도미솔, F 파라도, G 솔시레), t=빠르기(작을수록 빠름) */
 const SONGS=[
  {k:65,c:'CCFCFCGCCFCGCFCGCCFCFCGC',n:'0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2'},          /* 작은 별 */
  {k:67,c:'CCGGCCCCCCGGCCCCGGGGCCCCCCGGCCCC',n:'7 4 4:2 5 2 2:2 0 2 4 5 7 7 7:2 7 4 4 4 5 2 2:2 0 4 7 7 4 4 4:2 2 2 2 2 2 4 5:2 4 4 4 4 4 5 7:2 7 4 4:2 5 2 2:2 0 4 7 7 4 4 4:2'}, /* 나비야 */
  {k:69,c:'CCCCGGCCCCCCGGCC',n:'4 2 0 2 4 4 4:2 2 2 2:2 4 4 4:2 4 2 0 2 4 4 4:2 2 2 4 2 0:4'},            /* 비행기 */
- {k:65,c:'CCCCGGCCCCCCGGCC',n:'7:1.5 9:.5 7 5 4 5 7:2 2 4 5:2 4 5 7:2 7:1.5 9:.5 7 5 4 5 7:2 2:2 7:2 4 0:3'}  /* 런던 다리 */
+ {k:65,c:'CCCCGGCCCCCCGGCC',n:'7:1.5 9:.5 7 5 4 5 7:2 2 4 5:2 4 5 7:2 7:1.5 9:.5 7 5 4 5 7:2 2:2 7:2 4 0:3'}, /* 런던 다리 */
+ {k:64,u:4,t:.62,c:'CCCCGGCCGGCCGGCCCCGFCGCC',n:'7 7 7 7 7 7 4:2 4 4 4 4 0:4 2 2 2 2 2 2 5:2 4 5 4 2 0:4 2 2 2 4 5 4 2:2 4 4 4 9 7:4 2 2 2 4 5 4 2:2 4:1.5 2:.5 4 9 7:4 12 12 12 12 12 7 4:2 2 4 5 7 9:4 7 7 7 7 7:2 9 11 12 12 12 12 12:4'}, /* 개구리 */
+ {k:65,u:4,t:.64,c:'CCCCFF',n:'0 2 4 4 0 4 7:.5 9:.5 7 0 2 4 4 0 4 7:.5 9:.5 7 9:2 7 4 9:2 7 4'},   /* 퐁당퐁당(앞부분) */
+ {k:70,t:.85,c:'CCFCCCGGCGCFCGCC',n:'-5 -5 -8:.5 -7:.5 -5 -3 -3 -5:2 -5 0 4 2:.5 0:.5 2:4 4 4 2 2 0 2:.5 0:.5 -3 -3 -5 -5 -5 -8:.5 -10:.5 -12:4'}, /* 고향의 봄(앞부분) */
+ {k:67,u:1,c:'CCCCGGGGGGCCCCCCFFFCCGCC',n:'-5:.75 -5:.25 -3 -5 0 -1:2 -5:.75 -5:.25 -3 -5 2 0:2 -5:.75 -5:.25 7 4 0 -1 -3 5:.75 5:.25 4 0 2 0:2'}, /* 생일 축하 */
+ {k:67,t:.8,c:'CCCCCCCCFFCCGGGGCCCCCCCCFFCCGGCC',n:'4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 4 2 2 4 2:2 7:2 4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 7 7 5 2 0:4'}, /* 징글벨 */
+ {k:65,c:'CCCGCCCGCCCGCCGCGCGCGCCGCCCGCCGC',n:'4 4 5 7 7 5 4 2 0 0 2 4 4:1.5 2:.5 2:2 4 4 5 7 7 5 4 2 0 0 2 4 2:1.5 0:.5 0:2 2 2 4 0 2 4:.5 5:.5 4 0 2 4:.5 5:.5 4 2 0 2 -5:2 4 4 5 7 7 5 4 2 0 0 2 4 2:1.5 0:.5 0:2'}, /* 환희의 송가 */
+ {k:67,u:1,c:'CCCCCCCCCCGGGGGGCCCGGGCC',n:'0:.75 0:.25 0 -5 4:.75 4:.25 4 0 0:.75 4:.25 7 7 5:.75 4:.25 2:2 2:.75 4:.25 5 5 4:.75 2:.25 4 0 0:.75 4:.25 2 -5 -1:.75 2:.25 0:2'}, /* 클레멘타인 */
+ {k:65,u:1,t:.75,c:'CCCCCCCCCCCCCGGGGCCCCCCCCCCGGCCCCFFFFFFFFCCCCGGGGCCCCCCCCCCGGCCC',n:'0:.5 2:.5 4 7 7:1.5 9:.5 7 4 0:1.5 2:.5 4 4 2 0 2:3 0:.5 2:.5 4 7 7:1.5 9:.5 7 4 0:1.5 2:.5 4 4 2 2 0:4 5:2 5:2 9 9:2 9 7 7 4 0 2:3 0:.5 2:.5 4 7 7:1.5 9:.5 7 4 0:1.5 2:.5 4 4 2 2 0:3'}, /* 오 수재너 */
+ {k:67,t:.75,c:'CCCCGGGCCCCCGGCC',n:'4:2 4 2 0:2 0:2 2:2 2:2 4 2 0:2 7:2 7 5 4:2 4:2 2 0 2 4 0:4'}, /* 주먹 쥐고 */
+ {k:69,t:.75,c:'CCFCCGCCCCFCCGCC',n:'0 0 0 -5 -3 -3 -5:2 4 4 2 2 0:3 -5 0 0 0 -5 -3 -3 -5:2 4 4 2 2 0:4'}, /* 박첨지(맥도널드) */
+ {k:62,u:3,t:.5,c:'CCCCCCCCCCCCGGCC',n:'0:3 0:3 0:2 2 4:3 4:2 2 4:2 5 7:6 12 12 12 7 7 7 4 4 4 0 0 0 7:2 5 4:2 2 0:6'}, /* 리자로 끝나는 말 */
+ {k:65,t:.9,c:'CCCCCCCCCCCCCCCC',n:'0 2 4 0 0 2 4 0 4 5 7:2 4 5 7:2 7:.5 9:.5 7:.5 5:.5 4 0 7:.5 9:.5 7:.5 5:.5 4 0 0 -5 0:2 0 -5 0:2'} /* 프레르 자크 */
 ],TRI={C:[0,4,7],F:[0,5,9],G:[2,7,11]};
-let NT=[],BT=.48,song=-1;
+let NT=[],BT=.48,song=-1,BAG=[];   /* BAG: 한 바퀴 다 나오기 전에는 같은 노래가 안 나옴 */
 /* 가락 아래로 화음 두 줄을 붙여 세 성부로 만듦 */
-function score(end){let i;do i=Math.floor(R(SONGS.length));while(i===song);song=i;const q=SONGS[i],hz=m=>440*Math.pow(2,(m-69)/12);NT=[];let b=0;const N=q.n.split(' ').map(x=>x.split(':')),all=q.c.length*2;
-  for(let j=0;.25+b*BT<end;j=(j+1)%N.length){const m=+N[j][0],l=+(N[j][1]||1),H=TRI[q.c[Math.floor(b%all/2)]],lo=[];for(let x=m-3;lo.length<2;x--)if(H.includes((x%12+12)%12))lo.push(x);
-    NT.push({s:.25+b*BT,e:.25+(b+l)*BT,l,f:[m,lo[0],lo[1]].map(x=>hz(q.k+x))});b+=l;}}
+function score(end){if(!BAG.length){BAG=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(BAG[0]===song)BAG.push(BAG.shift());}song=BAG.shift();const q=SONGS[song],u=q.u||2,hz=m=>440*Math.pow(2,(m-69)/12);NT=[];let b=0;const N=q.n.split(' ').map(x=>x.split(':')),all=q.c.length*u;BT=FA?Math.max(.25,.3*(q.t||1)):.48*(q.t||1);
+  for(let j=0;.25+b*BT<end;j=(j+1)%N.length){const m=+N[j][0],l=+(N[j][1]||1),H=TRI[q.c[Math.floor((b%all+1e-6)/u)]],lo=[];for(let x=m-3;lo.length<2;x--)if(H.includes((x%12+12)%12))lo.push(x);
+    NT.push({s:.25+b*BT,e:.25+(b+l)*BT,l,f:[m,lo[0],lo[1]].map(x=>hz(q.k+(q.k+x<57?m:x)))});b+=l;}}
 /* 다 같이 부르다가 여럿이 번갈아 코가 간질간질해지고(고개가 젖혀짐), 그중 한 명이 재채기함. 누가 할지 미리 드러나는 차이는 없음 */
-function choir(){BT=FA?.3:.48;score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.forEach((n,i)=>{if(i>1&&n.s>=lo&&n.s<=hi&&NT[i-1].l>=1)C.push(i);});const z=C[Math.floor(R(C.length))];T0=NT[z].s;
+function choir(){score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.forEach((n,i)=>{if(i>1&&n.s>=lo&&n.s<=hi&&NT[i-1].e-NT[i-1].s>(FA?.24:.28))C.push(i);});const z=C[Math.floor(R(C.length))];T0=NT[z].s;
   const A=kids.filter(k=>k.on),O=A.filter(k=>k!==W),few=A.length<4,put=(k,a,b)=>k.bu.push({s:NT[a].s,e:NT[b-1].e,a:R(.86,1),d:NT[b-1].e-NT[a].s});
   A.slice().sort(()=>Math.random()-.5).forEach((k,i)=>{k.pt=few?0:[0,1,0,2,0][i%5];k.tn=1+R(-.006,.006);k.of=R(-.02,.025);k.am=R(.62,.95);});
   kids.forEach(k=>{k.bu=[];k.fl=[];k.look=0;k.dl=.58+(k.ph%1)*.24;});
@@ -436,7 +448,7 @@ function choir(){BT=FA?.3:.48;score(T0+14);const lo=FA?2:4,hi=FA?4:10,C=[];NT.fo
   /* 재채기하는 순간에도 여럿이 고개를 젖히고 있음 */
   const X=O.slice().sort(()=>Math.random()-.5);X.forEach((k,i)=>{const a=Math.max(0,z-len());if(i<5)put(k,a,Math.min(NT.length,z+1+Math.floor(R(2))));else if(Math.random()<.35&&z-5>=0){const s=z-4+Math.floor(R(2));put(k,s,s+1+Math.floor(R(z-s)));}});
   const v=.5/Math.sqrt(Math.max(4,A.length))*.9;EV=[];
-  A.forEach(k=>NT.forEach((n,i)=>{const end=k===W?T0:T0+k.dl;if(n.s>=end-.05)return;const up=k===W&&i===z-1,tk=k.bu.some(b=>b.s<=n.s&&b.e>n.s+.01),s=up?n.s:Math.max(0,n.s+k.of),e=up?T0:Math.min(end,n.e-(n.l>1?.12:.03));
+  A.forEach(k=>NT.forEach((n,i)=>{const end=k===W?T0:T0+k.dl;if(n.s>=end-.05)return;const up=k===W&&i===z-1,tk=k.bu.some(b=>b.s<=n.s&&b.e>n.s+.01),s=up?n.s:Math.max(0,n.s+k.of),e=up?T0:Math.min(end,n.e-(n.e-n.s>.6?.12:.03));
     EV.push({t:s,k,d:e-s,v:up?.14:v*(k.pt?.85:1)*(tk?1.25:1)*(n.s>T0-.02?.45:1),up,f:n.f[k.pt]});}));}
 
 /* ---------- 진행 ---------- */
@@ -499,8 +511,8 @@ function pose(k,dt,now){let o=0,pitch=0,yaw=0,lean=0,st=1,sp=16;
       o=a<dl+.45?.34:0;
     }else if(k.on&&SG){ /* 합창: 음마다 입을 벌리고, 박자에 맞춰 다 같이 좌우로 몸을 흔듦 */
       const x=t-k.of,n=NT.find(q=>x>=q.s&&x<q.e),q=b&&t<b.e?b:null,u=q?sstep(0,1,(t-q.s)/Math.max(.7,q.d)):0;
-      if(n){const y=x-n.s,w=y<n.e-n.s-(n.l>1?.16:.09);o=w?lerp(k.am,1,u):.2;}
-      sp=FA?60:40;roll=Math.sin(Math.PI*(t-.25)/(2*BT))*.1;st=1+.02*Math.cos(2*Math.PI*(t-.25)/BT)+.05*u;yaw=Math.sin(now*.8+k.ph)*.14*(1-u);pitch=o*.1+.45*u;lean=.13*u;
+      if(n){const y=x-n.s,w=y<n.e-n.s-(n.e-n.s>.6?.16:Math.min(.09,(n.e-n.s)*.35));o=w?lerp(k.am,1,u):.2;}
+      sp=FA?60:40;roll=Math.sin(Math.PI*(t-.25)/(BT<.4&&!FA?4*BT:2*BT))*.1;st=1+.02*Math.cos(2*Math.PI*(t-.25)/(BT<.4?2*BT:BT))+.05*u;yaw=Math.sin(now*.8+k.ph)*.14*(1-u);pitch=o*.1+.45*u;lean=.13*u;
     }else if(k.on){
       if(b){ /* 아, 아, 아: 소리 하나에 입 한 번. 갈수록 크게 벌리고 고개가 젖혀짐 */
         if(t<b.e){const x=t-b.s,u=sstep(0,1,x/b.d),y=(x%b.P)/b.P,w=y<.72?1:0;o=(.5+.5*u)*b.a*(w?1:.42);pitch=(.5*u+(w?.09:-.02))*b.a;lean=.14*u;st=1+.06*u;sp=FA?70:42;}
