@@ -422,7 +422,7 @@ function view(w,cut,k){if(!E||!LAY)return;const wide=innerWidth>900||innerHeight
   if(cut||!from){from=goal.slice();V.set(goal);camT=1;}else{from=V.slice();camT=0;camD=w==='win'?.8:FA?.4:.7;}}
 let DY=0,ZO=0,DW=0;   /* 바닥 동작 때 카메라를 살짝 숙임 */
 function camera(dt){if(!wheelOn()||mode==='idle'||mode==='run'&&!shown&&t<SP.e+.05+SP.ld)DY=ZO=0;if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(0,1,camT);for(let i=0;i<9;i++)V[i]=lerp(from[i],goal[i],e);
-  const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1]+ZO*1.5,V[2]-ZO*8);c.lookAt(V[3],V[4]+DY+ZO*1.15,V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
+  const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0]+DM*.07*Math.sin(t*91),V[1]+ZO*1.5+DM*.07*Math.sin(t*77+1),V[2]-ZO*8);c.lookAt(V[3],V[4]+DY+ZO*1.15,V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
 
 /* ---------- 합창 ---------- */
 /* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=u박(기본 2)마다 화음(C 도미솔, F 파라도, G 솔시레), t=빠르기(작을수록 빠름). c가 'C4 G2'처럼 숫자가 있으면 그 박만큼. n의 r=쉼, |=남녀가 바뀜, *=다 같이. r=이 박자만큼 늦게 따라 들어오는 돌림노래, v=동시에 부르는 다른 가락(en박씩 늦게 들어옴) */
@@ -650,10 +650,10 @@ function star(q,a,dt){const k=q.k,c=SP.cr,j=SP.jp,l=SP.ld,F=-3,C=1.25;let y=1.57
   k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.head.rotation.set(-.05*up,k.yaw,0,'YXZ');
   const b=a<c?-.4-.25*sstep(0,c,a):lerp(-.2+tk*.5,1.5,up);k.arm.rotation.set(b,0,-.5*up,'ZYX');k.arm2.rotation.set(b,0,.5*up,'ZYX');k.arm.scale.z=k.arm2.scale.z=1+.45*up;}
 /* 착지한 뒤 춤: 다섯 동작 중 몇 개를 골라 네 박자씩 이어 추고 마지막에 높이 뛰며 만세. 팔 각도는 0 위, 1.57 옆, 2.8 아래 */
-const BEA=.34,ST=.4,ND=104;let DB=[];
-/* 모든 춤이 한 번씩 나온 뒤에 다시 섞음 */
-const DL=d=>d===88?12:d>=70&&d<90||d>=100?8:4,dlen=()=>SP.dn.reduce((a,d)=>a+DL(d),0),HIT={57:[.1,2.1],72:[3.8],77:[4.25],79:[3.7],81:[7.05],83:[1.75],88:[8.9],74:[1.85],76:[5.25]};   /* 70번부터는 여덟 박자짜리 개그. HIT=쿵 소리 나는 박자 */
-function dances(n){const o=[];let m=0;while(m<n){if(!DB.length)DB=[...Array(ND).keys()].filter(i=>!o.includes(i)).sort(()=>Math.random()-.5);let j=DB.length-1;while(j>0&&m+DL(DB[j])>n)j--;const d=DB.splice(j,1)[0];if(m+DL(d)>n&&m)break;o.push(d);m+=DL(d);}return o;}
+const BEA=.34,ST=.4,ND=105;
+/* 매번 전체에서 똑같은 확률로 고름. 한 번 추는 동안에만 같은 춤이 겹치지 않음 */
+const DL=d=>d===88?12:d>=70&&d<90||d>=100?8:4,dlen=()=>SP.dn.reduce((a,d)=>a+DL(d),0),HIT={57:[.1,2.1],72:[3.8],77:[4.25],79:[3.7],81:[7.05],83:[1.75],88:[8.9],104:[1.62],74:[1.85],76:[5.25]};   /* 70번부터는 여덟 박자짜리 개그. HIT=쿵 소리 나는 박자 */
+function dances(n){const o=[];let m=0;while(m<n){const d=fair(ND);if(o.includes(d))continue;o.push(d);m+=DL(d);}return o;}
 /* 팔이 머리나 몸을 뚫지 않게: 위로 들면 바깥으로 벌리고, 아래로 내리면 몸통 옆으로 뺌 */
 const clr=(f,r)=>{const s=Math.sin(f);return s>0?Math.max(r,.52*sstep(.05,.6,s)):Math.min(r,lerp(1.2,-.14,sstep(.12,.4,-s)));};
 const near=(a,b,g)=>{const d=b-a;return a+(d-Math.round(d/(2*Math.PI))*2*Math.PI)*g;};
@@ -818,6 +818,11 @@ function dance(q,b,F,dt){const k=q.k,n=dlen();let p=(b-ST)/BEA,d=-1;if(p>=0&&p<n
     else{const v=u-7;zz=-2.5*(1-sstep(.45,1,v));y+=1*Math.sin(Math.PI*clamp(v/.85,0,1));R1=L1=.55;o=.8;}}                                                                                                                                 /* 하이파이브 줄 */
   else if(d===102){const u=p,m=sstep(0,.55,u)*(1-sstep(7.55,8,u));zo=1.6;gr=1;zz=-3*m;if(u>1&&u<7){y+=.75*Math.abs(Math.sin(Math.PI*u));ry=2*Math.PI*sstep(3.6,5.4,u);R1=L1=.58+.12*Math.sin(u*12);aR=aL=.95;l1=.3*Math.sin(Math.PI*u);l2=-l1;o=.45;}else{R1=L1=1.3;aR=aL=1.1;o=.3;}}   /* 손잡고 빙글빙글 */
   else if(d===103){const u=p;zo=1.9;gr=1;const M=crew(u);x=M.x;y+=M.y;ry=M.ry;ro=M.ro;R1=M.R;L1=M.L;fR=M.fR;fL=M.fL;l1=M.l1;l2=M.l2;o=M.o;aR=aL=.9;sy=M.sy;}                                                                          /* 단체 춤 */
+  else if(d===104){const u=p,kn=sstep(1.2,1.62,u)*(1-sstep(7.1,7.7,u)),bm=sstep(2.5,2.62,u)*(1-sstep(6.15,6.5,u)),q3=Math.sin(u*83),q4=Math.sin(u*61+1);zo=.5+.75*sstep(1.6,2.6,u)*(1-sstep(6.6,7.4,u));l1=l2=-1.45*kn;y-=.72*kn;
+    if(u<1.3){const m=sstep(0,.5,u);px=-.3*m;hp=-.35*m;ro=.07*q4*m;x=.05*q3*m;fR=fL=lerp(1.4,.75,m);R1=L1=.45;o=.1;}
+    else if(u<2.5){const m=sstep(1.7,2.45,u);px=-.3+.1*m;hp=-.35-.1*m;R1=L1=lerp(.9,2.1,m);fR=fL=1.3;o=.05;x=.03*q3;}
+    else if(u<6.3){const g9=Math.exp(-(u-2.5)*4);px=.3+.14*g9+.015*q3;hp=.2+.02*q4;o=.5;jw=.34;es=1.2;R1=L1=1.32+.04*q3-.2*g9;fR=fL=1.45;aR=aL=1.55;x=.035*q3;ro=.03*Math.sin(u*2.1);}
+    else{const v=u-6.3;px=-.32*sstep(0,.4,v)*(1-sstep(.9,1.5,v));hp=-.3*sstep(0,.4,v)*(1-sstep(.9,1.5,v));R1=L1=lerp(1.3,2.5,sstep(0,.5,v));o=.3+.12*Math.sin(v*12);}DIM=bm;}                                             /* 하늘로 빔 */
   else{const c=b-ST-n*BEA;if(c<.5){const u=c/.5;y+=4*.5*u*(1-u);R1=L1=.3;l1=.5*Math.sin(Math.PI*u);l2=-l1;o=.9;}                            /* 마지막 점프 */
     else{const g=c-.5,m=sstep(.5,1.3,g);sy=1-.25*Math.exp(-g*7)*Math.cos(g*19);R1=.5+.3*Math.sin(g*7)*Math.max(.35,1-g/4);L1=lerp(.5,2.55,m);ro=.05*Math.sin(g*3.5)*m;o=g<.9?.7:.08;}}
   const g=1-Math.exp(-dt*24);q.ar=near(q.ar,R1,g);q.al=near(q.al,L1,g);if(q.fr==null)q.fr=q.fl=1.4;q.fr=near(q.fr,fR,g);q.fl=near(q.fl,fL,g);q.px=lerp(q.px||0,px,g);q.hp=lerp(q.hp||0,hp,g);q.lw=lerp(q.lw||0,lw,g);q.ry=near(q.ry||0,ry,d===2?1:g);k.roll=lerp(k.roll||0,ro,g);q.hr=lerp(q.hr||0,hr,g);q.hy=lerp(q.hy||0,hy,g);q.x=lerp(q.x||0,x,g);k.o=lerp(k.o,o,g);k.up=1;k.yaw=k.pitch=0;
@@ -834,6 +839,10 @@ function dance(q,b,F,dt){const k=q.k,n=dlen();let p=(b-ST)/BEA,d=-1;if(p>=0&&p<n
   k.lg[0].rotation.set((q.g0=lerp(q.g0||0,l1,g))-q.px,0,lz-k.roll*.6+q.lw);k.lg[1].rotation.set((q.g1=lerp(q.g1||0,l2,g))-q.px,0,lz-k.roll*.6-q.lw-gl);
   k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2-(q.jw=lerp(q.jw||0,jw,g));k.head.rotation.set(q.hp,q.hy,q.hr,'YXZ');
   k.arm.rotation.set(q.fr,0,-(nc?q.ar:clr(q.fr,q.ar)),'ZYX');k.arm2.rotation.set(q.fl,0,(nc?q.al:clr(q.fl,q.al)),'ZYX');k.arm.scale.z=q.sr=lerp(q.sr||1.45,aR,g);k.arm2.scale.z=q.sl=lerp(q.sl||1.45,aL,g);keep(q,k,nf,dt);gag(q,k,d,p,F);}
+/* 빔이 나가는 동안 주변을 어둡게 하고 화면을 살짝 흔듦 */
+let DIM=0,DM=0,LG=null;
+function dim(dt){DM=lerp(DM,DIM,1-Math.exp(-dt*14));DIM=0;if(DM<.002&&!LG)return;if(!LG){LG=E.scene.children.filter(l=>l.isLight).map(l=>[l,l.intensity]);LG.bg=E.scene.background.clone();LG.dk=new T.Color('#8b8275');}
+  LG.forEach(([l,v])=>l.intensity=v*(1-.36*DM));E.scene.background.copy(LG.bg).lerp(LG.dk,DM);if(DM<.002){LG.forEach(([l,v])=>l.intensity=v);E.scene.background.copy(LG.bg);LG=null;DM=0;}}
 let PH=0;   /* 시상대 높이 */
 let SITY=4.1;
 /* 단체 춤 동작. 주인공과 친구들이 같은 값을 씀 */
@@ -889,6 +898,7 @@ function gag(q,k,d,u,F){if(d<70||d>=90&&d<100){if(E.pr)E.pr.visible=false;return
     {const fg=new T.Group();fg.add(bake([[.13,5,.13,0,1.9,0,'#8a6a4a'],[.26,.26,.26,0,4.5,0,'#dcae44']]));for(let i=0;i<7;i++)fg.add(bake([[.46,1.9,.08,0,0,0,'#b23a32'],[.46,.14,.1,0,-.95,0,'#dcae44']]));fg.visible=false;g.add(fg);g.flag=fg;}
     M('umb',[[.1,2.6,.1,0,.9,0,'#8a6a4a'],[3.6,.2,3.6,0,2.1,0,'#3b6ea5'],[2.7,.22,2.7,0,2.3,0,'#456fa0'],[1.6,.2,1.6,0,2.5,0,'#3b6ea5'],[.12,.3,.12,0,2.7,0,'#8a6a4a']]);
     const X=(n,ge,c)=>{const m=new T.Mesh(ge,new T.MeshLambertMaterial({color:c,flatShading:true}));m.castShadow=m.receiveShadow=true;m.visible=false;g.add(m);g[n]=m;};
+    for(const[n,c,o]of[['beam','#d23227',.86],['core','#ffd9c8',.95]]){const ge=new T.BoxGeometry(1,1,1);ge.translate(0,0,-.5);const m=new T.Mesh(ge,new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));m.renderOrder=n==='core'?3:2;m.visible=false;g.add(m);g[n]=m;}
     X('hoop',new T.TorusGeometry(1.45,.09,6,22),'#c4463a');
     for(let i=0;i<4;i++)M('st'+i,[[.42,.13,.1,0,0,0,'#f0c83c'],[.13,.42,.1,0,0,0,'#f0c83c'],[.24,.24,.12,0,0,0,'#f0c83c']]);
     for(let i=0;i<14;i++)M('du'+i,[[.5,.5,.5,0,0,0,i%2?'#f3eee2':'#e4dccb']]);}
@@ -903,7 +913,8 @@ function gag(q,k,d,u,F){if(d<70||d>=90&&d<100){if(E.pr)E.pr.visible=false;return
   /* 먼지: t0부터 st 간격으로 하나씩 피어오름 */
   const dust=(t0,t1,X,dx,up)=>{for(let i=0;i<14;i++){const T1=.9,w=(u-t0)/T1+i/14,n=Math.floor(w),a=w-n,b=u-a*T1;if(b<t0||b>t1)continue;const s=Math.sin(i*7.3+n*3.1);put('du'+i,X(b)+dx*a*(1+.4*s),.2+up*a*(1+.5*s),F-.3+.5*Math.sin(i*4.1),a*2+i,1.25*Math.sin(Math.PI*Math.min(1,a*1.02+.04))*(.7+.3*s));}};
   const burst=(t0,X,Y,r)=>{const a=(u-t0)/1.1;if(a<0||a>1)return;for(let i=0;i<14;i++){const w=i/14*Math.PI*2;put('du'+i,X+Math.cos(w)*r*(1-Math.pow(1-a,2)),Y+.3*a,F+Math.sin(w)*.7-.3,a+i,1.1*(1-a));}};
-  if(d>=100){mates(q,k,d,u,F);return;}
+  if(d>=100&&d<104){mates(q,k,d,u,F);return;}
+  if(d===104){const c=sstep(2.5,2.66,u)*(1-sstep(6.15,6.5,u));if(c>.01){const w=c*(1+.1*Math.sin(u*70)+.5*Math.exp(-(u-2.5)*5)),L=22*sstep(2.5,2.85,u);for(const[n,a]of[['beam',1],['core',.5]]){att(n,k.top,0,.43,-1.13,1);g[n].scale.set(1.15*w*a,(a===1?.5:.42)*w*a,L);}}burst(1.62,0,.15,2);burst(2.5,0,.15,4.2);return;}
   if(d===77){burst(1.2,0,.6,1.6);burst(4.25,.9,.15,2.2);burst(5.9,.3,.5,2.4);}
   else if(d===71){if(u<3.4)dust(.9,3.3,()=>0,-2.4,.7);else if(u<5)burst(3.3,0,.5,2);else dust(5.1,6.2,b=>lerp(-11,0,1-Math.pow(1-(b-5)/1.3,2.6))+.6,.8,.6);}
   else if(d===72){const w=Math.max(0,u-2.3);if(u<5)put('ban',.5+w*w*2.6+w*1.5,.02+3.6*w-2.3*w*w>0?.02+3.6*w-2.3*w*w:.02,F-.35-Math.min(1.3,w*9),-w*5,u<2.3||u<4.4?1:1-sstep(4.4,5,u));burst(3.8,.6,.2,2.1);stars(4,8);}
@@ -955,7 +966,7 @@ function wheel(dt,now){if(E&&E.pr)E.pr.visible=false;if(E&&E.hid){E.hid.forEach(
     if(run&&!set){roll=-clamp(v*.016,0,.2);yaw=clamp(-d*.34,-.6,.6);o=v>5?.12+.12*Math.sin(now*9+k.ph*3):.5*f*f;pitch=-.06*f;}
     if(win){star(q,a,dt);return;}
     if(k.g.position.z||k.bod.rotation.x||k.bod.scale.y!==1){k.g.position.set(0,1.57,0);k.bod.position.set(0,0,0);k.bod.scale.y=1;k.arm2.scale.z=1;k.lg[0].rotation.set(0,0,0);k.lg[1].rotation.set(0,0,0);k.bod.rotation.order='XYZ';k.bod.scale.set(1,1,1);k.g.scale.setScalar(1);k.lg[0].scale.y=k.lg[1].scale.y=1;k.head.scale.setScalar(1.1);k.head.position.y=1.2;k.eye.scale.setScalar(1);if(k.nk)k.nk.visible=false;q.sy=q.sx=q.hs=q.es=q.gs=q.n1=q.n2=1;q.ep=q.nk=q.bz=q.st=q.zz=q.jw=0;q.sz=1;q.hx=0;k.head.position.x=0;stone(k,0);if(k.to)k.to.scale.set(1,1,1);k.arm.position.set(.82,.84,0);k.arm2.position.set(-.82,.84,0);k.arm.scale.x=k.arm.scale.y=k.arm2.scale.x=k.arm2.scale.y=1;q.tw=q.ty=q.tR=q.tL=1;q.py=null;q.fb=0;q.x=q.hr=q.hy=q.px=q.hp=q.lw=q.ry=0;q.fr=q.fl=1.4;k.hop=k.vy=0;}
-    if(set){const b=a-SP.ld;yaw=clamp(-d*.5,-1.1,1.1);if(b>-.05&&b<CLP)cl=1;o=b<CLP?(b<0&&a>SP.cr?.5:.3):0;if(b>ST&&b<ST+dlen()*BEA)roll=.07*Math.sin(Math.PI*(b-ST)/BEA);}
+    if(set){const b=a-SP.ld;yaw=clamp(-d*.5,-1.1,1.1);if(b>-.05&&b<CLP)cl=1;o=b<CLP?(b<0&&a>SP.cr?.5:.3):0;if(b>ST&&b<ST+dlen()*BEA)roll=.07*Math.sin(Math.PI*(b-ST)/BEA);if(DM>.25){o=.55;pitch=.34;yaw*=.5;cl=0;}}
     const g=1-Math.exp(-dt*14);k.o=lerp(k.o,o,1-Math.exp(-dt*26));k.yaw=lerp(k.yaw,yaw,g);k.pitch=lerp(k.pitch,pitch,g);k.roll=lerp(k.roll||0,roll,g);k.up=lerp(k.up||0,up,g);
     if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
     k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.eye.position.x=0;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(0,0,k.roll);k.bod.position.y=k.hop;{/* 몸이 기울어도 손은 단상 위에 붙어 있게 팔 각도를 맞춤 */const ht=x=>-Math.asin(clamp((.4+x*Math.sin(k.roll))/1.02,0,.8));
@@ -1062,7 +1073,7 @@ function reveal(){const p=W.p;if(!S.done.includes(p.name))S.done.push(p.name);S.
   fitName();sfx.show();}
 let last=0;
 function loop(now){requestAnimationFrame(loop);const real=Math.min(.3,(now-last)/1000||0);last=now;if(!E||!LAY)return;frame(Math.min(.05,real),now/1000,real);}
-function frame(dt,now,real){step(real||dt,!!real&&mode==='run');if(wheelOn())wheel(dt,now);else kids.forEach(k=>{if(k.g.visible)pose(k,dt,now);});parts(dt);camera(dt);E.ren.render(E.scene,E.cam);}
+function frame(dt,now,real){step(real||dt,!!real&&mode==='run');if(wheelOn())wheel(dt,now);else kids.forEach(k=>{if(k.g.visible)pose(k,dt,now);});parts(dt);dim(dt);camera(dt);E.ren.render(E.scene,E.cam);}
 
 /* ---------- 화면 ---------- */
 function renderStart(){const A=roster().length,P=people().length,D=people().filter(p=>S.done.includes(p.name)).length;
