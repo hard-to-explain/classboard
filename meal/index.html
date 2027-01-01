@@ -132,7 +132,22 @@ footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var
   .mon b{font-size:12px;line-height:1.15;margin-bottom:1px}
   .mon li{line-height:1.2;padding:0;letter-spacing:-.05em}
 }
-@media(min-width:640px) and (max-width:899px){.mon ul{columns:2;column-gap:4px}.mon li{break-inside:avoid}}
+/* 칸 높이는 모두 같게, 넘치면 접음 */
+.mon{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)!important}
+.mon .col{overflow:hidden}.mon i{float:right;font-style:normal;font-weight:500;font-size:max(10.5px,.8em)}
+@media(min-width:561px){.mo #app{max-width:1800px}}
+@media(min-width:561px) and (max-width:899px) and (orientation:landscape){.mon ul{columns:2;column-gap:4px}.mon li{break-inside:avoid}}
+@media(min-width:561px) and (orientation:portrait){.mon .col,.mon .col.today{padding:6px 5px 4px 7px}.mon b{font-size:15px;margin-bottom:3px}.mon li{line-height:1.27;letter-spacing:-.03em}}
+@media(min-width:900px) and (orientation:landscape){.mon ul{columns:2;column-gap:8px}.mon li{break-inside:avoid}}
+@media(min-width:900px){.mo nav{margin-top:-44px;align-self:center}.mo main{padding-top:4px}}
+@media(min-width:900px) and (max-height:760px){.wd{font-size:14px;padding-bottom:3px}.mon .col,.mon .col.today{padding:4px 6px 3px 8px}.mon b{font-size:13px;line-height:1.2;margin-bottom:1px}.mon li{padding:0;line-height:1.25;letter-spacing:-.04em}}
+/* 넓은 화면: 한 주 보기도 한 화면에 */
+@media(min-width:900px){
+  body:not(.big):not(.mo) #app{height:100vh;height:100dvh}
+  body:not(.big):not(.mo) #view{min-height:0}
+  body:not(.big):not(.mo) main{min-height:0;overflow-y:auto}
+  body:not(.big):not(.mo) li{font-size:var(--df,20px)}
+}
 /* 폰: 하루 보기도 한 화면에 */
 @media(max-width:899px){
   body:not(.big):not(.mo) #app{height:100vh;height:100dvh}
@@ -158,6 +173,7 @@ footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var
   </section>
 </div>
 <script>
+const VER='20270101-2';
 const $=s=>document.getElementById(s),API='https://open.neis.go.kr/hub/';
 const AL=['','난류','우유','메밀','땅콩','대두','밀','고등어','게','새우','돼지고기','복숭아','토마토','아황산류','호두','닭고기','쇠고기','오징어','조개류','잣'];
 const WD='일월화수목금토';
@@ -203,18 +219,18 @@ function month(){const t=key(new Date()),L=weeks(sel),st=L.map(m=>state[key(m)])
   $('ttl').textContent=(wide.matches||sel.getFullYear()!==new Date().getFullYear()?sel.getFullYear()+(wide.matches?'년 ':'. '):'')+(sel.getMonth()+1)+(wide.matches||sel.getFullYear()===new Date().getFullYear()?'월':'');$('ttl').className='';
   const cells=L.flatMap(m=>[0,1,2,3,4].map(i=>{const d=day(m,i);if(!same(d,sel))return'<div class="col"></div>';
     const x=(cache[key(m)]||{})[key(d)];if(x)any=true;
-    return`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${x?` role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 크게 보기"`:''}><b>${d.getDate()}</b>${x?`<ul>${x.i.map(y=>`<li>${esc(wide.matches?y[0]:y[0].replace(/\([^)]*\)$/,'')||y[0])}</li>`).join('')}</ul>`:''}</div>`})).join('');
+    return`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${x?` role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 크게 보기"`:''}><b>${d.getDate()}</b>${x?`<ul>${x.i.map(y=>`<li>${esc(innerWidth>=1200?y[0]:y[0].replace(/^\([^)]*\)\s*|\([^)]*\)$/g,x=>/주의|알레/.test(x)?x:'')||y[0])}</li>`).join('')}</ul>`:''}</div>`})).join('');
   $('m').innerHTML=`<div class="wd">${[...'월화수목금'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mon">${cells}</div>`;
   $('st').innerHTML=st.includes('busy')?(any?'':'불러오는 중'):st.includes('err')?'불러오기 실패 <button id="re" style="margin-left:8px;text-decoration:underline">다시 시도</button>':any?'':'급식 없음';fitMonth()}
 /* 칸이 넘칠 때 먼저 접는 메뉴: 우유 → 김치 → 기본 밥 → 뒤쪽 메뉴 */
-const PL=[/우유$/,/김치$|깍두기$/,/^(흰|쌀|백미|보리|차조|조|기장|수수|현미|흑미|찹쌀|율무|귀리|콩|검정콩|완두콩|.*잡곡|.*쌀|오곡)밥$/];
+const PL=[/우유$/,/김치$|깍두기$/,/^(흰|쌀|백미|보리|차조|조|기장|수수|현미|흑미|찹쌀|율무|귀리|콩|검정콩|완두콩|.*잡곡|.*쌀|오곡|.*현미|.*곡물)밥$/,/^단무지$/];
 function fitMonth(){const m=$('m'),W=wide.matches,C=[...m.querySelectorAll('.mon .col')],over=c=>c.scrollHeight>c.clientHeight+1;
-  let a=W?11:10.5,b=W?Math.min(20,Math.max(14,innerWidth*.0095)):13;
-  const ok=v=>{m.style.setProperty('--mf',v+'px');return W?m.scrollHeight<=m.clientHeight:!C.some(over)};
+  let a=innerWidth>=1200?12:innerWidth>560?11.5:10.5,b=Math.min(20,Math.max(13,innerWidth*(W?.0115:.021)));
+  const ok=v=>{m.style.setProperty('--mf',v+'px');return!C.some(over)};
   if(ok(b))return;while(b-a>.2){const c=(a+b)/2;if(ok(c))a=c;else b=c}ok(a);
-  if(!W)C.filter(over).forEach(c=>{const tag=document.createElement('i');c.querySelector('b').append(tag);let n=0;
-    while(over(c)){const L=[...c.querySelectorAll('li')];if(L.length<2)break;let x;for(const q of PL)if(x=L.find(e=>q.test(e.textContent)))break;(x||L[L.length-1]).remove();tag.textContent='+'+ ++n}})}
-function fitDay(){const m=$('m');if(wide.matches)return;let a=15,b=Math.min(32,Math.max(25,innerWidth*.072));const ok=v=>{m.style.setProperty('--df',v+'px');return m.scrollHeight<=m.clientHeight};
+  C.filter(over).forEach(c=>{const tag=document.createElement('i');c.querySelector('b').append(tag);let n=0;
+    while(over(c)){const L=[...c.querySelectorAll('li')];if(L.length<2)break;let x;for(const q of PL)if(x=L.find(e=>q.test(e.textContent.replace(/\([^)]*\)/g,''))))break;(x||L[L.length-1]).remove();tag.textContent='+'+ ++n}})}
+function fitDay(){const m=$('m');let a=13,b=wide.matches?Math.min(27,Math.max(19,innerWidth*.017)):Math.min(32,Math.max(25,innerWidth*.072));const ok=v=>{m.style.setProperty('--df',v+'px');return m.scrollHeight<=m.clientHeight};
   if(ok(b))return;while(b-a>.3){const c=(a+b)/2;if(ok(c))a=c;else b=c}ok(a)}
 
 const wide=matchMedia('(min-width:900px)');
@@ -268,6 +284,10 @@ $('m').addEventListener('touchend',e=>{if(tx===null||wide.matches&&!big)return;c
 /* 다시 열거나 날이 바뀌면 새로 확인 */
 function wake(){if(document.hidden||!sch||$('view').hidden)return;const t=key(new Date());if(t!==opened){opened=t;sel=base()}state={};need().forEach(load)}
 document.addEventListener('visibilitychange',wake);setInterval(()=>{if(key(new Date())!==opened)wake()},60000);
+
+/* 새 버전이 올라왔으면 한 번 새로고침 */
+fetch(location.href.split('#')[0],{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{const v=(t.match(/const VER='([^']+)'/)||[])[1];
+  if(v&&v!==VER&&sessionStorage.getItem('meal-ver')!==v){sessionStorage.setItem('meal-ver',v);location.reload()}}).catch(()=>{});
 
 /* 학교: 주소 → 전에 고른 학교 → 같은 기기의 우리 반 보드 */
 const u=new URLSearchParams(location.search),bd=LS.get('kb-board-cache')||{},bl=LS.get('class-board-v1')||{};
