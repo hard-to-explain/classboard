@@ -86,6 +86,34 @@ footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var
 .big li{font-size:1em;line-height:1.3;padding:.1em 0;white-space:nowrap}
 .big li small{font-size:.42em}
 .big .msg{font-size:clamp(28px,6vmin,64px)}
+/* 한 달 보기 */
+.hr{display:flex;align-items:center;gap:14px}
+#seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+#seg button{min-height:38px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+#seg [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.big #seg{display:none}
+.mo #days,.mo #alg{display:none}.mo #ttl{display:block;color:var(--ink);font-weight:650}
+.mo nav{justify-content:space-between}.mo nav>button{height:44px}
+.mo footer{border:0;justify-content:flex-end;min-height:44px}
+.mo main{display:flex;flex-direction:column;padding:10px 0 0;margin:0 -12px}
+.wd,.mon{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.wd{font-size:13px;font-weight:600;color:var(--sub);text-align:center;padding-bottom:6px}
+.mon{flex:1;grid-auto-rows:minmax(64px,auto);border-top:1px solid var(--line)}
+.mon .col,.mon .col.today{padding:5px 3px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;min-width:0}
+.mon .col+.col:not(:nth-child(5n+1)){border-left:1px solid var(--line)}
+.mon .col.today{background:var(--soft)}
+.mon b{display:block;font-size:13px;font-weight:650;color:var(--sub);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.mon .today b{color:var(--ac)}
+.mon li{font-size:11.5px;font-weight:500;line-height:1.3;padding:1px 0;letter-spacing:-.03em;word-break:break-all}
+@media(min-width:900px){
+  .mo #app{max-width:1800px}.mo main{margin:0}.mo nav{justify-content:center;gap:16px}
+  .wd{font-size:16px}.mon{grid-auto-rows:minmax(min-content,1fr)}
+  .mon .col,.mon .col.today{padding:8px 12px 10px}.mon b{font-size:16px}
+  .mon li{font-size:clamp(14px,.95vw,20px);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+}
+.mon .col.today+.col{border-color:var(--line)}
+/* 넓으면 메뉴를 두 줄로 나눠 한 달이 한 화면에 */
+@media(min-width:1200px){.mon ul{columns:2;column-gap:8px}.mon li{break-inside:avoid}.mo footer{min-height:0}.mo footer:not(:has(#st:not(:empty))){display:none}}
 </style>
 </head>
 <body>
@@ -96,7 +124,7 @@ footer{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var
     <p id="perr" role="status"></p><div id="res"></div>
   </section>
   <section id="view" hidden>
-    <header><button id="school" aria-label="학교 변경"></button><button id="now">오늘</button></header>
+    <header><button id="school" aria-label="학교 변경"></button><div class="hr"><button id="now">오늘</button><div id="seg"><button id="v1" aria-pressed="true">하루</button><button id="v2" aria-pressed="false">한 달</button></div></div></header>
     <nav><button id="prev" aria-label="이전 주"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="days"></div><div id="ttl"></div><button id="next" aria-label="다음 주"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
     <main id="m" aria-live="polite"></main>
     <footer><button id="alg" role="switch"><i></i>알레르기 표시</button><span id="st" role="status"></span></footer>
@@ -112,9 +140,14 @@ const day=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const key=d=>''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 /* 주말이면 다음 월요일 */
 const base=()=>{const t=day(new Date()),w=t.getDay();return w===6?day(t,2):w===0?day(t,1):t};
+/* 그 달 평일이 들어 있는 주의 월요일들 */
+const first=d=>{const f=new Date(d.getFullYear(),d.getMonth(),1),w=f.getDay();return w===6?day(f,2):w===0?day(f,1):f};
+const weeks=d=>{const L=[],e=new Date(d.getFullYear(),d.getMonth()+1,0);for(let m=mon(first(d));m<=e;m=day(m,7))L.push(m);return L};
+const need=()=>mo&&!big?weeks(sel):[mon(sel)];
+const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth();
 const mon=d=>day(d,1-d.getDay());
 
-let big=false,sch=null,sel=base(),alg=!!LS.get('meal-alg'),cache={},state={},opened=key(new Date());
+let big=false,mo=false,sch=null,sel=base(),alg=!!LS.get('meal-alg'),cache={},state={},opened=key(new Date());
 
 async function neis(path,p){
   const r=await fetch(API+path+'?'+new URLSearchParams({Type:'json',pIndex:1,pSize:5,...p}),{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
@@ -129,7 +162,7 @@ function parse(r){return{c:String(r.CAL_INFO||'').replace(/\s*kcal/i,''),i:Strin
 async function load(m){const w=key(m),s=sch;if(state[w]==='busy')return;state[w]='busy';render();
   try{const {row}=await neis('mealServiceDietInfo',{ATPT_OFCDC_SC_CODE:s.a,SD_SCHUL_CODE:s.s,MMEAL_SC_CODE:2,MLSV_FROM_YMD:w,MLSV_TO_YMD:key(day(m,4))});
     if(s!==sch)return;const o={};row.forEach(r=>o[r.MLSV_YMD]=parse(r));cache[w]=o;state[w]='ok';
-    const ks=Object.keys(cache).sort().slice(-8);cache=Object.fromEntries(ks.concat(w).map(k=>[k,cache[k]]));LS.set('meal-cache',{s:s.s,d:cache})}
+    const ks=Object.keys(cache).sort().slice(-12);LS.set('meal-cache',{s:s.s,d:Object.fromEntries(ks.map(k=>[k,cache[k]]))})}
   catch(e){if(s!==sch)return;state[w]='err'}
   render()}
 
@@ -137,16 +170,28 @@ function body(d,W,w){const x=W&&W[key(d)];
   if(x)return`<ul>${x.i.map(([n,a])=>`<li>${esc(n)}${alg&&a.length?`<small>${a.join(', ')}</small>`:''}</li>`).join('')}</ul>${x.c?`<p class="cal">${esc(x.c)} kcal</p>`:''}`;
   return`<p class="msg">${W?'급식 없음':state[w]==='err'?'불러오기 실패':'불러오는 중'}</p>`}
 
+function month(){const t=key(new Date()),L=weeks(sel),st=L.map(m=>state[key(m)]);let any=false;
+  $('now').textContent='오늘';$('now').hidden=same(sel,base());$('school').textContent=sch.n;
+  $('prev').setAttribute('aria-label','이전 달');$('next').setAttribute('aria-label','다음 달');
+  $('ttl').textContent=`${sel.getFullYear()}년 ${sel.getMonth()+1}월`;$('ttl').className='';
+  const cells=L.flatMap(m=>[0,1,2,3,4].map(i=>{const d=day(m,i);if(!same(d,sel))return'<div class="col"></div>';
+    const x=(cache[key(m)]||{})[key(d)];if(x)any=true;
+    return`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${x?` role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 크게 보기"`:''}><b>${d.getDate()}</b>${x?`<ul>${x.i.map(y=>`<li>${esc(y[0])}</li>`).join('')}</ul>`:''}</div>`})).join('');
+  $('m').innerHTML=`<div class="wd">${[...'월화수목금'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mon">${cells}</div>`;
+  $('st').innerHTML=st.includes('busy')?(any?'':'불러오는 중'):st.includes('err')?'불러오기 실패 <button id="re" style="margin-left:8px;text-decoration:underline">다시 시도</button>':any?'':'급식 없음'}
+
 const wide=matchMedia('(min-width:900px)');
-function render(){if(!sch)return;const m=mon(sel),w=key(m),W=cache[w],t=key(new Date());
+function render(){if(!sch)return;const B=document.body.classList;B.toggle('big',big);B.toggle('mo',mo&&!big);
+  $('v1').textContent=wide.matches?'한 주':'하루';$('v1').setAttribute('aria-pressed',!mo);$('v2').setAttribute('aria-pressed',mo);
+  if(mo&&!big)return month();
+  const m=mon(sel),w=key(m),W=cache[w],t=key(new Date());
   $('school').textContent=sch.n;$('alg').setAttribute('aria-checked',alg);
   $('now').textContent=big?(wide.matches?'한 주 보기':'닫기'):'오늘';$('now').hidden=big?false:wide.matches?w===key(mon(base())):key(sel)===key(base());
   const D=[0,1,2,3,4].map(i=>day(m,i));
   $('days').innerHTML=D.map((d,i)=>`<button data-i="${i}" ${key(d)===key(sel)?'aria-current="date"':''} class="${key(d)===key(sel)?'on ':''}${key(d)===t?'today ':''}${W&&!W[key(d)]?'none':''}">${WD[d.getDay()]}<b>${d.getDate()}</b></button>`).join('');
-  document.body.classList.toggle('big',big);
   $('prev').setAttribute('aria-label',big?'이전 날':'이전 주');$('next').setAttribute('aria-label',big?'다음 날':'다음 주');
   const nm=d=>`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;$('ttl').textContent=nm(sel);$('ttl').className=key(sel)===t?'today':'';
-  $('m').innerHTML=(wide.matches&&!big?D:[sel]).map(d=>`<div class="col${key(d)===t?' today':''}" data-k="${d.getDay()-1}"${big||W&&W[key(d)]?` role="button" tabindex="0" aria-label="${nm(d)} ${big?'작게':'크게'} 보기"`:''}><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2>${body(d,W,w)}</div>`).join('');
+  $('m').innerHTML=(wide.matches&&!big?D:[sel]).map(d=>`<div class="col${key(d)===t?' today':''}" data-d="${+d}"${big||W&&W[key(d)]?` role="button" tabindex="0" aria-label="${nm(d)} ${big?'작게':'크게'} 보기"`:''}><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2>${body(d,W,w)}</div>`).join('');
   if(big)fit();
   $('st').innerHTML=state[w]==='err'?'<button id="re">다시 시도</button>':''}
 /* 화면에 꽉 차는 글자 크기 찾기 */
@@ -155,12 +200,14 @@ function fit(){const m=$('m'),u=m.querySelector('ul');if(!u)return;let a=14,b=22
   u.style.fontSize=a+'px'}
 function zoom(on){if(on===big)return;if(!on&&history.state&&history.state.big){history.back();return}
   if(on)history.pushState({big:1},'');big=on;render()}
-addEventListener('popstate',()=>{if(big){big=false;render()}});
+addEventListener('popstate',()=>{if(big){big=false;go(sel)}});
 addEventListener('resize',()=>{if(big&&sch)fit()});document.fonts.ready.then(()=>{if(big)fit()});
 addEventListener('keydown',e=>{if($('view').hidden)return;if(e.key==='Escape')zoom(false);else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='ArrowRight')$('next').click()});
-function tap(e){const c=e.target.closest('.col[role=button]');if(!c)return;if(!big)sel=day(mon(sel),+c.dataset.k);zoom(!big)}
+function tap(e){const c=e.target.closest('.col[role=button]');if(!c)return;if(!big)sel=new Date(+c.dataset.d);zoom(!big)}
 $('m').addEventListener('click',tap);$('m').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}});
-function go(d){sel=d;const m=mon(d);if(state[key(m)]!=='ok')load(m);else render()}
+function go(d){sel=d;render();need().filter(m=>state[key(m)]!=='ok').forEach(load)}
+const turn=n=>{const d=first(new Date(sel.getFullYear(),sel.getMonth()+n,1));go(same(d,base())?base():d)};
+function view(m){if(mo===m)return;mo=m;if(!m&&same(sel,base()))sel=base();go(sel)}
 const step=n=>{let d=day(sel,n);if(d.getDay()===6)d=day(d,2);if(d.getDay()===0)d=day(d,-2);go(d)};
 
 function setSch(s){sch=s;state={};const c=LS.get('meal-cache');cache=c&&c.s===s.s?c.d:{};LS.set('meal-school',s);
@@ -173,15 +220,16 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=$('q').value.trim();if(!v)r
     row.forEach(r=>{const b=document.createElement('button');b.innerHTML=esc(r.SCHUL_NM)+`<small>${esc(r.ORG_RDNMA||r.LCTN_SC_NM||'')}</small>`;b.onclick=()=>setSch({a:r.ATPT_OFCDC_SC_CODE,s:r.SD_SCHUL_CODE,n:r.SCHUL_NM});$('res').append(b)})}
   catch(e){$('perr').textContent='나이스 연결 실패'}};
 
-$('school').onclick=()=>{big=false;document.body.classList.remove('big');openPick()};$('now').onclick=()=>big?zoom(false):go(base());
-$('prev').onclick=()=>big?step(-1):go(day(sel,-7));$('next').onclick=()=>big?step(1):go(day(sel,7));
+$('school').onclick=()=>{big=false;document.body.className='';openPick()};$('now').onclick=()=>big?zoom(false):go(base());
+$('prev').onclick=()=>big?step(-1):mo?turn(-1):go(day(sel,-7));$('next').onclick=()=>big?step(1):mo?turn(1):go(day(sel,7));
+$('v1').onclick=()=>view(false);$('v2').onclick=()=>view(true);
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)go(day(mon(sel),+b.dataset.i))};
 $('alg').onclick=()=>{alg=!alg;LS.set('meal-alg',alg);render()};
-$('st').onclick=()=>load(mon(sel));wide.onchange=render;
+$('st').onclick=()=>need().filter(m=>state[key(m)]==='err').forEach(load);wide.onchange=render;
 let tx=null,ty=0;$('m').addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
-$('m').addEventListener('touchend',e=>{if(tx===null||wide.matches&&!big)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))step(x<0?1:-1)},{passive:true});
+$('m').addEventListener('touchend',e=>{if(tx===null||wide.matches&&!big)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))mo&&!big?turn(x<0?1:-1):step(x<0?1:-1)},{passive:true});
 /* 다시 열거나 날이 바뀌면 새로 확인 */
-function wake(){if(document.hidden||!sch||$('view').hidden)return;const t=key(new Date());if(t!==opened){opened=t;sel=base()}state={};load(mon(sel))}
+function wake(){if(document.hidden||!sch||$('view').hidden)return;const t=key(new Date());if(t!==opened){opened=t;sel=base()}state={};need().forEach(load)}
 document.addEventListener('visibilitychange',wake);setInterval(()=>{if(key(new Date())!==opened)wake()},60000);
 
 /* 학교: 주소 → 전에 고른 학교 → 같은 기기의 우리 반 보드 */
