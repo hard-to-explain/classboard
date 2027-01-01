@@ -420,8 +420,9 @@ function close(k){const p=k.g.position,nr=innerWidth<innerHeight?1.35:1;return[p
 function view(w,cut,k){if(!E||!LAY)return;const wide=innerWidth>900||innerHeight<=520&&innerWidth>innerHeight;
   goal=wheelOn()?wview(w):w==='win'?close(k):w==='home'&&wide?fit(innerHeight<=520?-.02:-.27,.97,-.93,.88):fit(-.95,.95,w==='home'?-.2:-.94,.9);
   if(cut||!from){from=goal.slice();V.set(goal);camT=1;}else{from=V.slice();camT=0;camD=w==='win'?.8:FA?.4:.7;}}
-function camera(dt){if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(0,1,camT);for(let i=0;i<9;i++)V[i]=lerp(from[i],goal[i],e);
-  const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4],V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
+let DY=0;   /* 바닥 동작 때 카메라를 살짝 숙임 */
+function camera(dt){if(!wheelOn()||mode==='idle')DY=0;if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(0,1,camT);for(let i=0;i<9;i++)V[i]=lerp(from[i],goal[i],e);
+  const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4]+DY,V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
 
 /* ---------- 합창 ---------- */
 /* 오래된 동요만. k=도의 높이, n=[도에서 몇 반음, 몇 박], c=u박(기본 2)마다 화음(C 도미솔, F 파라도, G 솔시레), t=빠르기(작을수록 빠름). c가 'C4 G2'처럼 숫자가 있으면 그 박만큼. n의 r=쉼, |=남녀가 바뀜, *=다 같이. r=이 박자만큼 늦게 따라 들어오는 돌림노래, v=동시에 부르는 다른 가락(en박씩 늦게 들어옴) */
@@ -604,7 +605,7 @@ function scene(){if(!E||!LAY||!E.room)return;const w=wheelOn();if(w)buildWheel()
   else{const hw=LAY.cols*SX/2+2.6,cz=(LAY.rows-1)*SZ/2,r=Math.max(hw,cz+2.3)+5;u.position.set(-13,20,cz-13);u.target.position.set(0,0,cz);c.left=-r;c.right=r;c.top=r;c.bottom=-r;}c.updateProjectionMatrix();}
 function wview(w){const z=-(WL?WL.R:6),pt=innerWidth<innerHeight,wide=innerWidth>900||innerHeight<=520&&innerWidth>innerHeight,as=innerWidth/innerHeight,d=pt?clamp(8.5/(.61*as),15,29):w==='home'&&wide?18.5:15;
   if(w==='fly')return[0,6.2,z-(pt?clamp(9.5/(.61*as),18,30):20),0,4.9,z-1,0,0,38];
-  if(w==='win')return[0,5.6,z-(pt?clamp(7/(.7*as),12,19)+8:20.6),0,3.05,z-4,0,.215,pt?40:36];
+  if(w==='win')return[0,5.6,z-(pt?clamp(7/(.7*as),12,19)+9.4:22),0,2.8,z-4,0,.215,pt?40:36];
   return[0,6.4,z-d,0,4.3,z,w==='home'&&wide?(innerHeight<=520?-.23:-.18):0,w==='home'&&!wide?.2:0,34];}
 /* 돌림판을 실제처럼 계산함. 처음에 v0까지 밀어 준 뒤로는 마찰(b,c)로 느려지고, 핀마다 화살표를 휘게 하느라 힘(E)을 씀.
    꼭대기까지 밀 힘이 남으면 넘어가고, 모자라면 휘었던 화살표가 펴지면서 판을 되밀어 냄. 위치 단위는 칸, 1/120초마다 기록 */
@@ -649,15 +650,22 @@ function star(q,a,dt){const k=q.k,c=SP.cr,j=SP.jp,l=SP.ld,F=-2.75,C=1.25;let y=1
   k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.head.rotation.set(-.05*up,k.yaw,0,'YXZ');
   const b=a<c?-.4-.25*sstep(0,c,a):lerp(-.2+tk*.5,1.5,up);k.arm.rotation.set(b,0,-.5*up,'ZYX');k.arm2.rotation.set(b,0,.5*up,'ZYX');k.arm.scale.z=k.arm2.scale.z=1+.45*up;}
 /* 착지한 뒤 춤: 다섯 동작 중 몇 개를 골라 네 박자씩 이어 추고 마지막에 높이 뛰며 만세. 팔 각도는 0 위, 1.57 옆, 2.8 아래 */
-const BEA=.34,ST=.4,ND=34;let DB=[];
+const BEA=.34,ST=.4,ND=54;let DB=[];
 /* 모든 춤이 한 번씩 나온 뒤에 다시 섞음 */
 function dances(n){const o=[];while(o.length<n){if(!DB.length)DB=[...Array(ND).keys()].filter(i=>!o.includes(i)).sort(()=>Math.random()-.5);o.push(DB.pop());}return o;}
 /* 팔이 머리나 몸을 뚫지 않게: 위로 들면 바깥으로 벌리고, 아래로 내리면 몸통 옆으로 뺌 */
 const clr=(f,r)=>{const s=Math.sin(f);return s>0?Math.max(r,.52*sstep(.05,.6,s)):Math.min(r,lerp(1.2,-.14,sstep(.12,.4,-s)));};
 const near=(a,b,g)=>{const d=b-a;return a+(d-Math.round(d/(2*Math.PI))*2*Math.PI)*g;};
+/* 바닥 동작: fl=[도는 각, 눕는 각, 몸통 축으로 구르는 각, 가로, 높이, 앞뒤]. 서 있는 자세와 부드럽게 이어 줌 */
+let Q0,Q1,Q2,V0;
+function floor(q,k,fl,dt){if(!Q0){Q0=new T.Quaternion();Q1=new T.Quaternion();Q2=new T.Quaternion();V0=new T.Vector3();}
+  q.fb=lerp(q.fb||0,fl?1:0,1-Math.exp(-dt*15));DY=lerp(DY,fl?-.95:0,1-Math.exp(-dt*6));if(fl)q.fv=fl;if(!q.fv||q.fb<.004){q.fb=0;return;}const v=q.fv,B=k.bod,C=1.25;
+  Q1.setFromEuler(new T.Euler(v[1],v[0],0,'YXZ'));Q2.setFromEuler(new T.Euler(0,v[2],0));Q1.multiply(Q2);
+  V0.set(0,C,0).applyQuaternion(B.quaternion).add(B.position);const x=lerp(V0.x,v[3],q.fb),y=lerp(V0.y,v[4],q.fb),z=lerp(V0.z,v[5],q.fb);
+  Q0.copy(B.quaternion);T.Quaternion.slerp(Q0,Q1,B.quaternion,q.fb);V0.set(0,C,0).applyQuaternion(B.quaternion);B.position.set(x-V0.x,y-V0.y,z-V0.z);}
 function dance(q,b,F,dt){const k=q.k,n=SP.dn.length*4,p=(b-ST)/BEA,i=Math.floor(p),f=p-i,on=p>=0&&p<n,d=on?SP.dn[i>>2]:-1,S1=i%2?-1:1;
   const e=sstep(0,.55,f),sw=S1*lerp(-1,1,e),h=Math.sin(Math.PI*f);   /* sw: 박자마다 좌우로 -1~1, h: 박자마다 한 번 튐 */
-  let x=0,y=1.07,ro=0,ry=0,R1=.5,L1=.5,l1=0,l2=0,lz=0,hr=0,hy=0,hp=-.05,px=0,lw=0,fR=1.4,fL=1.4,aR=1.45,aL=1.45,cw=0,o=.35,sy=1-.3*Math.exp(-b*7)*Math.cos(b*19);
+  let x=0,y=1.07,ro=0,ry=0,R1=.5,L1=.5,l1=0,l2=0,lz=0,hr=0,hy=0,hp=-.05,px=0,lw=0,fR=1.4,fL=1.4,aR=1.45,aL=1.45,cw=0,nc=0,gl=0,fl=null,o=.35,sy=1-.3*Math.exp(-b*7)*Math.cos(b*19);
   if(!on&&p<0)o=.85;
   else if(d===0){x=.5*sw;ro=-.17*sw;R1=.95+.42*sw;L1=.95-.42*sw;y+=.3*h;l1=-.1;l2=-.1;lz=.16*sw;hr=-.12*sw;o=.25+.4*h;}            /* 두 팔 흔들며 좌우로 */
   else if(d===1){const u=(sw+1)/2;R1=lerp(2.5,.45,u);L1=lerp(.45,2.5,u);ro=-.13*sw;ry=-.3*sw;x=.22*sw;y+=.12*h;l1=-.25*u;l2=-.25*(1-u);hy=-.25*sw;o=.2+.5*h;}  /* 번갈아 하늘 찌르기 */
@@ -691,15 +699,35 @@ function dance(q,b,F,dt){const k=q.k,n=SP.dn.length*4,p=(b-ST)/BEA,i=Math.floor(
   else if(d===29){const u=Math.sin(Math.PI*2*p);ry=Math.PI;ro=.2*u;x=.16*u;hy=.9*(i%4<2?1:-1);lz=-.1*u;sy=.9;R1=L1=1.1;fR=fL=1.3;o=.35;}                                                 /* 뒤돌아 엉덩이 흔들기 */
   else if(d===30){const u=p%2,m=Math.sin(Math.PI*Math.min(1,u/1.8));ry=(i%4<2?.5:-.5);px=-.75*m;hp=-.2*m;fR=fL=-1.45;R1=L1=-.18;o=.08;}                                                    /* 꾸벅 인사 */
   else if(d===31){const z=Math.sin(Math.PI*2*p);sy=1+(z>0?.1:.26)*z;y+=.2*Math.max(0,z);R1=L1=1.5-.7*z;ro=.08*sw;o=.35+.3*z;}                                                                       /* 용수철 */
-  else if(d===32){const z=Math.sin(Math.PI*p/1);fR=fL=-.18;R1=.75*z;L1=-.75*z;px=-.42;hp=.2;ro=-.16*z;ry=-.25*z;x=.35*z;l1=.3*Math.max(0,z);l2=.3*Math.max(0,-z);o=.3;}                   /* 코끼리 걸음 */
+  else if(d===32){const a=Math.sin(Math.PI*2*p),v=i%2;nc=1;fR=v?-2.8:-.3;fL=v?-.3:-2.8;{const e=v=>v>0?v*.5:v*.95;R1=e(a);L1=e(-a);}ro=-.17*a;x=-.24*a;lz=.1*a;hr=.12*a;o=.25;}                   /* 플로스 */
   else if(d===33){const u=p%4;if(u<2){const z=Math.sin(u*19);R1=1.1+.45*z;L1=1.1-.45*z;ro=.1*z;l1=.5*z;l2=-l1;y+=.1*Math.abs(z);o=.6;}else{R1=.6;L1=1.9;ro=.16;l1=.95;hr=-.15;o=.85;y+=0;}}        /* 얼음 땡 */
+  else if(d===34){const a=i%4<2?1:-1,m=sstep(0,.45,p%2)*(1-sstep(1.75,2,p%2));R1=a>0?lerp(1.6,.95,m):lerp(1.6,-.5,m);L1=a>0?lerp(1.6,-.5,m):lerp(1.6,.95,m);fR=a>0?1.4:lerp(1.4,.55,m);fL=a>0?lerp(1.4,.55,m):1.4;ry=-.3*a*m;ro=-.14*a*m;hp=-.55*m;hr=-.25*a*m;hy=-.3*a*m;l1=a>0?0:.3*m;l2=a>0?.3*m:0;lw=.14;o=.1;}   /* 댑 */
+  else if(d===35){const q4=p/4%1;R1=L1=1.57;fR=fL=1.57;ry=2*Math.PI*sstep(.1,.95,q4);y+=.45*Math.sin(Math.PI*q4);o=0;hp=0;}                                                   /* T자로 떠오르기 */
+  else if(d===36){const u=p%4,m=sstep(0,.55,u)*(1-sstep(3.45,4,u));cw=Math.PI*m;y+=-.18*m+.5*Math.sin(Math.PI*m);ry=-Math.PI*6*sstep(.35,3.6,u);lw=.75*m;l1=.5*m;l2=-.5*m;R1=L1=lerp(.6,1.5,m);o=.15;hp=0;}   /* 헤드스핀 */
+  else if(d===37){const u=p%4;fl=[Math.PI*5*sstep(0,3.8,u),Math.PI/2,0,0,-.28,-.55];l1=l2=1.35;lw=.25;fR=fL=.1;R1=L1=-.25;aR=aL=1;o=.35;hp=-.25;}                                   /* 백스핀 */
+  else if(d===38){const u=p%4;fl=[Math.PI*4*(u/4),-Math.PI/2+.2,Math.PI*4*(u/4),0,-.08,-.55];lw=.75;l1=.2;l2=-.2;R1=L1=.55;fR=fL=1.35;aR=aL=.9;o=.3;}                                 /* 윈드밀 */
+  else if(d===39){const u=p%4,m=sstep(.9,1.45,u)*(1-sstep(3.4,4,u));cw=2.45*m;y+=.35*m+.4*Math.sin(Math.PI*m);if(u<.9){l1=S1*.5*h;l2=-l1;y+=.15*h;}else{l1=1.1*m;l2=-.55*m;lw=.2*m;}R1=lerp(1.1,.55,m);L1=lerp(1.1,1.6,m);x=-.35*m;aR=aL=1.45-.3*m;o=.3+.4*m;}   /* 프리즈 */
+  else if(d===40){const u=p%4,z=Math.PI*2*p;fl=[-Math.PI/2,-Math.PI/2+.34*Math.sin(z),0,lerp(-.8,.8,u/4),.0+.28*Math.cos(z),-.3];l1=l2=-.5*Math.sin(z+.8);fR=fL=-.1+.3*Math.sin(z);R1=L1=.25;aR=aL=.68;hp=.45*Math.sin(z-.6)+.2;o=.25;}   /* 애벌레 */
+  else if(d===41){const u=S1>0;y+=-.42+.16*h;sy=.88;l1=u?1.45*h:.35;l2=u?.35:1.45*h;lw=.12;R1=L1=1.5-.12*h;fR=fL=1.1;o=.3+.45*h;}                                                       /* 앉아서 발차기 */
+  else if(d===42){const z=Math.PI*3*p;fR=.1+.45*Math.sin(z);fL=.1-.45*Math.sin(z);R1=L1=-.1;aR=1.05+.25*Math.cos(z);aL=1.05-.25*Math.cos(z);ro=.14*sw;x=.28*sw;sy=.9+.06*h;hr=-.12*sw;o=.3+.3*h;}   /* 손 굴리기 */
+  else if(d===43){const z=Math.PI*4*p,a=i%4<2?1:-1;x=a*lerp(-.6,.6,(p%2)/2);l1=.6*Math.sin(z);l2=-l1;lw=.16*Math.cos(z);y+=.16*Math.abs(Math.sin(z));ry=-.45*a;fR=-.3+.5*Math.sin(z);fL=-.3-.5*Math.sin(z);R1=L1=-.1;aR=aL=1.15;hp=-.14*h;o=.3;}   /* 셔플 */
+  else if(d===44){const z=Math.sin(Math.PI*p);fR=.12+.1*z;fL=.02-.1*z;R1=L1=.04;ro=.17*z;hr=.34;hy=.2*z;x=.3*z;l1=.5*Math.max(0,z);l2=.5*Math.max(0,-z);px=-.1;o=.45+.15*z;}              /* 좀비 */
+  else if(d===45){const z=Math.sin(Math.PI*6*p);aR=aL=.62;fR=.05+.35*z;fL=.05-.35*z;R1=L1=-.2;px=-.2;x=.5*Math.sin(Math.PI*p/2);ry=-.5*Math.cos(Math.PI*p/2);l1=S1>0?.75*h:0;l2=S1>0?0:.75*h;y+=.12*h;hp=.15-.35*h;o=f<.55?1:.05;}   /* 티라노 */
+  else if(d===46){const z=Math.PI*1.5*p;R1=1.6+.9*Math.sin(z);L1=1.6+.9*Math.sin(z+2);ro=.26*Math.sin(z+.7);hr=-.42*Math.sin(z+1.5);x=.35*Math.sin(z);lz=-.3*Math.sin(z+.7);l1=.35*Math.sin(z+1);l2=.35*Math.sin(z+3);sy=.95+.07*Math.sin(z*2);o=.5;}   /* 흐물흐물 */
+  else if(d===47){const u=p%4,m=sstep(.7,1.15,u)*(1-sstep(2.9,3.4,u));cw=-Math.PI/2*m;y+=-1.3*m+(u>2.8?1.5*Math.sin(Math.PI*clamp((u-2.9)/.9,0,1)):0);if(u<.7){ro=-.2*Math.sin(u*9);R1=1.2+.7*Math.sin(u*16);L1=1.2-.7*Math.sin(u*16);}else{R1=u<2.8?0:1.2;fR=u<2.8?.1:1.4;L1=1.2;l1=u<2.9?.35*Math.sin(u*13)*m:0;l2=-l1;}x=.45*m;o=u<2.9?.9:.4;}   /* 꽈당 */
+  else if(d===48){const u=p%4;fR=fL=-1.5;R1=L1=-.12;if(u<1.1){sy=1-.32*sstep(0,.8,u);x=.05*Math.sin(u*60);o=.1;}else if(u<3.3){const m=(u-1.1)/2.2;y+=4*6.5*m*(1-m);ry=Math.PI*4*m;R1=L1=m<.5?-.12:-1;o=.8;}else{const g=u-3.3;sy=1-.35*Math.exp(-g*5)*Math.cos(g*9);o=.6;}}   /* 로켓 */
+  else if(d===49){const m=.5-.5*Math.cos(Math.PI*2*p);fl=[-Math.PI/2+.25,-Math.PI/2+.1+.2*(1-m),0,.1,-.08+.42*(1-m),-.35];fR=fL=-.05;R1=L1=.12;aR=aL=lerp(1.1,.72,m);hp=.25;o=.15+.5*m;}        /* 팔굽혀펴기 */
+  else if(d===50){const u=p%4,m=sstep(0,.9,u)*(1-sstep(3.3,4,u));px=.95*m;hp=-.35*m;fR=1.57-Math.PI*1.5*p;fL=fR+Math.PI;R1=.8*Math.sin(fR);L1=.8*Math.sin(fL);l1=l2=.35*m;ro=.16*Math.sin(Math.PI*p)*m;o=.5;}   /* 뒤로 젖혀 피하기 */
+  else if(d===51){const u=p%2,a=i%4<2?1:-1,m=Math.sin(Math.PI*clamp(u/1.1,0,1));sy=u>1.1?1-.28*Math.exp(-(u-1.1)*3):.9+.1*m;lw=.32;ro=a*.34*m;lz=-a*.25*m;x=-a*.2*m;fR=fL=-.7;R1=L1=-.35;aR=aL=1.15;o=u>1.1?.75:.1;}   /* 스모 */
+  else if(d===52){const u=p%4,m=Math.sin(Math.PI*u/4);ry=-Math.PI*8*sstep(0,1,u/4);R1=L1=1.57;fR=fL=1.57;y+=.85*m;l1=l2=-.2*m;lw=.1;o=.6;}                                                /* 헬리콥터 */
+  else if(d===53){const u=p%4,m=sstep(0,.5,u)*(1-sstep(3.5,4,u));cw=Math.PI/2*m;y+=-1.25*m+.5*Math.sin(Math.PI*m);x=-.3*m;lz=0;gl=.75*m*(.5-.5*Math.cos(Math.PI*(u-.5)));R1=lerp(1.2,.75,m);L1=lerp(1.2,0,m);fL=lerp(1.4,.1,m);hr=-.2*m;o=.12;}   /* 누워서 포즈 */
   else{const c=b-ST-n*BEA;if(c<.5){const u=c/.5;y+=4*.5*u*(1-u);R1=L1=.3;l1=.5*Math.sin(Math.PI*u);l2=-l1;o=.9;}                            /* 마지막 점프 */
     else{const g=c-.5,m=sstep(.5,1.3,g);sy=1-.25*Math.exp(-g*7)*Math.cos(g*19);R1=.5+.3*Math.sin(g*7)*Math.max(.35,1-g/4);L1=lerp(.5,2.55,m);ro=.05*Math.sin(g*3.5)*m;o=g<.9?.7:.08;}}
   const g=1-Math.exp(-dt*24);q.ar=near(q.ar,R1,g);q.al=near(q.al,L1,g);if(q.fr==null)q.fr=q.fl=1.4;q.fr=near(q.fr,fR,g);q.fl=near(q.fl,fL,g);q.px=lerp(q.px||0,px,g);q.hp=lerp(q.hp||0,hp,g);q.lw=lerp(q.lw||0,lw,g);q.ry=near(q.ry||0,ry,d===2?1:g);k.roll=lerp(k.roll||0,ro,g);q.hr=lerp(q.hr||0,hr,g);q.hy=lerp(q.hy||0,hy,g);q.x=lerp(q.x||0,x,g);k.o=lerp(k.o,o,g);k.up=1;k.yaw=k.pitch=0;
-  k.g.position.set(q.x,y,F);k.bod.position.set(1.25*Math.sin(cw),1.25*(1-Math.cos(cw)),0);k.bod.rotation.set(q.px,q.ry,k.roll+cw,'ZYX');k.bod.scale.y=sy;
-  k.lg[0].rotation.set((q.g0=lerp(q.g0||0,l1,g))-q.px,0,lz-k.roll*.6+q.lw);k.lg[1].rotation.set((q.g1=lerp(q.g1||0,l2,g))-q.px,0,lz-k.roll*.6-q.lw);
+  k.g.position.set(q.x,y,F);k.bod.position.set(1.25*Math.sin(cw),1.25*(1-Math.cos(cw)),0);k.bod.rotation.set(q.px,q.ry,k.roll+cw,'ZYX');floor(q,k,fl,dt);k.bod.scale.y=sy;
+  k.lg[0].rotation.set((q.g0=lerp(q.g0||0,l1,g))-q.px,0,lz-k.roll*.6+q.lw);k.lg[1].rotation.set((q.g1=lerp(q.g1||0,l2,g))-q.px,0,lz-k.roll*.6-q.lw-gl);
   k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.head.rotation.set(q.hp,q.hy,q.hr,'YXZ');
-  k.arm.rotation.set(q.fr,0,-clr(q.fr,q.ar),'ZYX');k.arm2.rotation.set(q.fl,0,clr(q.fl,q.al),'ZYX');k.arm.scale.z=q.sr=lerp(q.sr||1.45,aR,g);k.arm2.scale.z=q.sl=lerp(q.sl||1.45,aL,g);}
+  k.arm.rotation.set(q.fr,0,-(nc?q.ar:clr(q.fr,q.ar)),'ZYX');k.arm2.rotation.set(q.fl,0,(nc?q.al:clr(q.fl,q.al)),'ZYX');k.arm.scale.z=q.sr=lerp(q.sr||1.45,aR,g);k.arm2.scale.z=q.sl=lerp(q.sl||1.45,aL,g);}
 function wheel(dt,now){if(!WL||!WL.N)return;const run=mode!=='idle'&&SP;
   if(run)ps=spos(t);else ps+=dt*.55;
   E.whl.rotation.y=ps*WL.D;const v=run&&t<SP.e?(spos(t+.02)-ps)/.02:0,set=run&&t>SP.e+.05;
@@ -710,7 +738,7 @@ function wheel(dt,now){if(!WL||!WL.N)return;const run=mode!=='idle'&&SP;
     let cl=0,o=0,yaw=Math.sin(now*.7+k.ph)*.2,pitch=Math.sin(now*.9+k.ph*2)*.04,roll=0,up=0,wave=0;
     if(run&&!set){roll=-clamp(v*.016,0,.2);yaw=clamp(-d*.34,-.6,.6);o=v>5?.12+.12*Math.sin(now*9+k.ph*3):.5*f*f;pitch=-.06*f;}
     if(win){star(q,a,dt);return;}
-    if(k.g.position.z||k.bod.rotation.x||k.bod.scale.y!==1){k.g.position.set(0,1.57,0);k.bod.position.set(0,0,0);k.bod.scale.y=1;k.arm2.scale.z=1;k.lg[0].rotation.set(0,0,0);k.lg[1].rotation.set(0,0,0);k.bod.rotation.order='XYZ';q.x=q.hr=q.hy=q.px=q.hp=q.lw=q.ry=0;q.fr=q.fl=1.4;k.hop=k.vy=0;}
+    if(k.g.position.z||k.bod.rotation.x||k.bod.scale.y!==1){k.g.position.set(0,1.57,0);k.bod.position.set(0,0,0);k.bod.scale.y=1;k.arm2.scale.z=1;k.lg[0].rotation.set(0,0,0);k.lg[1].rotation.set(0,0,0);k.bod.rotation.order='XYZ';q.fb=0;q.x=q.hr=q.hy=q.px=q.hp=q.lw=q.ry=0;q.fr=q.fl=1.4;k.hop=k.vy=0;}
     if(set){const b=a-SP.ld;yaw=clamp(-d*.5,-1.1,1.1);if(b>-.05&&b<CLP)cl=1;o=b<CLP?(b<0&&a>SP.cr?.5:.3):0;if(b>ST&&b<ST+SP.dn.length*4*BEA)roll=.07*Math.sin(Math.PI*(b-ST)/BEA);}
     const g=1-Math.exp(-dt*14);k.o=lerp(k.o,o,1-Math.exp(-dt*26));k.yaw=lerp(k.yaw,yaw,g);k.pitch=lerp(k.pitch,pitch,g);k.roll=lerp(k.roll||0,roll,g);k.up=lerp(k.up||0,up,g);
     if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
