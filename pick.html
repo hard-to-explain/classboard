@@ -569,7 +569,7 @@ function choir(){score(T0+14);let lo=FA?2:4;const hi=FA?4:10,sh=a=>a.map(x=>[Mat
 delete S.bag;
 /* ---------- 룰렛 ---------- */
 /* 단상에 선 캐릭터들이 원판 위에 둘러서서 돌아감. ψ=판이 돌아간 각도(칸 단위 ps), 앞(-z)에 온 칸이 뽑힘 */
-let WM=false,WL=null,ps=0,SP=null;const WC={};
+const PG=.25;let WM=false,WL=null,ps=0,SP=null;const WC={};
 const wheelOn=()=>S.song===2&&mode==='idle'||WM&&mode!=='idle';
 function dropWheel(){if(!WL&&!E.whl)return;if(E.whl){E.scene.remove(E.whl);E.whl.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==E.mat){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}E.whl=null;WL=null;for(const k in WC)delete WC[k];}
 function wheelKid(p,c){const key=p.name+'#'+c;if(WC[key])return WC[key];
@@ -591,41 +591,59 @@ function buildWheel(){if(!E||!LAY)return;let A=kids.filter(k=>k.on);if(!A.length
   const disk=paint(new T.CylinderGeometry(RR+2.1,RR+2.1,.5,N,1).toNonIndexed(),['#efe6d2','#d3b98c','#b7a27a']);disk.position.y=.25;
   const drum=paint(new T.CylinderGeometry(RR-1.7,RR-1.7,7,N,1,true).toNonIndexed(),['#2c614c','#23503e','#376f59']);drum.position.y=4;
   const rim=new T.Mesh(new T.CylinderGeometry(RR-1.55,RR-1.55,.36,N*2,1),E.rim||(E.rim=new T.MeshLambertMaterial({color:'#f3efe6'})));rim.position.y=7.6;
-  base.add(disk,drum,rim);E.whl.add(base);WL={sig,N,D,R:RR,slots,base};
+  /* 화살표가 걸리는 핀. 칸 경계보다 PG칸 앞에서 닿아 밀다가, 경계에서 튕겨 넘어감 */
+  const pins=new T.Group();for(let i=0;i<N;i++){const m=bake([[.2,.2,1.3,0,0,-.55,'#f3efe6'],[.4,.4,.3,0,0,-1.2,'#e8b84a']]),a=(i+.5-PG)*D;m.position.set(Math.sin(a)*(RR-1.55),7.05,-Math.cos(a)*(RR-1.55));m.rotation.y=-a;pins.add(m);}
+  base.add(disk,drum,rim,pins);E.whl.add(base);WL={sig,N,D,R:RR,slots,base};
   ps=old?Math.max(0,slots.indexOf(old)<0?slots.findIndex(q=>q.p.i>old.p.i):slots.indexOf(old)):0;}
 function scene(){if(!E||!LAY||!E.room)return;const w=wheelOn();if(w)buildWheel();E.room.visible=!w;if(E.whl)E.whl.visible=w;
   if(!E.stage){const g=E.stage=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshLambertMaterial({color:'#cdb88f'}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;
-    const c=new T.Mesh(new T.ConeGeometry(.5,.85,4),new T.MeshLambertMaterial({color:'#c4463a'}));c.rotation.set(Math.PI,Math.PI/4,0);c.position.y=-.42;const q=E.ptr=new T.Group();q.add(c);g.add(f,q);E.scene.add(g);}
-  E.stage.visible=w;if(w&&WL)E.ptr.position.set(0,7.3,-(WL.R+.9));
+    const M=new T.MeshLambertMaterial({color:'#c4463a'}),c=new T.Mesh(new T.ConeGeometry(.56,1.7,4),M);c.rotation.set(Math.PI,Math.PI/4,0);c.position.y=-.78;const q=E.ptr=new T.Group(),st=E.post=new T.Group();q.add(c);
+    st.add(bake([[.34,7,.34,0,3.6,.1,'#3a3d44'],[.62,.5,.62,0,.12,.1,'#3a3d44'],[.3,.3,.2,0,0,-.38,'#f3efe6']]));st.add(q);g.add(st);g.add(f);E.scene.add(g);}
+  E.stage.visible=w;if(w&&WL)E.post.position.set(0,8.3,-(WL.R-.62));
   const u=E.sun,c=u.shadow.camera;if(w&&WL){u.position.set(-9,20,-WL.R-14);u.target.position.set(0,0,-WL.R+2);const r=14;c.left=-r;c.right=r;c.top=r;c.bottom=-r;}
   else{const hw=LAY.cols*SX/2+2.6,cz=(LAY.rows-1)*SZ/2,r=Math.max(hw,cz+2.3)+5;u.position.set(-13,20,cz-13);u.target.position.set(0,0,cz);c.left=-r;c.right=r;c.top=r;c.bottom=-r;}c.updateProjectionMatrix();}
-function wview(w){const z=-(WL?WL.R:6),pt=innerWidth<innerHeight,wide=innerWidth>900||innerHeight<=520&&innerWidth>innerHeight,as=innerWidth/innerHeight,d=pt?clamp(8.5/(.61*as),15,29):w==='home'&&wide?17.5:13.8;
+function wview(w){const z=-(WL?WL.R:6),pt=innerWidth<innerHeight,wide=innerWidth>900||innerHeight<=520&&innerWidth>innerHeight,as=innerWidth/innerHeight,d=pt?clamp(8.5/(.61*as),15,29):w==='home'&&wide?18.5:15;
   if(w==='win')return[0,5.3,z-(pt?clamp(7/(.7*as),12,19):12),0,4.15,z,0,.22,pt?40:36];
-  return[0,6.2,z-d,0,3.75,z,w==='home'&&wide?(innerHeight<=520?-.23:-.18):0,w==='home'&&!wide?.2:0,34];}
-/* 빨라졌다가 일정하게 돌고, 점점 느려지다가 멈춤. 멈추는 자리는 칸 가운데에서 조금씩 벗어나고 마지막에 딸깍 맞춰짐 */
-function spin(){buildWheel();const N=WL.N,C=WL.slots.map((q,i)=>i).filter(i=>WL.slots[i].p.name===W.p.name),z=C[Math.floor(R(C.length))],ta=.5,a0=ps,off=R(-.37,.37),e=z+off,M=FA?Math.max(.6*N,14):Math.max(1.6*N,42);
+  return[0,6.4,z-d,0,4.3,z,w==='home'&&wide?(innerHeight<=520?-.23:-.18):0,w==='home'&&!wide?.2:0,34];}
+/* 빨라졌다가 일정하게 돌고, 점점 느려지다가 멈춤. 마지막은 셋 중 하나:
+   1=핀에 걸려 버티다가 겨우 넘어감, 2=핀에 걸려 버티다가 못 넘고 되돌아옴, 0=칸 안에서 그냥 멈춤. 1과 2는 버티는 순간까지 똑같이 보임 */
+function spin(){buildWheel();const N=WL.N,C=WL.slots.map((q,i)=>i).filter(i=>WL.slots[i].p.name===W.p.name),z=C[Math.floor(R(C.length))],ta=.5,a0=ps,
+  k=Math.random(),kd=k<.42?1:k<.82?2:0,off=kd===1?-.5-R(.006,.03):kd===2?.5-R(.006,.03):R(-.3,.15),e=z+off,M=FA?Math.max(.6*N,14):Math.max(1.6*N,42);
   /* 적어도 M칸은 돌고 그 학생 앞에서 멈춤. 많이 돌아야 하면 조금 더 오래 */
-  let d=((e-a0-M)%N+N)%N+M;const all=clamp((FA?3:7.2)+(d-M)/N*(FA?.8:2)+R(-.1,.5),FA?3:7,FA?3.9:10),td=all*(FA?.62:.7),tc=all-ta-td,K=ta/2+tc+td/3;
-  SP={a0,ta,tc,td,v:d/K,z:a0+d-off,off,T:all};T0=all;W.w=WL.slots[z];WL.slots.forEach(q=>{q.k.hop=q.k.vy=0;q.w=0;});
-  EV=[];let n=Math.round(a0);for(let x=0;x<=all;x+=1/300){const y=Math.round(spos(x));if(y!==n){n=y;EV.push({t:x,tk:1,v:sstep(.3,1,x/all)});}}EV.push({t:all+.42,tk:2});}
-function spos(x){const q=SP,y=q.v;if(x<q.ta)return q.a0+y*x*x/q.ta/2;x-=q.ta;let b=q.a0+y*q.ta/2;if(x<q.tc)return b+y*x;b+=y*q.tc;x=Math.min(q.td,x-q.tc);return b+y*q.td/3*(1-Math.pow(1-x/q.td,3));}
-function tick(when,e){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime),o=ac.createOscillator(),g=ac.createGain(),b=e.tk>1;o.type='triangle';o.frequency.setValueAtTime(b?520:1500-420*e.v,n);o.frequency.exponentialRampToValueAtTime(b?180:620,n+(b?.09:.03));
+  let d=((e-a0-M)%N+N)%N+M;const all=clamp((FA?2.7:6.8)+(d-M)/N*(FA?.8:2)+R(-.1,.5),FA?2.7:6.6,FA?3.6:9.4),td=all*(FA?.62:.7),tc=all-ta-td,K=ta/2+tc+td/3,ts=kd?(FA?R(.08,.3):R(.15,.6)):.35;
+  SP={a0,ta,tc,td,v:d/K,z:a0+d-off,off,kd,ts,T:all,e:all+ts+(kd===1?.75:kd===2?1.45:.2)};T0=SP.e-.55;W.w=WL.slots[z];WL.slots.forEach(q=>{q.k.hop=q.k.vy=0;q.w=0;q.cp=R(.19,.26);q.co=R(.2);});
+  EV=[];let n=Math.round(a0);for(let x=0;x<=SP.e;x+=1/300){const y=Math.round(spos(x));if(y!==n){n=y;EV.push({t:x,tk:1,v:sstep(.3,1,x/all)+(x>all?.6:0)});}}EV.push({t:SP.e,tk:2});
+  /* 박수: 가까운 학생들은 손이 맞닿는 순간마다 소리 */
+  WL.slots.forEach((q,i)=>{let m=Math.abs(i-z);m=Math.min(m,N-m);if(!m||m>6)return;for(let x=T0+.85+q.co;x<T0+.6+CLP;x+=q.cp)EV.push({t:x,tk:3,v:(1-m*.11)*sstep(0,.9,T0+.6+CLP-x)});});}
+const CLP=3.4;
+function spos(x){const q=SP,y=q.v;if(x<q.ta)return q.a0+y*x*x/q.ta/2;let u=x-q.ta;const b=q.a0+y*q.ta/2;if(u<q.tc)return b+y*u;u-=q.tc;const c=b+y*q.tc,A=y*q.td/3;if(u<q.td)return c+A*(1-Math.pow(1-u/q.td,3));
+  const p=q.z+q.off;u=x-q.T-q.ts;if(u<=0)return p;if(x>=q.e)return q.z;
+  if(q.kd===1){const w=Math.min(1,u/.75)-1;return p-q.off*(1+1.9*w*w*w+.9*w*w);}
+  if(q.kd===2)return q.z+q.off*Math.exp(-3*u)*(Math.cos(5.6*u)+.536*Math.sin(5.6*u));
+  return p-q.off*sstep(0,1,u/.2);}
+const CB=[];
+function clap(n,v){if(!CB.length||CB[0].sampleRate!==ac.sampleRate){CB.length=0;for(let i=0;i<5;i++){const L=Math.floor(ac.sampleRate*.07),b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let j=0;j<L;j++)d[j]=(Math.random()*2-1)*Math.min(1,j/40)*Math.exp(-j/ac.sampleRate/.011);CB.push(b);}}
+  const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();o.buffer=CB[Math.floor(R(5))];o.playbackRate.value=R(.85,1.2);f.type='bandpass';f.frequency.value=R(1000,1900);f.Q.value=.9;g.gain.value=.5*v;o.connect(f);f.connect(g);g.connect(room());o.start(n);}
+function tick(when,e){if(!ac||!S.snd)return;const n=Math.max(when,ac.currentTime);if(e.tk===3){clap(n,e.v);return;}const o=ac.createOscillator(),g=ac.createGain(),b=e.tk>1;o.type='triangle';o.frequency.setValueAtTime(b?520:1500-420*e.v,n);o.frequency.exponentialRampToValueAtTime(b?180:620,n+(b?.09:.03));
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(b?.55:.16+.16*e.v,n+.002);g.gain.exponentialRampToValueAtTime(.0006,n+(b?.16:.05));o.connect(g);g.connect(bus());o.start(n);o.stop(n+(b?.18:.06));}
-let lastN=0,flick=0;
+let fa=0,fv=0;
 function wheel(dt,now){if(!WL||!WL.N)return;const run=mode!=='idle'&&SP;
-  if(run){ps=t<SP.T+.42?spos(Math.min(t,SP.T)):SP.z+SP.off*(1-sstep(0,1,(t-SP.T-.42)/.16));}else ps+=dt*.55;
-  E.whl.rotation.y=ps*WL.D;const near=Math.round(ps),v=run&&t<SP.T?(spos(Math.min(SP.T,t+.02))-ps)/.02:0,set=run&&t>SP.T+.55;
-  if(near!==lastN){lastN=near;flick=Math.min(.5,.2+v*.03);}flick*=Math.exp(-dt*(v>6?10:16));E.ptr.rotation.z=flick;E.ptr.position.y=lerp(E.ptr.position.y,set?8.9:7.3,1-Math.exp(-dt*9));
-  WL.slots.forEach((q,i)=>{const k=q.k;let d=ps-i;d-=Math.round(d/WL.N)*WL.N;const f=Math.max(0,1-Math.abs(d)/.95),win=set&&q===W.w,a=run?t-SP.T-.55:0;
+  if(run)ps=spos(t);else ps+=dt*.55;
+  E.whl.rotation.y=ps*WL.D;const v=run&&t<SP.T?(spos(t+.02)-ps)/.02:0,set=run&&t>SP.e+.05;
+  /* 화살표: 핀에 닿으면 밀려서 휘고, 놓이면 튕겨 돌아와 떨림 */
+  {const db=Math.ceil(ps-.5)-(ps-.5),c=db<PG?-Math.atan((PG-db)*WL.D*(WL.R-.5)/1.25):9;for(let i=0;i<4;i++){const h=dt/4;fv+=(-520*fa-11*fv)*h;fa+=fv*h;}if(c<9&&fa>c){fa=c;fv=0;}fa=clamp(fa,-.75,.5);E.ptr.rotation.z=fa;}
+  WL.slots.forEach((q,i)=>{const k=q.k;let d=ps-i;d-=Math.round(d/WL.N)*WL.N;const f=Math.max(0,1-Math.abs(d)/.95),win=set&&q===W.w,a=run?t-SP.e-.05:0;
     q.f=lerp(q.f,win?1.15:set?0:f*f*(3-2*f),1-Math.exp(-dt*(v>5?40:12)));q.g.scale.setScalar(1+.24*q.f);{const r=WL.R+.9*q.f,b=i*WL.D;q.g.position.set(Math.sin(b)*r,0,-Math.cos(b)*r);}
-    let o=0,yaw=Math.sin(now*.7+k.ph)*.2,pitch=Math.sin(now*.9+k.ph*2)*.04,roll=0,up=0,wave=0;
+    let cl=0,o=0,yaw=Math.sin(now*.7+k.ph)*.2,pitch=Math.sin(now*.9+k.ph*2)*.04,roll=0,up=0,wave=0;
     if(run&&!set){roll=-clamp(v*.016,0,.2);yaw=clamp(-d*.34,-.6,.6);o=v>5?.12+.12*Math.sin(now*9+k.ph*3):.5*f*f;pitch=-.06*f;}
     if(win){if(!q.w){q.w=1;k.vy=4.6;}else if(q.w===1&&!k.vy&&a>.4){q.w=2;k.vy=3.4;}up=1;wave=Math.sin(a*9)*.35*Math.max(0,1-a/3);yaw=0;pitch=-.05;o=a<.9?.75:a<1.4?.2:0;}
-    else if(set){yaw=clamp(-d*.5,-1.1,1.1);}
+    else if(set){yaw=clamp(-d*.5,-1.1,1.1);if(a>.1&&a<CLP)cl=1;o=a<CLP?.3:0;}
     const g=1-Math.exp(-dt*14);k.o=lerp(k.o,o,1-Math.exp(-dt*26));k.yaw=lerp(k.yaw,yaw,g);k.pitch=lerp(k.pitch,pitch,g);k.roll=lerp(k.roll||0,roll,g);k.up=lerp(k.up||0,up,g);
     if(k.vy||k.hop>0){k.vy-=16*dt;k.hop+=k.vy*dt;if(k.hop<=0){k.hop=0;k.vy=0;}}
     k.top.rotation.x=k.o*.92;k.jaw.rotation.x=-k.o*.2;k.eye.position.x=0;k.head.rotation.set(k.pitch,k.yaw,0,'YXZ');k.bod.rotation.set(0,0,k.roll);k.bod.position.y=k.hop;{/* 몸이 기울어도 손은 단상 위에 붙어 있게 팔 각도를 맞춤 */const ht=x=>-Math.asin(clamp((.4+x*Math.sin(k.roll))/1.02,0,.8));
-      k.arm.rotation.set(lerp(ht(.82),1.5,k.up),0,(-.5+wave)*k.up,'ZYX');k.arm2.rotation.x=ht(-.82);}k.arm.scale.z=1+.45*k.up;});}
+      /* 박수: 두 팔을 앞으로 모았다 벌림. 손이 맞닿는 때가 소리 나는 때 */
+      const c=q.cl=lerp(q.cl||0,cl,1-Math.exp(-dt*14)),h=run?((t-T0-.85-q.co)/q.cp%1+1)%1:0,w=c*(.66-.42*Math.pow(Math.sin(Math.PI*h),.8));
+      k.arm.rotation.set(lerp(lerp(ht(.82),1.5,k.up),.3,c),w,(-.5+wave)*k.up,'ZYX');k.arm2.rotation.set(lerp(ht(-.82),.3,c),-w,0,'ZYX');}k.arm.scale.z=1+.45*k.up;});}
 
 /* ---------- 진행 ---------- */
 t=0;let mode='idle',FA=false,SG=false,T0=0,W=null,shown=false;
