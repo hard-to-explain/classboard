@@ -94,8 +94,11 @@ html,body{background:#d8d2c4}
 .wact button.pri{height:60px;padding:0 24px;background:var(--k);color:var(--y);font-size:26px;text-decoration:none}
 .btn2:disabled{opacity:.35;cursor:default}
 .nm.done{color:#a9acb1}
-@media (max-width:900px){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-top:18px;padding-bottom:12px}.k-emb #start h1{font-size:44px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
+@media (max-width:900px) and (min-height:521px),(max-width:900px) and (orientation:portrait){#start{inset:auto 0 0 0;width:auto;min-width:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}.k-emb #start{padding-top:18px;padding-bottom:12px}.k-emb #start h1{font-size:44px}#start h1{font-size:44px;margin-bottom:12px}#start h1 br{display:none}#goBtn{margin-top:14px;height:60px}.sub{margin-top:4px}#win{padding-bottom:90px}.wact{left:20px;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
 @media (min-width:901px) and (max-height:720px){#start,.k-emb #start{padding-bottom:10px}.k-emb #start{padding-top:56px}#start h1,.k-emb #start h1{font-size:clamp(40px,11vh,76px);margin-bottom:14px}#start .row{min-height:44px}#goBtn,.k-emb #start #goBtn{margin-top:14px;height:clamp(48px,9vh,64px)}.sub{margin-top:4px}}
+/* 폰을 가로로 눕혔을 때 */
+@media (max-height:520px) and (orientation:landscape){#start,.k-emb #start{width:46%;min-width:300px;padding:8px 18px 8px calc(18px + env(safe-area-inset-left,0px));justify-content:flex-start;overflow-y:auto}.k-emb #start{padding-top:10px}#start h1,.k-emb #start h1{font-size:30px;margin:0 0 6px;padding-left:0}.k-emb #start h1{padding-left:44px;line-height:36px}#start h1 br{display:none}#start .row{min-height:40px;font-size:18px}.row button{min-height:38px}#goBtn,.k-emb #start #goBtn{margin-top:8px;height:46px;font-size:26px;flex:none}.sub,.k-emb .sub{margin-top:0}.sub button{height:38px;font-size:18px}
+#win{height:46%;padding-left:20px;padding-right:20px}#winNo{top:12px;left:calc(18px + env(safe-area-inset-left,0px));font-size:24px}.wact{bottom:calc(12px + env(safe-area-inset-bottom,0px))}.wact button{height:36px;font-size:18px}.wact button.pri{height:46px;padding:0 16px;font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas>
@@ -406,8 +409,8 @@ function fit(x0,x1,y0,y1){const L=LAY,c=E.cam,cz=(L.rows-1)*SZ/2,hx=(L.cols-1)*S
   let lo=12,hi=120;for(let i=0;i<22;i++){const m=(lo+hi)/2,[a,b,e,f]=box(m);if(b-a<=x1-x0&&f-e<=y1-y0)hi=m;else lo=m;}
   const [a,b,e,f]=box(hi);return[0,2+Math.sin(PITCH)*hi,cz-Math.cos(PITCH)*hi,0,2,cz,((a+b)-(x0+x1))/4,((y0+y1)-(e+f))/4,34];}
 function close(k){const p=k.g.position,nr=innerWidth<innerHeight?1.35:1;return[p.x-.7,4.35,p.z-3,p.x,2.95,p.z+1.25,0,.2,nr>1?66:56];}
-function view(w,cut,k){if(!E||!LAY)return;const wide=innerWidth>900;
-  goal=w==='win'?close(k):w==='home'&&wide?fit(-.27,.97,-.93,.88):fit(-.95,.95,w==='home'?-.2:-.94,.9);
+function view(w,cut,k){if(!E||!LAY)return;const wide=innerWidth>900||innerHeight<=520&&innerWidth>innerHeight;
+  goal=w==='win'?close(k):w==='home'&&wide?fit(innerHeight<=520?-.02:-.27,.97,-.93,.88):fit(-.95,.95,w==='home'?-.2:-.94,.9);
   if(cut||!from){from=goal.slice();camT=1;}else{from=V.slice();camT=0;camD=w==='win'?.8:FA?.4:.7;}}
 function camera(dt){if(!goal)return;camT=Math.min(1,camT+dt/camD);const e=sstep(0,1,camT);for(let i=0;i<9;i++)V[i]=lerp(from[i],goal[i],e);
   const c=E.cam,w=innerWidth,h=innerHeight;c.fov=V[8];c.position.set(V[0],V[1],V[2]);c.lookAt(V[3],V[4],V[5]);c.setViewOffset(w,h,V[6]*w,V[7]*h,w,h);}
@@ -535,9 +538,13 @@ function step(dt,live){if(mode==='idle')return;t+=dt;if(ac&&TODO.length)makeOne(
     if(!W.zoom&&t>=T0+1.45){W.zoom=1;view('win',false,W);}
     if(!shown&&t>=T0+2.5){shown=true;mode='win';W.spr=W.zoom=0;reveal();}
   }}
+/* 이름이 칸 높이를 넘거나 버튼에 닿지 않는 가장 큰 크기로 */
+function fitName(){const w=$('win'),e=$('winN');if(w.hidden)return;e.style.fontSize='';const c=getComputedStyle(w),a=w.querySelector('.wact'),col=getComputedStyle(a).flexDirection==='column',
+  H=(w.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))*.94,X=col?innerWidth-2*(a.offsetWidth+36):innerWidth-40,k=Math.min(1,H/e.offsetHeight,X/e.offsetWidth);
+  if(k<1)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*k)+'px';}
 function reveal(){const p=W.p;if(!S.done.includes(p.name))S.done.push(p.name);S.hist.unshift({t:Date.now(),n:p.name});S.hist.length=Math.min(S.hist.length,120);save();
   $('winN').textContent=p.name;$('winNo').textContent=p.num?p.num+'번':'';$('winNo').hidden=!p.num;const w=$('win');w.hidden=false;w.classList.remove('in');void w.offsetWidth;w.classList.add('in');
-  const e=$('winN');e.style.fontSize='';const lim=innerWidth-(innerWidth>760?320:40);if(e.offsetWidth>lim)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*lim/e.offsetWidth+'px';sfx.show();}
+  fitName();sfx.show();}
 let last=0;
 function loop(now){requestAnimationFrame(loop);const real=Math.min(.3,(now-last)/1000||0);last=now;if(!E||!LAY)return;frame(Math.min(.05,real),now/1000,real);}
 function frame(dt,now,real){step(real||dt,!!real&&mode==='run');kids.forEach(k=>{if(k.g.visible)pose(k,dt,now);});parts(dt);camera(dt);E.ren.render(E.scene,E.cam);}
@@ -571,7 +578,7 @@ $('histX').onclick=()=>{S.hist=[];save();$('histBtn').click();};
 $('sndSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.snd=+b.dataset.v;save();audio();renderStart();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();return;}if(e.target.closest&&e.target.closest('button,input,textarea'))return;
   if((e.key===' '||e.key==='Enter')&&mode!=='run'&&!document.querySelector('.modal:not([hidden])')){e.preventDefault();go();}});
-addEventListener('resize',()=>{if(!E)return;size();if(LAY)view(mode==='idle'?'home':mode==='win'?'win':'all',true,W);});
+addEventListener('resize',()=>{fitName();if(!E)return;size();if(LAY)view(mode==='idle'?'home':mode==='win'?'win':'all',true,W);});
 takeRen();window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||mode!=='idle')return;try{S=Object.assign(S,JSON.parse(e.newValue));renderStart();drawPlates();}catch(x){}});
 window.syncRoster=()=>{takeRen();if(mode==='idle'){renderStart();refresh();}else stale=true;};
 renderStart();
