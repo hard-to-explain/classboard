@@ -396,9 +396,13 @@ function buildKid(s,L,wh){const p=s.p,sp=p.i%SPC.length,Q=SPC[sp],sh=SHIRT[(p.i*
   const ls=stickOf(p.i);arm.add(ls);head.add(top,jaw);head.scale.setScalar(1.1);bod.add(head);g.add(bod);E.room.add(g);
   return{p,s,g,bod,head,top,jaw,eye,ls,arm,arm2,lg,o:0,to:0,nx:R(.3),ph:R(9),side:Math.random()<.5?-1:1,pitch:0,yaw:0,lean:0,hop:0,vy:0,fake:0,on:true};}
 
+/* 이미 뽑힌 학생은 몸 전체가 비쳐 보이게. 먼저 겉모양만 깊이로 찍어 두어서 안쪽 상자들이 겹쳐 비치지 않음 */
+function ghost(k,on){if(!!k.gh===!!on)return;k.gh=on;if(!E.gmat){E.gmat=E.mat.clone();E.gmat.transparent=true;E.gmat.opacity=.36;E.gmat.depthWrite=false;E.gpre=new T.MeshBasicMaterial({colorWrite:false});E.gpre.transparent=true;}
+  const L=[];k.bod.traverse(m=>{if(m.isMesh&&!m.pre&&(m.material===E.mat||m.material===E.gmat))L.push(m);});
+  L.forEach(m=>{if(on){m.sh0=m.castShadow;m.castShadow=false;m.material=E.gmat;m.renderOrder=2;if(!m.pm){m.pm=new T.Mesh(m.geometry,E.gpre);m.pm.pre=1;m.pm.renderOrder=1;m.add(m.pm);}m.pm.visible=true;}else{m.castShadow=m.sh0;m.material=E.mat;m.renderOrder=0;if(m.pm)m.pm.visible=false;}});}
 const plates=[];
 function drawPlates(){plates.forEach(q=>{const dim=!q.s.p||!joinIn(q.s.p.name)||(!S.dup&&S.done.includes(q.s.p.name));if(q.dim===dim)return;q.dim=dim;if(q.m.material.map)q.m.material.map.dispose();q.m.material.map=plate(q.s.p?q.s.p.name:'',dim);q.m.material.map.anisotropy=8;q.m.material.needsUpdate=true;});
-  const q=selS();kids.forEach(k=>{k.g.visible=joinIn(k.p.name,q);k.on=k.g.visible&&(!!S.dup||!S.done.includes(k.p.name));k.fan=k.g.visible&&!k.on;});}
+  const q=selS();kids.forEach(k=>{k.g.visible=joinIn(k.p.name,q);k.on=k.g.visible&&(!!S.dup||!S.done.includes(k.p.name));k.fan=k.g.visible&&!k.on;ghost(k,k.fan);});}
 let laySig='';
 function refresh(){if(!init3D())return;const L=layout(),sig=JSON.stringify(L);if(sig!==laySig){laySig=sig;LAY=L;dropWheel();
     if(E.room){E.scene.remove(E.room);E.room.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==E.mat){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}

@@ -302,6 +302,12 @@ function musicVol(v){if(musicG&&ac)musicG.gain.setTargetAtTime(v,ac.currentTime,
 
 /* ---------- 3D ---------- */
 const T=window.THREE;let E=null,RND=null;
+/* 사파리는 캔버스 그림을 3D로 옮길 때 색 잡음을 섞어서(추적 방지) 번지는 그림이 색 알갱이로 보임. 그래서 번지는 그림은 캔버스 없이 직접 계산함 */
+const hx3=c=>{c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16)).concat(1);};
+const stopAt=(S,t)=>{t=Math.min(1,Math.max(0,t));let i=1;while(i<S.length-1&&S[i][0]<t)i++;const[a,p]=S[i-1],[b,q]=S[i],k=Math.min(1,Math.max(0,(t-a)/(b-a||1)));return p.map((v,j)=>v+(q[j]-v)*k);};
+const over=(p,c,a)=>{for(let j=0;j<3;j++)p[j]+=(c[j]-p[j])*a;return p;};
+const segD=(x,y,a,b,c,d)=>{const u=c-a,v=d-b,k=Math.min(1,Math.max(0,((x-a)*u+(y-b)*v)/(u*u+v*v)));return Math.hypot(x-a-u*k,y-b-v*k);};
+const dataTex=(w,h,f)=>{const d=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=f(x+.5,y+.5,w,h),o=((h-1-y)*w+x)*4;for(let j=0;j<3;j++)d[o+j]=Math.min(255,Math.max(0,p[j]+.5));d[o+3]=Math.min(255,Math.max(0,p[3]*255+.5));}const T=window.THREE,t=new T.DataTexture(d,w,h,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t;};
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c;};
 const mats={};
 const lam=c=>mats['l'+c]||(mats['l'+c]=new T.MeshLambertMaterial({color:c}));
@@ -399,7 +405,7 @@ function init3D(){
   const cam=new T.PerspectiveCamera(58,1,.3,1100);
   const hemi=new T.HemisphereLight(0xfffaf0,0x7a7a70,.9);scene.add(hemi);
   const sun=new T.DirectionalLight(0xffe7c2,.85);sun.position.set(30,60,15);scene.add(sun);
-  const soft=new T.CanvasTexture(canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}));
+  const soft=dataTex(64,64,(x,y)=>stopAt([[0,[255,255,255,1]],[.35,[255,255,255,.7]],[1,[255,255,255,0]]],Math.hypot(x-32,y-32)/32));
   const R=Math.random;
   /* 바닥: 가까운 코스 구간의 색을 따라감 */
   const grassT=new T.CanvasTexture(canvasTex(128,128,(x,w,h)=>{x.fillStyle='#f0f0f0';x.fillRect(0,0,w,h);
@@ -458,8 +464,7 @@ function init3D(){
     const w=new T.Mesh(unit,hopM);w.scale.set(TW-1,.5,2.6);w.rotation.x=.24;w.position.set(0,.18,0);g.add(w);
     for(let k=-3;k<=3;k++){const st=new T.Mesh(unit,hopM2);st.scale.set(1,.52,.4);st.rotation.x=.24;st.position.set(k*2.1,.2,-.5);g.add(st);}HOPS.push(s);}
   /* 아이템 상자 */
-  const qT=new T.CanvasTexture(canvasTex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);['#c2391f','#b8341d','#a82e1a','#9c2a18','#8a2415'].forEach((c,i)=>g.addColorStop(i/4,c));x.fillStyle=g;x.fillRect(0,0,w,h);
-    x.strokeStyle='#e8c690';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.lineWidth=12;x.beginPath();x.moveTo(24,24);x.lineTo(w-24,h-24);x.moveTo(w-24,24);x.lineTo(24,h-24);x.stroke();}));
+  const qG0=['#c2391f','#b8341d','#a82e1a','#9c2a18','#8a2415'].map((c,i)=>[i/4,hx3(c)]),qT=dataTex(128,128,(x,y,w,h)=>{const e=Math.min(x,y,w-x,h-y),d=Math.min(segD(x,y,24,24,w-24,h-24),segD(x,y,w-24,24,24,h-24));return over(stopAt(qG0,(x+y)/(w+h)),[232,198,144],Math.min(1,Math.max(0,10.5-e,6.5-d)));});
   const qM=new T.MeshBasicMaterial({map:qT,transparent:true,opacity:.92}),qG=new T.BoxGeometry(1.15,1.45,.7);
   for(let s=S0+75;s<SFIN-30;s+=125+R()*40){if(DASH.some(d=>Math.abs(d.s-s)<6)||HOPS.some(h=>Math.abs(h-s)<10)){s-=60;continue;}
     [-5.4,-1.8,1.8,5.4].forEach(x=>{const f=frame(s),m=new T.Mesh(qG,qM);m.position.set(f.x+f.rx*x,f.y+1.5,f.z+f.rz*x);scene.add(m);ITEMS.push({s,x,m,y0:f.y+1.5,hid:-99});});}
